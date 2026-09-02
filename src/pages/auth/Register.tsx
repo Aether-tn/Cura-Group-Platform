@@ -39,8 +39,8 @@ const Register = () => {
       });
       toast.success('Inscription réussie !');
       navigate('/dashboard');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Erreur d\'inscription');
+    } catch (error: unknown) {
+      toast.error((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Erreur d\'inscription');
     } finally {
       setLoading(false);
     }

@@ -1,30 +1,5 @@
+import { AuthResponse, LoginCredentials, RegisterData } from '@/types/auth';
 import { apiClient } from './client';
-
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
-
-export interface RegisterData {
-  email: string;
-  password: string;
-  nom: string;
-  prenom?: string;
-  phoneNumber?: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  refreshToken: string;
-  user: {
-    id: number;
-    email: string;
-    nom: string;
-    prenom?: string;
-    role: string;
-    typeOuvrier?: string;
-  };
-}
 
 export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {

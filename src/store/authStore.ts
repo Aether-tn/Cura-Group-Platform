@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { authApi, AuthResponse } from '../api/auth.api';
+import { authApi } from '../api/auth.api';
+import { AuthResponse, LoginCredentials, RegisterData } from '@/types/auth';
 
 interface AuthState {
   user: AuthResponse['user'] | null;
@@ -10,8 +11,8 @@ interface AuthState {
   isAuthenticated: boolean;
 
   // Actions
-  login: (email: string, password: string) => Promise<void>;
-  register: (data: any) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -37,17 +38,17 @@ export const useAuthStore = create<AuthState>()(
         });
       },
 
-      login: async (email: string, password: string) => {
+      login: async (credentials: LoginCredentials) => {
         set({ isLoading: true });
         try {
-          const response = await authApi.login({ email, password });
+          const response = await authApi.login(credentials);
           get().setAuth(response);
         } finally {
           set({ isLoading: false });
         }
       },
 
-      register: async (data: any) => {
+      register: async (data: RegisterData) => {
         set({ isLoading: true });
         try {
           const response = await authApi.register(data);
@@ -74,7 +75,8 @@ export const useAuthStore = create<AuthState>()(
           try {
             await authApi.getMe();
             set({ isAuthenticated: true, isLoading: false });
-          } catch (_error) {
+          } catch (error : unknown) {
+            console.error('Failed to check authentication:', error);
             if (refreshToken) {
               await get().refreshSession();
             } else {
@@ -97,7 +99,8 @@ export const useAuthStore = create<AuthState>()(
         try {
           const response = await authApi.refreshToken(refreshToken);
           set({ token: response.token });
-        } catch (_error) {
+        } catch (error : unknown) {
+          console.error('Failed to refresh session:', error);
           set({ isAuthenticated: false, isLoading: false });
         }
       },

@@ -17,11 +17,11 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await login(email, password);
+      await login({ email, password });
       toast.success('Connexion réussie !');
       navigate(from, { replace: true });
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Erreur de connexion');
+    } catch (error: unknown) {
+      toast.error((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Erreur de connexion');
     } finally {
       setLoading(false);
     }
