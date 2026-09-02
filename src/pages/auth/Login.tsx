@@ -1,76 +1,98 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { useState, FormEvent } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuthStore } from '../../store/authStore';
+import { toast } from 'sonner';
 
-import { useAuth } from '../../hooks/useAuth'
-import { Input } from '../../components/ui/input'
-import { Label } from '../../components/ui/label'
-import Button from '../../components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card'
 const Login = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const { login } = useAuth()
-  const navigate = useNavigate()
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuthStore();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/dashboard';
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
 
     try {
-      await login(email, password)
-      toast.success('Connexion réussie')
-      navigate('/dashboard')
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message || 'Erreur de connexion')
+      await login(email, password);
+      toast.success('Connexion réussie !');
+      navigate(from, { replace: true });
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erreur de connexion');
     } finally {
-      setIsLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-2xl text-center">{import.meta.env.VITE_APP_NAME}</CardTitle>
-          <CardDescription className="text-center">Connectez-vous à votre compte</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-background to-secondary/20 p-4">
+      <div className="w-full max-w-md">
+        <div className="bg-card rounded-xl shadow-lg border border-border p-8">
+          <div className="text-center mb-8">
+            <h1 className="text-2xl font-bold text-primary">AGI</h1>
+            <p className="text-muted-foreground text-sm">
+              Gestion Immobilière — Connexion
+            </p>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
+            <div>
+              <label className="block text-sm font-medium mb-1">Email</label>
+              <input
                 type="email"
-                placeholder="admin@agi.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-input bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+                placeholder="admin@agi.com"
                 required
-                disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
-              <Input
-                id="password"
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Mot de passe</label>
+              <input
                 type="password"
-                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-input bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+                placeholder="••••••••"
                 required
-                disabled={isLoading}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Connexion...' : 'Se connecter'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
 
-export default Login
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2 px-4 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? 'Connexion...' : 'Se connecter'}
+            </button>
+          </form>
+
+          <p className="text-center text-sm text-muted-foreground mt-4">
+            Pas encore de compte ?{' '}
+            <Link to="/register" className="text-primary hover:underline">
+              S'inscrire
+            </Link>
+          </p>
+
+          <div className="mt-6 pt-4 border-t border-border text-xs text-muted-foreground text-center">
+            <p>Comptes de démonstration :</p>
+            <p>
+              admin@agi.com / admin123 — Gestionnaire
+              <br />
+              manager@agi.com / manager123 — Chef d'équipe
+              <br />
+              worker@agi.com / worker123 — Ouvrier
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

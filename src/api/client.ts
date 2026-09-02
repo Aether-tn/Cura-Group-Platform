@@ -1,20 +1,34 @@
-import axios from "axios"
+import { useAuthStore } from './../hooks/useAuth';
+import axios from 'axios';
 
-const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8080/api",
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+
+export const apiClient = axios.create({
+  baseURL: API_URL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
-})
+});
 
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token")
+// Intercepteur pour ajouter le token JWT
+apiClient.interceptors.request.use(
+  (config) => {
+    const { token } = useAuthStore.getState();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+// Intercepteur pour gérer les erreurs 401
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      useAuthStore.getState().logout();
+    }
+    return Promise.reject(error);
   }
-
-  return config
-})
-
-export default apiClient
+);
