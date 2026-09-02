@@ -1,29 +1,30 @@
-import apiClient from "./client"
-
-export interface LoginResponse {
-  token: string
-  refreshToken: string
-  user: {
-    id: number
-    email: string
-    nom: string
-    prenom: string
-    role: string
-  }
-}
+import { AuthResponse, LoginCredentials, RegisterData } from '@/types/auth';
+import { apiClient } from './client';
 
 export const authApi = {
-  login: async (email: string, password: string): Promise<LoginResponse> => {
-    const response = await apiClient.post('/auth/login', { email, password })
-    return response.data
+  login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
+    return response.data;
+  },
+
+  register: async (data: RegisterData): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/register', data);
+    return response.data;
+  },
+
+  refreshToken: async (refreshToken: string): Promise<{ token: string }> => {
+    const response = await apiClient.post<{ token: string }>('/auth/refresh', {
+      refreshToken,
+    });
+    return response.data;
   },
 
   logout: async (): Promise<void> => {
-    await apiClient.post('/auth/logout')
+    await apiClient.post('/auth/logout');
   },
 
-  me: async () => {
-    const response = await apiClient.get('/auth/me')
-    return response.data
+  getMe: async () => {
+    const response = await apiClient.get('/auth/me');
+    return response.data;
   },
-}
+};

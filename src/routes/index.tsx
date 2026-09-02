@@ -1,38 +1,69 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { PrivateRoute } from './PrivateRoute.tsx'
-import { PublicRoute } from './PublicRoute.tsx'
-import Login from '../pages/auth/Login.tsx'
-import Dashboard from '../pages/dashboard/Dashboard.tsx'
-import ClientList from '../pages/clients/ClientList.tsx'
-import NotFound from '../pages/NotFound.tsx'
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import Login from '@/pages/auth/Login';
+import Register from '@/pages/auth/Register';
+import Layout from '@/components/common/Layout';
+import Home from '@/pages/home/Home';
+import GestionnaireDashboard from '@/pages/dashboard/GestionnaireDashboard';
+import OuvrierDashboard from '@/pages/dashboard/OuvrierDashboard';
 
 const AppRoutes = () => {
+  const { isLoading } = useAuthStore();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+          <p className="mt-2 text-sm text-muted-foreground">Chargement...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Routes>
       {/* Routes publiques */}
-      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
-      {/* Routes privées */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+      {/* Routes protégées */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <Layout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<Home />} />
 
-      <Route path="/clients" element={<PrivateRoute><ClientList /></PrivateRoute>} />
-      {/* <Route path="/clients/new" element={<PrivateRoute><ClientForm /></PrivateRoute>} />
-      <Route path="/clients/:id" element={<PrivateRoute><ClientDetail /></PrivateRoute>} />
+        {/* Dashboards par rôle */}
+        <Route
+          path="/dashboard/gerant"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']}>
+              <GestionnaireDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/ouvrier"
+          element={
+            <ProtectedRoute allowedRoles={['WORKER']}>
+              <OuvrierDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route path="/contrats" element={<PrivateRoute><ContratList /></PrivateRoute>} />
-      <Route path="/contrats/new" element={<PrivateRoute><ContratForm /></PrivateRoute>} />
-      <Route path="/contrats/:id" element={<PrivateRoute><ContratDetail /></PrivateRoute>} />
+        {/* À venir : clients, contrats, interventions */}
+      </Route>
 
-      <Route path="/interventions" element={<PrivateRoute><InterventionList /></PrivateRoute>} />
-      <Route path="/interventions/:id" element={<PrivateRoute><InterventionDetail /></PrivateRoute>} />
-
-      <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} /> */}
-
-      <Route path="/404" element={<NotFound />} />
-      <Route path="*" element={<Navigate to="/404" replace />} />
+      {/* 404 */}
+      <Route path="*" element={<div>Page non trouvée</div>} />
     </Routes>
-  )
-}
+  );
+};
 
-export default AppRoutes
+export default AppRoutes;

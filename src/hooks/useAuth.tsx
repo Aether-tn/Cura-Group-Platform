@@ -2,39 +2,21 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { authApi } from '../api/auth.api'
-
-interface User {
-  id: number
-  email: string
-  nom: string
-  prenom: string
-  role: string
-}
-
-interface AuthState {
-  user: User | null
-  token: string | null
-  refreshToken: string | null
-  isLoading: boolean
-  isAuthenticated: boolean
-  login: (email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-  checkAuth: () => Promise<void>
-}
+import { AuthState, LoginCredentials } from '@/types/auth'
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, _get) => ({
+    (set) => ({
       user: null,
       token: null,
       refreshToken: null,
       isLoading: true,
       isAuthenticated: false,
 
-      login: async (email: string, password: string) => {
+      login: async (credentials: LoginCredentials) => {
         set({ isLoading: true })
         try {
-          const response = await authApi.login(email, password)
+          const response = await authApi.login(credentials)
           set({
             user: response.user,
             token: response.token,
@@ -73,7 +55,7 @@ export const useAuthStore = create<AuthState>()(
       checkAuth: async () => {
         set({ isLoading: true })
         try {
-          const user = await authApi.me()
+          const user = await authApi.getMe()
           set({
             user,
             isAuthenticated: true,
