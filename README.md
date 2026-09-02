@@ -1,75 +1,182 @@
-# React + TypeScript + Vite
+# 🏗️ AGI – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application de gestion immobilière – Interface client React.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 📦 Prérequis
 
-## React Compiler
+- Node.js `>= 18.0.0`
+- npm `>= 9.0.0` ou yarn `>= 1.22.0`
+- Git
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🚀 Installation
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+```bash
+# 1. Cloner le dépôt (si ce n'est pas déjà fait)
+git clone git@github.com:votre-org/agi.git
+cd agi/agi-frontend
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# 2. Installer les dépendances
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# 3. Créer le fichier .env à partir du modèle
+cp .env.example .env
+# (ou créez .env directement si .env.example n'existe pas)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# 4. Démarrer le serveur de développement
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+L'application est alors accessible sur [http://localhost:5173](http://localhost:5173).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🔧 Variables d’environnement
+
+Créer un fichier `.env` à la racine du projet avec les variables suivantes :
+
+```env
+# API
+VITE_API_URL=http://localhost:5000/api/v1
+
+# Application
+VITE_APP_NAME=AGI - Gestion Immobilière
+VITE_APP_VERSION=1.0.0
+```
+
+> **Important** : Le fichier `.env` ne doit **jamais** être commité (il est déjà ignoré par `.gitignore`).
+
+---
+
+## 📁 Structure du projet
 
 ```
+agi-frontend/
+├── public/               # Fichiers statiques
+│   └── favicon.ico
+├── src/
+│   ├── api/              # Appels API (Axios)
+│   │   ├── client.ts
+│   │   └── auth.api.ts
+│   ├── assets/           # Images, polices, etc.
+│   ├── components/
+│   │   ├── ui/           # Composants shadcn/ui
+│   │   ├── common/       # Composants réutilisables
+│   │   └── layout/       # Layout principal (Navbar, Sidebar)
+│   ├── hooks/            # Hooks personnalisés
+│   ├── lib/              # Utilitaires (Cloudinary, toast, etc.)
+│   ├── pages/            # Pages de l'application
+│   │   ├── auth/         # Login, Register
+│   │   ├── dashboard/    # Tableaux de bord (gérant, ouvrier)
+│   │   ├── clients/      # Liste, formulaire, détail
+│   │   ├── contrats/     # Liste, formulaire, détail
+│   │   └── interventions/
+│   ├── routes/           # Configuration des routes + ProtectedRoute
+│   ├── store/            # Zustand stores
+│   ├── types/            # Types TypeScript partagés
+│   ├── utils/            # Fonctions utilitaires
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── .env
+├── .env.example          # Modèle pour les variables d’environnement
+├── .eslintrc.json
+├── .prettierrc
+├── index.html
+├── package.json
+├── postcss.config.js
+├── tailwind.config.js
+├── tsconfig.json
+├── tsconfig.node.json
+└── vite.config.ts
+```
+
+---
+
+## 📜 Scripts npm
+
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Lance le serveur de développement (Vite) |
+| `npm run build` | Compile l’application pour la production |
+| `npm run preview` | Prévisualise la version compilée |
+| `npm run lint` | Exécute ESLint |
+| `npm run format` | Formate le code avec Prettier |
+| `npm run test` | Lance les tests (Vitest) |
+
+---
+
+## 🔐 Git & Workflow
+
+### Branches
+
+- `main` – production, protégée (admin uniquement)
+- `develop` – intégration continue (source des features)
+- `feature/agi-<numéro>-<description>` – branches de développement
+
+### Convention de commit
+
+Chaque commit doit suivre le format :
+
+```
+AGI-<numéro> type(scope): description
+```
+
+**Exemple :**
+
+```
+AGI-6 feat(frontend): initialize React project with Vite and Tailwind
+```
+
+### Processus
+
+1. Se positionner sur `develop` et le mettre à jour :
+   ```bash
+   git checkout develop
+   git pull origin develop
+   ```
+2. Créer une branche feature :
+   ```bash
+   git checkout -b feature/agi-6-frontend-init
+   ```
+3. Commiter régulièrement avec le bon format.
+4. Pousser la branche :
+   ```bash
+   git push -u origin feature/agi-6-frontend-init
+   ```
+5. Ouvrir une **Pull Request** vers `develop` en utilisant le template fourni.
+
+---
+
+## 🧪 Tests
+
+Les tests sont exécutés avec **Vitest** et **React Testing Library**.
+
+```bash
+npm run test          # lance les tests
+npm run test:watch    # mode interactif
+npm run test:coverage # rapport de couverture
+```
+
+---
+
+## 📚 Documentation associée
+
+- [Conventions Git AGI](docs/AGI-Git-Conventions.pdf)
+- [Schéma de base de données (Prisma)](../backend/prisma/schema.prisma)
+- [Documentation API (Swagger)](http://localhost:5000/api-docs)
+
+---
+
+## 👥 Équipe
+
+- **Iheb Zenkri** – Chef de projet / Lead Developer
+
+---
+
+## 📄 Licence
+
+Propriétaire – Aether IT. Tous droits réservés.
