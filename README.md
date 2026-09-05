@@ -98,14 +98,14 @@ agi-frontend/
 
 ## 📜 Scripts npm
 
-| Commande | Description |
-|----------|-------------|
-| `npm run dev` | Lance le serveur de développement (Vite) |
-| `npm run build` | Compile l’application pour la production |
-| `npm run preview` | Prévisualise la version compilée |
-| `npm run lint` | Exécute ESLint |
-| `npm run format` | Formate le code avec Prettier |
-| `npm run test` | Lance les tests (Vitest) |
+| Commande          | Description                              |
+| ----------------- | ---------------------------------------- |
+| `npm run dev`     | Lance le serveur de développement (Vite) |
+| `npm run build`   | Compile l’application pour la production |
+| `npm run preview` | Prévisualise la version compilée         |
+| `npm run lint`    | Exécute ESLint                           |
+| `npm run format`  | Formate le code avec Prettier            |
+| `npm run test`    | Lance les tests (Vitest)                 |
 
 ---
 

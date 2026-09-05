@@ -5,7 +5,7 @@ const GestionnaireDashboard = () => {
   const stats = [
     { label: 'Clients actifs', value: '48', icon: Users, color: 'text-blue-500' },
     { label: 'Contrats en cours', value: '32', icon: FileText, color: 'text-green-500' },
-    { label: 'Interventions aujourd\'hui', value: '12', icon: Calendar, color: 'text-purple-500' },
+    { label: "Interventions aujourd'hui", value: '12', icon: Calendar, color: 'text-purple-500' },
     { label: 'Photos à valider', value: '7', icon: CheckCircle, color: 'text-orange-500' },
   ];
 
@@ -13,9 +13,7 @@ const GestionnaireDashboard = () => {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Tableau de bord — Gestionnaire</h1>
-        <span className="text-sm text-muted-foreground">
-          Bienvenue, Administrateur
-        </span>
+        <span className="text-sm text-muted-foreground">Bienvenue, Administrateur</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -46,9 +44,7 @@ const GestionnaireDashboard = () => {
               >
                 <div>
                   <p className="text-sm font-medium">Client #{i}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Nettoyage — En cours
-                  </p>
+                  <p className="text-xs text-muted-foreground">Nettoyage — En cours</p>
                 </div>
                 <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                   Aujourd'hui
@@ -68,9 +64,7 @@ const GestionnaireDashboard = () => {
               >
                 <div>
                   <p className="text-sm font-medium">Contrat #{i}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Renouvellement dans 5 jours
-                  </p>
+                  <p className="text-xs text-muted-foreground">Renouvellement dans 5 jours</p>
                 </div>
                 <span className="text-xs bg-yellow-500/10 text-yellow-600 px-2 py-1 rounded">
                   Alerte

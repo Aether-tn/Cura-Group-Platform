@@ -40,7 +40,10 @@ const Register = () => {
       toast.success('Inscription réussie !');
       navigate('/dashboard');
     } catch (error: unknown) {
-      toast.error((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Erreur d\'inscription');
+      toast.error(
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message ||
+          "Erreur d'inscription"
+      );
     } finally {
       setLoading(false);
     }
@@ -117,9 +120,7 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Confirmer le mot de passe *
-              </label>
+              <label className="block text-sm font-medium mb-1">Confirmer le mot de passe *</label>
               <input
                 type="password"
                 name="confirmPassword"

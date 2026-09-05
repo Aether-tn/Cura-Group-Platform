@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { authApi } from '../api/auth.api'
-import { AuthState, LoginCredentials } from '@/types/auth'
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { authApi } from '../api/auth.api';
+import { AuthState, LoginCredentials } from '@/types/auth';
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -14,33 +14,33 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
 
       login: async (credentials: LoginCredentials) => {
-        set({ isLoading: true })
+        set({ isLoading: true });
         try {
-          const response = await authApi.login(credentials)
+          const response = await authApi.login(credentials);
           set({
             user: response.user,
             token: response.token,
             refreshToken: response.refreshToken,
             isAuthenticated: true,
             isLoading: false,
-          })
+          });
         } catch (error) {
-          set({ isLoading: false })
-          throw error
+          set({ isLoading: false });
+          throw error;
         }
       },
 
       logout: async () => {
-        set({ isLoading: true })
+        set({ isLoading: true });
         try {
-          await authApi.logout()
+          await authApi.logout();
           set({
             user: null,
             token: null,
             refreshToken: null,
             isAuthenticated: false,
             isLoading: false,
-          })
+          });
         } catch {
           set({
             user: null,
@@ -48,25 +48,25 @@ export const useAuthStore = create<AuthState>()(
             refreshToken: null,
             isAuthenticated: false,
             isLoading: false,
-          })
+          });
         }
       },
 
       checkAuth: async () => {
-        set({ isLoading: true })
+        set({ isLoading: true });
         try {
-          const user = await authApi.getMe()
+          const user = await authApi.getMe();
           set({
             user,
             isAuthenticated: true,
             isLoading: false,
-          })
+          });
         } catch {
           set({
             user: null,
             isAuthenticated: false,
             isLoading: false,
-          })
+          });
         }
       },
     }),
@@ -79,15 +79,15 @@ export const useAuthStore = create<AuthState>()(
       }),
     }
   )
-)
+);
 
 export const useAuth = () => {
-  const store = useAuthStore()
-  const { checkAuth } = store
+  const store = useAuthStore();
+  const { checkAuth } = store;
 
   useEffect(() => {
-    checkAuth()
-  }, [checkAuth])
+    checkAuth();
+  }, [checkAuth]);
 
-  return store
-}
+  return store;
+};

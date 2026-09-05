@@ -1,4 +1,3 @@
-
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -19,14 +18,14 @@ export interface AuthResponse {
 }
 
 export interface AuthState {
-  user: User | null
-  token: string | null
-  refreshToken: string | null
-  isLoading: boolean
-  isAuthenticated: boolean
-  login: (credentials: LoginCredentials) => Promise<void>
-  logout: () => Promise<void>
-  checkAuth: () => Promise<void>
+  user: User | null;
+  token: string | null;
+  refreshToken: string | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
 }
 
 export interface User {
