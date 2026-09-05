@@ -21,7 +21,10 @@ const Login = () => {
       toast.success('Connexion réussie !');
       navigate(from, { replace: true });
     } catch (error: unknown) {
-      toast.error((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Erreur de connexion');
+      toast.error(
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message ||
+          'Erreur de connexion'
+      );
     } finally {
       setLoading(false);
     }
@@ -33,9 +36,7 @@ const Login = () => {
         <div className="bg-card rounded-xl shadow-lg border border-border p-8">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-primary">AGI</h1>
-            <p className="text-muted-foreground text-sm">
-              Gestion Immobilière — Connexion
-            </p>
+            <p className="text-muted-foreground text-sm">Gestion Immobilière — Connexion</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,8 +1,5 @@
-
 function ClientList() {
-  return (
-    <div>ClientList</div>
-  )
+  return <div>ClientList</div>;
 }
 
-export default ClientList
+export default ClientList;

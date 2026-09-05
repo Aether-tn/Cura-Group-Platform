@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import Button from '../components/ui/button'
+import { Link } from 'react-router-dom';
+import Button from '../components/ui/button';
 
 const NotFound = () => {
   return (
@@ -10,7 +10,7 @@ const NotFound = () => {
         <Button>Retour au dashboard</Button>
       </Link>
     </div>
-  )
-}
+  );
+};
 
-export default NotFound
+export default NotFound;

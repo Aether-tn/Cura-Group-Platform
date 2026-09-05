@@ -75,7 +75,7 @@ export const useAuthStore = create<AuthState>()(
           try {
             await authApi.getMe();
             set({ isAuthenticated: true, isLoading: false });
-          } catch (error : unknown) {
+          } catch (error: unknown) {
             console.error('Failed to check authentication:', error);
             if (refreshToken) {
               await get().refreshSession();
@@ -99,7 +99,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const response = await authApi.refreshToken(refreshToken);
           set({ token: response.token });
-        } catch (error : unknown) {
+        } catch (error: unknown) {
           console.error('Failed to refresh session:', error);
           set({ isAuthenticated: false, isLoading: false });
         }
