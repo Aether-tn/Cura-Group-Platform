@@ -30,7 +30,7 @@ cp .env.example .env
 npm run dev
 ```
 
-L'application est alors accessible sur [http://localhost:5173](http://localhost:5173).
+L'application est alors accessible sur [http://localhost:3000](http://localhost:3000).
 
 ---
 
@@ -40,8 +40,11 @@ Créer un fichier `.env` à la racine du projet avec les variables suivantes :
 
 ```env
 # API
-VITE_API_URL=http://localhost:5000/api/v1
-
+# Leave empty in development — requests go through the Vite proxy
+# (vite.config.ts forwards /api to http://localhost:3000).
+# Set this only for production builds.
+VITE_API_URL=
+ 
 # Application
 VITE_APP_NAME=AGI - Gestion Immobilière
 VITE_APP_VERSION=1.0.0
@@ -107,6 +110,14 @@ agi-frontend/
 | `npm run format`  | Formate le code avec Prettier            |
 | `npm run test`    | Lance les tests (Vitest)                 |
 
+### Proxy de développement
+
+En développement, le client HTTP utilise une URL relative (`/api/v1`).
+Vite redirige les requêtes `/api/*` vers le backend sur
+`http://localhost:3000` — aucune configuration CORS n'est nécessaire
+côté backend, et le port n'est jamais codé en dur dans le code applicatif.
+
+En production, définir `VITE_API_URL` vers l'URL absolue de l'API.
 ---
 
 ## 🔐 Git & Workflow
@@ -167,7 +178,7 @@ npm run test:coverage # rapport de couverture
 
 - [Conventions Git AGI](docs/AGI-Git-Conventions.pdf)
 - [Schéma de base de données (Prisma)](../backend/prisma/schema.prisma)
-- [Documentation API (Swagger)](http://localhost:5000/api-docs)
+- [Documentation API (Swagger)](http://localhost:3000/api-docs)
 
 ---
 
