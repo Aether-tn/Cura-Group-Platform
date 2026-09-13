@@ -78,7 +78,7 @@ describe('.env.example parity', () => {
         .map((line) => line.trim())
         .filter((line) => line && !line.startsWith('#'))
         .map((line) => line.split('=')[0]?.trim())
-        .filter((k): k is string => Boolean(k)),
+        .filter((k): k is string => Boolean(k))
     );
 
     const expected = [

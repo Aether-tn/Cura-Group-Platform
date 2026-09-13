@@ -44,7 +44,7 @@ Créer un fichier `.env` à la racine du projet avec les variables suivantes :
 # (vite.config.ts forwards /api to http://localhost:3000).
 # Set this only for production builds.
 VITE_API_URL=
- 
+
 # Application
 VITE_APP_NAME=AGI - Gestion Immobilière
 VITE_APP_VERSION=1.0.0

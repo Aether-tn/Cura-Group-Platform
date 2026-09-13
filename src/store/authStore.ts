@@ -118,8 +118,8 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         tenantId: state.tenantId,
       }),
-    },
-  ),
+    }
+  )
 );
 
 // Wire the HTTP client's 401 handler to the store's logout action.

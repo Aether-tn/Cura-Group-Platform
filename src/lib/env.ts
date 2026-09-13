@@ -17,8 +17,7 @@ const envSchema = z.object({
       return trimmed === '' ? '/api/v1' : trimmed;
     })
     .refine((v) => v.startsWith('/') || /^https?:\/\//.test(v), {
-      message:
-        'VITE_API_URL must be empty, a relative path (/...), or an http(s) URL',
+      message: 'VITE_API_URL must be empty, a relative path (/...), or an http(s) URL',
     }),
 
   VITE_APP_NAME: z.string().min(1).default('AGI'),

@@ -3,10 +3,7 @@ import ProtectedRoute from '@/components/common/ProtectedRoute';
 import Layout from '@/components/common/Layout';
 import NotFound from '@/pages/NotFound';
 
-import {
-  identityPublicRoutes,
-  identityProtectedRoutes,
-} from '@/modules/identity';
+import { identityPublicRoutes, identityProtectedRoutes } from '@/modules/identity';
 import { partiesRoutes } from '@/modules/parties';
 import { propertiesRoutes } from '@/modules/properties';
 import { servicesRoutes } from '@/modules/services';

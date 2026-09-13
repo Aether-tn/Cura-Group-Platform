@@ -18,19 +18,19 @@ governs how they're accessed.
 
 ## Variables
 
-| Name | Required | Default | Notes |
-|------|----------|---------|-------|
-| `VITE_API_URL` | no | `/api/v1` | Empty string → default. Relative path → dev proxy. Absolute http(s) → production. |
-| `VITE_APP_NAME` | no | `AGI` | Displayed in headers and titles |
-| `VITE_APP_VERSION` | no | `0.0.0` | Informational |
-| `VITE_DEFAULT_TENANT_ID` | no | `dev-tenant` | Must match backend `DEFAULT_TENANT_ID` |
+| Name                     | Required | Default      | Notes                                                                             |
+| ------------------------ | -------- | ------------ | --------------------------------------------------------------------------------- |
+| `VITE_API_URL`           | no       | `/api/v1`    | Empty string → default. Relative path → dev proxy. Absolute http(s) → production. |
+| `VITE_APP_NAME`          | no       | `AGI`        | Displayed in headers and titles                                                   |
+| `VITE_APP_VERSION`       | no       | `0.0.0`      | Informational                                                                     |
+| `VITE_DEFAULT_TENANT_ID` | no       | `dev-tenant` | Must match backend `DEFAULT_TENANT_ID`                                            |
 
 ## Files
 
-| File | Committed | Purpose |
-|------|-----------|---------|
-| `.env` | ❌ | Local development values |
-| `.env.example` | ✅ | Template for `.env` |
+| File           | Committed | Purpose                  |
+| -------------- | --------- | ------------------------ |
+| `.env`         | ❌        | Local development values |
+| `.env.example` | ✅        | Template for `.env`      |
 
 ## Setup
 
@@ -41,10 +41,10 @@ cp .env.example .env
 
 ## Dev vs production
 
-| Aspect | Development | Production |
-|--------|-------------|-----------|
-| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000` | set to the deployed backend |
-| Tenant | `dev-tenant` | determined by auth once it lands |
+| Aspect  | Development                                            | Production                       |
+| ------- | ------------------------------------------------------ | -------------------------------- |
+| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000` | set to the deployed backend      |
+| Tenant  | `dev-tenant`                                           | determined by auth once it lands |
 
 ## The Vite proxy
 
@@ -67,6 +67,7 @@ npm run test
 ```
 
 **Expected:**
+
 - `test` runs 7 new cases + 3 pre-existing Vitest suites (which currently have no test files — should stay green)
 - Test count: 10 in `env.test.ts`
 - All other commands exit 0

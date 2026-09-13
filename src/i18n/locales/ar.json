@@ -10,7 +10,7 @@
     "home": { "title": "الرئيسية" },
     "login": { "title": "تسجيل الدخول" },
     "register": { "title": "إنشاء حساب" },
-    "logout": {"title": "خروج"},
+    "logout": { "title": "خروج" },
     "dashboard": { "title": "لوحة التحكم" },
     "profile": { "title": "الملف الشخصي" }
   },
