@@ -45,5 +45,5 @@ if (env.IS_DEV) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );

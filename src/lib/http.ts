@@ -11,7 +11,7 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly status: number,
-    public readonly details?: unknown,
+    public readonly details?: unknown
   ) {
     super(message);
     this.name = 'ApiError';
@@ -69,10 +69,10 @@ axiosInstance.interceptors.response.use(
         body?.code ?? 'UNKNOWN_ERROR',
         body?.message ?? 'Une erreur est survenue',
         status,
-        body?.details,
-      ),
+        body?.details
+      )
     );
-  },
+  }
 );
 
 /**
@@ -80,8 +80,7 @@ axiosInstance.interceptors.response.use(
  * `{ success, data }` envelope, so `get<T>()` resolves to `T` directly.
  */
 export const api = {
-  get: <T>(url: string, config?: AxiosRequestConfig) =>
-    axiosInstance.get<unknown, T>(url, config),
+  get: <T>(url: string, config?: AxiosRequestConfig) => axiosInstance.get<unknown, T>(url, config),
   post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
     axiosInstance.post<unknown, T>(url, data, config),
   patch: <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>

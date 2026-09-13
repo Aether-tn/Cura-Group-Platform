@@ -10,7 +10,7 @@
     "home": { "title": "Accueil" },
     "login": { "title": "Connexion" },
     "register": { "title": "Inscription" },
-    "logout": {"title": "Déconnexion"},
+    "logout": { "title": "Déconnexion" },
     "dashboard": { "title": "Tableau de bord" },
     "profile": { "title": "Profil" }
   },

@@ -1,5 +1,15 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { LogOut, User, Home, Users, Building2, Wrench, Receipt, Briefcase, Package } from 'lucide-react';
+import {
+  LogOut,
+  User,
+  Home,
+  Users,
+  Building2,
+  Wrench,
+  Receipt,
+  Briefcase,
+  Package,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { LanguageSwitcher } from './LanguageSwitcher';

@@ -29,6 +29,7 @@ We work on **one ticket at a time** in **three phases**:
    - Branch naming: `feature/agi-<n>-<slug>` or `fix/agi-<n>-<slug>`.
 
 **Rules I follow:**
+
 - Never skip Phase 1.
 - Never assume the stack — ask if unsure.
 - Never silently change the folder semantics (§2) or the api client (§4).
@@ -46,15 +47,15 @@ We work on **one ticket at a time** in **three phases**:
 - **UI:** React 19, `react-dom` 19
 - **Build:** Vite 8 (`@vitejs/plugin-react`)
 - **Routing:** React Router 7 (`react-router-dom`)
-- **Server state:** TanStack Query v5 *(planned — see §4)*
+- **Server state:** TanStack Query v5 _(planned — see §4)_
 - **Client state:** Zustand 5 with `persist` middleware
 - **HTTP:** axios 1.x, single instance in `src/lib/http.ts`
-- **Forms:** React Hook Form + Zod *(planned — see §5)*
+- **Forms:** React Hook Form + Zod _(planned — see §5)_
 - **Styling:** Tailwind CSS 4 via `@tailwindcss/vite` (CSS-first, no `tailwind.config.js`)
 - **Icons:** `lucide-react`
 - **Notifications:** `sonner` (toasts)
-- **i18n:** `react-i18next` *(planned — see §6)*
-- **Testing:** Vitest + React Testing Library + jsdom *(planned — see §7)*
+- **i18n:** `react-i18next` _(planned — see §6)_
+- **Testing:** Vitest + React Testing Library + jsdom _(planned — see §7)_
 - **Lint:** ESLint 10 flat config
 - **Format:** Prettier 3
 - **Git hooks:** Husky 9 + lint-staged
@@ -66,7 +67,7 @@ We work on **one ticket at a time** in **three phases**:
 
 ### 2.1 Structure (in place since AGI-28)
 
-``` python
+```python
 src/
 ├── modules/                    # Domain modules — one folder per bounded context
 │   ├── identity/
@@ -144,19 +145,19 @@ Importing from `modules/<x>/pages/Foo` directly is forbidden.
 
 ### 2.3 Folder semantics (locked)
 
-| Folder | Belongs here | Does NOT belong here |
-|--------|--------------|----------------------|
-| `src/modules/*` | Domain logic — components, pages, hooks, api, store, types | Generic UI |
-| `src/components/ui` | Design-system primitives (no domain, no api) | Anything importing `@/api` or `@/store` |
-| `src/components/common` | Reusable widgets (may use `ui/`, may not use modules) | Domain components |
-| `src/components/layout` | App shell (Header, Sidebar, Layout) | Business components |
-| `src/api` | **Cross-module** API functions only (auth is the current example) | Module-specific calls |
-| `src/lib` | Infra: `http`, `queryClient`, `env` | Business logic |
-| `src/hooks` | Global hooks used by 3+ modules | Module hooks |
-| `src/store` | Global Zustand stores | Module slices |
-| `src/routes` | Route tree composition only | Route components (they live in pages) |
-| `src/types` | Types used by 3+ modules | Module types |
-| `src/utils` | Pure functions (input → output, no side effects) | Anything with `import` from api/store |
+| Folder                  | Belongs here                                                      | Does NOT belong here                    |
+| ----------------------- | ----------------------------------------------------------------- | --------------------------------------- |
+| `src/modules/*`         | Domain logic — components, pages, hooks, api, store, types        | Generic UI                              |
+| `src/components/ui`     | Design-system primitives (no domain, no api)                      | Anything importing `@/api` or `@/store` |
+| `src/components/common` | Reusable widgets (may use `ui/`, may not use modules)             | Domain components                       |
+| `src/components/layout` | App shell (Header, Sidebar, Layout)                               | Business components                     |
+| `src/api`               | **Cross-module** API functions only (auth is the current example) | Module-specific calls                   |
+| `src/lib`               | Infra: `http`, `queryClient`, `env`                               | Business logic                          |
+| `src/hooks`             | Global hooks used by 3+ modules                                   | Module hooks                            |
+| `src/store`             | Global Zustand stores                                             | Module slices                           |
+| `src/routes`            | Route tree composition only                                       | Route components (they live in pages)   |
+| `src/types`             | Types used by 3+ modules                                          | Module types                            |
+| `src/utils`             | Pure functions (input → output, no side effects)                  | Anything with `import` from api/store   |
 
 When unsure, **prefer the module folder**. It's easier to promote a file to `shared` later than to guess wrong.
 
@@ -242,12 +243,12 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
 
 ### 3.4 State management — three tiers
 
-| Kind of state | Where | Example |
-|---------------|-------|---------|
-| **Server state** (from API) | TanStack Query | list of properties, user profile |
-| **Global client state** | Zustand in `src/store/` | auth token, current tenant, theme |
-| **Module client state** | Zustand in `modules/<x>/store.ts` | filters, selected tab within a module |
-| **Component state** | `useState` / `useReducer` | form input, modal open/closed |
+| Kind of state               | Where                             | Example                               |
+| --------------------------- | --------------------------------- | ------------------------------------- |
+| **Server state** (from API) | TanStack Query                    | list of properties, user profile      |
+| **Global client state**     | Zustand in `src/store/`           | auth token, current tenant, theme     |
+| **Module client state**     | Zustand in `modules/<x>/store.ts` | filters, selected tab within a module |
+| **Component state**         | `useState` / `useReducer`         | form input, modal open/closed         |
 
 **Rule:** never put server data into Zustand. If it comes from the API, it lives in TanStack Query's cache.
 
@@ -296,8 +297,11 @@ const propertySchema = z.object({
 type PropertyFormValues = z.infer<typeof propertySchema>;
 
 export function PropertyForm({ onSubmit }: Props) {
-  const { register, handleSubmit, formState: { errors, isSubmitting } } =
-    useForm<PropertyFormValues>({ resolver: zodResolver(propertySchema) });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<PropertyFormValues>({ resolver: zodResolver(propertySchema) });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -336,7 +340,7 @@ export function PropertyForm({ onSubmit }: Props) {
       public readonly code: string,
       message: string,
       public readonly status: number,
-      public readonly details?: unknown,
+      public readonly details?: unknown
     ) {
       super(message);
       this.name = 'ApiError';
@@ -438,9 +442,9 @@ http.interceptors.response.use(
       body?.code ?? 'UNKNOWN',
       body?.message ?? 'Une erreur est survenue',
       error.response?.status ?? 0,
-      body?.details,
+      body?.details
     );
-  },
+  }
 );
 ```
 
@@ -449,8 +453,7 @@ http.interceptors.response.use(
 ```ts
 // modules/properties/api/properties.api.ts
 export const propertiesApi = {
-  list: (filters: PropertyFilters) =>
-    http.get<Property[]>('/properties', { params: filters }),
+  list: (filters: PropertyFilters) => http.get<Property[]>('/properties', { params: filters }),
   detail: (id: string) => http.get<Property>(`/properties/${id}`),
   create: (data: CreatePropertyInput) => http.post<Property>('/properties', data),
 };
@@ -464,7 +467,9 @@ To break the current `client.ts ⇄ authStore` cycle, `lib/http.ts` does **not**
 // lib/http.ts
 type AuthGetter = () => { token: string | null; tenantId: string | null };
 let getAuth: AuthGetter = () => ({ token: null, tenantId: null });
-export const setAuthGetter = (fn: AuthGetter) => { getAuth = fn; };
+export const setAuthGetter = (fn: AuthGetter) => {
+  getAuth = fn;
+};
 ```
 
 ```ts
@@ -519,6 +524,7 @@ Utilities in `src/utils/` get `formatDate.test.ts`, etc.
 - **Pages** — only the critical flows (login, list load, empty state, error state). Don't test every variant.
 
 **Do NOT test:**
+
 - Third-party libraries.
 - Pure presentational primitives (`Button` doesn't need a test unless it has logic).
 - Styling (Tailwind classes) — visual regression is a separate concern.
@@ -543,9 +549,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
-  );
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 };
 ```
 
@@ -582,6 +586,7 @@ return <h1>{t('properties.list.title')}</h1>;
 ```
 
 **Rules:**
+
 - **No literal French in `.tsx` files.** If it's shown to the user, it's a key.
 - **No literal English in UI either** — the app is French-only, use French values in `fr.json`.
 - **Code (identifiers, comments, logs)** stays in English.
@@ -649,18 +654,18 @@ All four must pass. Husky pre-commit runs ESLint + Prettier on staged files.
 
 ## 8. Common pitfalls (learned from prior tickets)
 
-| Pitfall | Fix |
-|--------|-----|
-| `lib/http.ts` importing the auth store at module load → circular dep with the store's api calls | Use the **auth getter registration** pattern in §4.4 |
-| Hardcoded backend hostname (`:5000`, `:3000`) in feature code | Vite proxy in dev; `VITE_API_URL` in prod |
-| Server data duplicated in Zustand → cache invalidation hell | Server state lives in TanStack Query only |
-| Zod schema and TS type declared separately → drift | `type X = z.infer<typeof xSchema>` always |
-| French strings inline in JSX → untranslatable, unsearchable | `t('module.section.key')` + entry in `fr.json` |
-| Two `ProtectedRoute` variants (`PrivateRoute`, `PublicRoute`) | Consolidate to one; see AGI-28 |
-| `role` field on user that doesn't exist in the backend `User` model | Use `workerType.code` (classification) and, when auth lands, a separate `roles` array |
-| Path alias `@/` used in TS but not configured in ESLint import resolver | Add `eslint-plugin-import` + `settings: { 'import/resolver': { typescript: {} } }` |
-| `.eslintrc.js` and `eslint.config.js` both present | Delete `.eslintrc.js`; ESLint 9+ reads only the flat config |
-| `npm run lint` uses `--ext .ts` (deprecated) | Remove `--ext`; the flat config's `files` globs govern |
+| Pitfall                                                                                         | Fix                                                                                   |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `lib/http.ts` importing the auth store at module load → circular dep with the store's api calls | Use the **auth getter registration** pattern in §4.4                                  |
+| Hardcoded backend hostname (`:5000`, `:3000`) in feature code                                   | Vite proxy in dev; `VITE_API_URL` in prod                                             |
+| Server data duplicated in Zustand → cache invalidation hell                                     | Server state lives in TanStack Query only                                             |
+| Zod schema and TS type declared separately → drift                                              | `type X = z.infer<typeof xSchema>` always                                             |
+| French strings inline in JSX → untranslatable, unsearchable                                     | `t('module.section.key')` + entry in `fr.json`                                        |
+| Two `ProtectedRoute` variants (`PrivateRoute`, `PublicRoute`)                                   | Consolidate to one; see AGI-28                                                        |
+| `role` field on user that doesn't exist in the backend `User` model                             | Use `workerType.code` (classification) and, when auth lands, a separate `roles` array |
+| Path alias `@/` used in TS but not configured in ESLint import resolver                         | Add `eslint-plugin-import` + `settings: { 'import/resolver': { typescript: {} } }`    |
+| `.eslintrc.js` and `eslint.config.js` both present                                              | Delete `.eslintrc.js`; ESLint 9+ reads only the flat config                           |
+| `npm run lint` uses `--ext .ts` (deprecated)                                                    | Remove `--ext`; the flat config's `files` globs govern                                |
 
 ---
 

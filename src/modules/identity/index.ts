@@ -1,4 +1,1 @@
-export {
-  identityPublicRoutes,
-  identityProtectedRoutes,
-} from './routes';
+export { identityPublicRoutes, identityProtectedRoutes } from './routes';

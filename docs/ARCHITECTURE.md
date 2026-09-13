@@ -17,21 +17,21 @@
 
 ## Folder map
 
-| Folder | Purpose |
-|--------|---------|
-| `src/modules/*` | Domain code — one folder per bounded context |
-| `src/components/ui` | Design-system primitives (no domain knowledge) |
-| `src/components/common` | Reusable widgets (may use `ui/`) |
-| `src/components/layout` | App shell (Header, Sidebar, Layout) |
-| `src/api` | **Cross-module** HTTP clients (auth, shared lookups) |
-| `src/lib` | Infrastructure: `http.ts`, `env.ts`, `queryClient.ts` |
-| `src/hooks` | Global hooks used by 3+ modules |
-| `src/store` | Global Zustand stores (auth today) |
-| `src/routes` | Route tree composition |
-| `src/i18n` | i18next setup + locale files |
-| `src/utils` | Pure functions (`cn`, `formatDate`, `statusStyles`) |
-| `src/types` | Types used by 3+ modules |
-| `src/pages/NotFound.tsx` | The one app-level page not owned by a domain |
+| Folder                   | Purpose                                               |
+| ------------------------ | ----------------------------------------------------- |
+| `src/modules/*`          | Domain code — one folder per bounded context          |
+| `src/components/ui`      | Design-system primitives (no domain knowledge)        |
+| `src/components/common`  | Reusable widgets (may use `ui/`)                      |
+| `src/components/layout`  | App shell (Header, Sidebar, Layout)                   |
+| `src/api`                | **Cross-module** HTTP clients (auth, shared lookups)  |
+| `src/lib`                | Infrastructure: `http.ts`, `env.ts`, `queryClient.ts` |
+| `src/hooks`              | Global hooks used by 3+ modules                       |
+| `src/store`              | Global Zustand stores (auth today)                    |
+| `src/routes`             | Route tree composition                                |
+| `src/i18n`               | i18next setup + locale files                          |
+| `src/utils`              | Pure functions (`cn`, `formatDate`, `statusStyles`)   |
+| `src/types`              | Types used by 3+ modules                              |
+| `src/pages/NotFound.tsx` | The one app-level page not owned by a domain          |
 
 ## Module shape
 
@@ -60,17 +60,18 @@ composition.
 
 ## State boundaries
 
-| Kind | Lives in | Example |
-|------|----------|---------|
-| Server state | TanStack Query | list of properties |
-| Global client state | `src/store/` | auth token, tenant |
+| Kind                | Lives in             | Example               |
+| ------------------- | -------------------- | --------------------- |
+| Server state        | TanStack Query       | list of properties    |
+| Global client state | `src/store/`         | auth token, tenant    |
 | Module client state | `modules/x/store.ts` | filters, selected tab |
-| Component state | `useState` | modal open |
+| Component state     | `useState`           | modal open            |
 
 Never copy server data into Zustand. Never put one component's local
 state in a global store.
 
 ## Related docs
+
 - `AI_WORKFLOW.md` — session conventions for AI-assisted work
 - `MIGRATION.md` — old → new path mapping for AGI-28
 - `agi-backend/docs/AI_WORKFLOW.md` — backend counterpart
