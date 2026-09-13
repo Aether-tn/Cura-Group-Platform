@@ -12,7 +12,7 @@
     "lint": "eslint . ",
     "lint:fix": "eslint . --fix",
     "prepare": "husky install",
-    "test": "vitest run",
+    "test": "clear && vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
