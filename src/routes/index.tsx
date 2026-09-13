@@ -1,69 +1,55 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
 import ProtectedRoute from '@/components/common/ProtectedRoute';
-import Login from '@/pages/auth/Login';
-import Register from '@/pages/auth/Register';
 import Layout from '@/components/common/Layout';
-import Home from '@/pages/home/Home';
-import GestionnaireDashboard from '@/pages/dashboard/GestionnaireDashboard';
-import OuvrierDashboard from '@/pages/dashboard/OuvrierDashboard';
+import NotFound from '@/pages/NotFound';
 
-const AppRoutes = () => {
-  const { isLoading } = useAuthStore();
+import {
+  identityPublicRoutes,
+  identityProtectedRoutes,
+} from '@/modules/identity';
+import { partiesRoutes } from '@/modules/parties';
+import { propertiesRoutes } from '@/modules/properties';
+import { servicesRoutes } from '@/modules/services';
+// import { commercialRoutes } from '@/modules/commercial';
+// import { workManagementRoutes } from '@/modules/work-management';
+// import { financialRoutes } from '@/modules/financial';
+// import { assetsRoutes } from '@/modules/assets';
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-          <p className="mt-2 text-sm text-muted-foreground">Chargement...</p>
-        </div>
-      </div>
-    );
-  }
+const protectedRoutes = [
+  ...identityProtectedRoutes,
+  ...partiesRoutes,
+  ...propertiesRoutes,
+  ...servicesRoutes,
+  // ...commercialRoutes,
+  // ...workManagementRoutes,
+  // ...financialRoutes,
+  // ...assetsRoutes,
+];
 
-  return (
-    <Routes>
-      {/* Routes publiques */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+const AppRoutes = () => (
+  <Routes>
+    {/* Public routes */}
+    {identityPublicRoutes.map((route) => (
+      <Route key={route.path} path={route.path} element={route.element} />
+    ))}
 
-      {/* Routes protégées */}
-      <Route
-        element={
-          <ProtectedRoute>
-            <Layout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Home />} />
+    {/* Protected routes — nested under the Layout shell */}
+    <Route
+      element={
+        <ProtectedRoute>
+          <Layout />
+        </ProtectedRoute>
+      }
+    >
+      <Route index element={<Navigate to="/dashboard" replace />} />
+      {protectedRoutes.map((route) => (
+        <Route key={route.path} path={route.path} element={route.element} />
+      ))}
+    </Route>
 
-        {/* Dashboards par rôle */}
-        <Route
-          path="/dashboard/gerant"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']}>
-              <GestionnaireDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/ouvrier"
-          element={
-            <ProtectedRoute allowedRoles={['WORKER']}>
-              <OuvrierDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* À venir : clients, contrats, interventions */}
-      </Route>
-
-      {/* 404 */}
-      <Route path="*" element={<div>Page non trouvée</div>} />
-    </Routes>
-  );
-};
+    {/* Catch-all */}
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
 
 export default AppRoutes;
