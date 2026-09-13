@@ -1,10 +1,11 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
+import type { UserConfig } from 'vite'; // 1. Importez le type UserConfig
 import path from 'path';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()] as any,
+  plugins: [react(), tailwindcss()] as UserConfig['plugins'],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
