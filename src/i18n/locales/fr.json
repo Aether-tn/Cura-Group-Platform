@@ -1,0 +1,38 @@
+{
+  "common": {
+    "appName": "AGI — Gestion Immobilière",
+    "loading": "Chargement...",
+    "notFound": "Page non trouvée",
+    "backToDashboard": "Retour au tableau de bord",
+    "language": "Langue"
+  },
+  "identity": {
+    "home": { "title": "Accueil" },
+    "login": { "title": "Connexion" },
+    "register": { "title": "Inscription" },
+    "logout": {"title": "Déconnexion"},
+    "dashboard": { "title": "Tableau de bord" },
+    "profile": { "title": "Profil" }
+  },
+  "parties": {
+    "list": { "title": "Tiers" }
+  },
+  "properties": {
+    "list": { "title": "Propriétés" }
+  },
+  "services": {
+    "list": { "title": "Prestations" }
+  },
+  "commercial": {
+    "list": { "title": "Commercial" }
+  },
+  "workManagement": {
+    "list": { "title": "Interventions" }
+  },
+  "financial": {
+    "list": { "title": "Facturation" }
+  },
+  "assets": {
+    "list": { "title": "Actifs" }
+  }
+}

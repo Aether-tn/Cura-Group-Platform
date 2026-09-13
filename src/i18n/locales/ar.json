@@ -1,0 +1,38 @@
+{
+  "common": {
+    "appName": "AGI — إدارة العقارات",
+    "loading": "جارٍ التحميل...",
+    "notFound": "الصفحة غير موجودة",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "language": "اللغة"
+  },
+  "identity": {
+    "home": { "title": "الرئيسية" },
+    "login": { "title": "تسجيل الدخول" },
+    "register": { "title": "إنشاء حساب" },
+    "logout": {"title": "خروج"},
+    "dashboard": { "title": "لوحة التحكم" },
+    "profile": { "title": "الملف الشخصي" }
+  },
+  "parties": {
+    "list": { "title": "الأطراف" }
+  },
+  "properties": {
+    "list": { "title": "العقارات" }
+  },
+  "services": {
+    "list": { "title": "الخدمات" }
+  },
+  "commercial": {
+    "list": { "title": "التجاري" }
+  },
+  "workManagement": {
+    "list": { "title": "التدخلات" }
+  },
+  "financial": {
+    "list": { "title": "الفواتير" }
+  },
+  "assets": {
+    "list": { "title": "الأصول" }
+  }
+}

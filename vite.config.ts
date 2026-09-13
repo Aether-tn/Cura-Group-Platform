@@ -1,24 +1,35 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vitest/config';
 import path from 'path';
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss()] as any,
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   server: {
     port: 5173,
     open: true,
     proxy: {
-     '/api': {
+      '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
       },
+    },
+  }, 
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+    passWithNoTests: true,
+    css: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      exclude: ['src/test/**', '**/*.d.ts', '**/*.config.*'],
     },
   },
 });

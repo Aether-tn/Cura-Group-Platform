@@ -1,22 +1,23 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { authApi } from '../api/auth.api';
-import { AuthResponse, LoginCredentials, RegisterData } from '@/types/auth';
+import { authApi } from '@/api/auth.api';
+import { setUnauthorizedHandler } from '@/lib/http';
+import type { AuthResponse, LoginCredentials, RegisterData, User } from '@/types/auth';
 
 interface AuthState {
-  user: AuthResponse['user'] | null;
+  user: User | null;
   token: string | null;
   refreshToken: string | null;
+  tenantId: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
 
-  // Actions
+  setAuth: (data: AuthResponse) => void;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   refreshSession: () => Promise<void>;
-  setAuth: (data: AuthResponse) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -25,20 +26,21 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       refreshToken: null,
+      tenantId: null,
       isLoading: true,
       isAuthenticated: false,
 
-      setAuth: (data: AuthResponse) => {
+      setAuth: (data) =>
         set({
           user: data.user,
           token: data.token,
           refreshToken: data.refreshToken,
+          tenantId: data.user.tenantId,
           isAuthenticated: true,
           isLoading: false,
-        });
-      },
+        }),
 
-      login: async (credentials: LoginCredentials) => {
+      login: async (credentials) => {
         set({ isLoading: true });
         try {
           const response = await authApi.login(credentials);
@@ -48,7 +50,7 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      register: async (data: RegisterData) => {
+      register: async (data) => {
         set({ isLoading: true });
         try {
           const response = await authApi.register(data);
@@ -59,14 +61,19 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
-        await authApi.logout();
+        try {
+          await authApi.logout();
+        } catch {
+          // best-effort — clear local state regardless
+        }
         set({
           user: null,
           token: null,
           refreshToken: null,
+          tenantId: null,
           isAuthenticated: false,
+          isLoading: false,
         });
-        localStorage.removeItem('auth-storage');
       },
 
       checkAuth: async () => {
@@ -75,8 +82,7 @@ export const useAuthStore = create<AuthState>()(
           try {
             await authApi.getMe();
             set({ isAuthenticated: true, isLoading: false });
-          } catch (error: unknown) {
-            console.error('Failed to check authentication:', error);
+          } catch {
             if (refreshToken) {
               await get().refreshSession();
             } else {
@@ -99,8 +105,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const response = await authApi.refreshToken(refreshToken);
           set({ token: response.token });
-        } catch (error: unknown) {
-          console.error('Failed to refresh session:', error);
+        } catch {
           set({ isAuthenticated: false, isLoading: false });
         }
       },
@@ -111,7 +116,15 @@ export const useAuthStore = create<AuthState>()(
         token: state.token,
         refreshToken: state.refreshToken,
         user: state.user,
+        tenantId: state.tenantId,
       }),
-    }
-  )
+    },
+  ),
 );
+
+// Wire the HTTP client's 401 handler to the store's logout action.
+// This is done here (not in lib/http.ts) to keep the store → http
+// dependency one-directional.
+setUnauthorizedHandler(() => {
+  void useAuthStore.getState().logout();
+});

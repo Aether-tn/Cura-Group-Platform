@@ -64,7 +64,7 @@ We work on **one ticket at a time** in **three phases**:
 
 ## 2. Project layout
 
-### 2.1 Target structure (after AGI-28)
+### 2.1 Structure (in place since AGI-28)
 
 ``` python
 src/
@@ -104,7 +104,8 @@ src/
 ├── i18n/                       # react-i18next setup
 │   ├── index.ts
 │   └── locales/
-│       └── fr.json
+│       ├── fr.json
+│       └── ar.json
 │
 ├── utils/                      # Pure helpers (formatDate, cn, debounce)
 │
@@ -131,11 +132,15 @@ modules/<domain>/
 ├── types.ts #Domain types
 ├── routes.tsx  #Route definitions (lazy-loaded)
 └── index.ts  #Public barrel — the ONLY entry point other
-                                #modules may import from
+
+#modules may import from
 ```
 
 **Rule:** cross-module imports must go through `modules/<x>/index.ts`.
 Importing from `modules/<x>/pages/Foo` directly is forbidden.
+
+> **Migrated in AGI-28.** Every folder above exists in the repository.
+> `src/pages/` retains only `NotFound.tsx` (app-level, not a domain).
 
 ### 2.3 Folder semantics (locked)
 
