@@ -1,205 +1,219 @@
-# 🏗️ AGI – Frontend
+# AGI Frontend
 
-Application de gestion immobilière – Interface client React.
+React single-page application for **AGI** — an application de gestion
+immobilière.
 
----
-
-## 📦 Prérequis
-
-- Node.js `>= 18.0.0`
-- npm `>= 9.0.0` ou yarn `>= 1.22.0`
-- Git
+> Backend: [`agi-backend`](https://github.com/Iheb-Zenkri/agi-backend/)
+> (deployed on Render). This app is deployed on **Vercel**.
 
 ---
 
-## 🚀 Installation
+## What this repo is
+
+The user interface for AGI. It's a feature-first React app organised
+around **domain modules** — each module owns its pages, hooks, API
+client, and routes. Currently, every module is a **stub page**: the
+architecture is in place (Sprint 1) and real UI lands in subsequent
+sprints once mockups are approved.
+
+**Currently shipped (Sprint 1 — Foundation):**
+
+- Vite + React 19 + TypeScript + Tailwind 4
+- Eight domain modules scaffolded: `identity`, `parties`,
+  `properties`, `services`, `commercial`, `work-management`,
+  `financial`, `assets`
+- Centralised HTTP client with auth getter and error mapping
+- Validated environment, i18n bootstrap (`fr` + `ar`), routing from
+  module route objects
+- TanStack Query, Zustand, React Hook Form, Zod installed and wired
+
+---
+
+## Quick start
+
+**Prerequisites:** Node ≥ 20, npm ≥ 9. The backend should be running
+on `http://localhost:3000` — see [`agi-backend`](https://github.com/<your-org>/agi-backend).
 
 ```bash
-# 1. Cloner le dépôt (si ce n'est pas déjà fait)
-git clone git@github.com:votre-org/agi.git
-cd agi/agi-frontend
-
-# 2. Installer les dépendances
+git clone <repo-url>
+cd agi-frontend
 npm install
 
-# 3. Créer le fichier .env à partir du modèle
 cp .env.example .env
-# (ou créez .env directement si .env.example n'existe pas)
+# Defaults are fine for local development.
 
-# 4. Démarrer le serveur de développement
 npm run dev
 ```
 
-L'application est alors accessible sur [http://localhost:5173](http://localhost:5173).
+The app is served at **http://localhost:5173**.
+
+In development, requests to `/api/*` are proxied by Vite to
+`http://localhost:3000` — you don't need to configure CORS on the
+backend, and the port is never hardcoded in application code.
 
 ---
 
-## 🔧 Variables d’environnement
-
-Créer un fichier `.env` à la racine du projet avec les variables suivantes :
-
-```env
-# API
-# Leave empty in development — requests go through the Vite proxy
-# (vite.config.ts forwards /api to http://localhost:5173).
-# Set this only for production builds.
-VITE_API_URL=
-
-# Application
-VITE_APP_NAME=AGI - Gestion Immobilière
-VITE_APP_VERSION=1.0.0
-```
-
-> **Important** : Le fichier `.env` ne doit **jamais** être commité (il est déjà ignoré par `.gitignore`).
-
----
-
-## 📁 Structure du projet
+## Project structure
 
 ```
-agi-frontend/
-├── public/               # Fichiers statiques
-│   └── favicon.ico
-├── src/
-│   ├── api/              # Appels API (Axios)
-│   │   ├── client.ts
-│   │   └── auth.api.ts
-│   ├── assets/           # Images, polices, etc.
-│   ├── components/
-│   │   ├── ui/           # Composants shadcn/ui
-│   │   ├── common/       # Composants réutilisables
-│   │   └── layout/       # Layout principal (Navbar, Sidebar)
-│   ├── hooks/            # Hooks personnalisés
-│   ├── lib/              # Utilitaires (Cloudinary, toast, etc.)
-│   ├── pages/            # Pages de l'application
-│   │   ├── auth/         # Login, Register
-│   │   ├── dashboard/    # Tableaux de bord (gérant, ouvrier)
-│   │   ├── clients/      # Liste, formulaire, détail
-│   │   ├── contrats/     # Liste, formulaire, détail
-│   │   └── interventions/
-│   ├── routes/           # Configuration des routes + ProtectedRoute
-│   ├── store/            # Zustand stores
-│   ├── types/            # Types TypeScript partagés
-│   ├── utils/            # Fonctions utilitaires
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── vite-env.d.ts
-├── .env
-├── .env.example          # Modèle pour les variables d’environnement
-├── .eslintrc.json
-├── .prettierrc
-├── index.html
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
+src/
+├── modules/                  # Domain modules — one folder per bounded context
+│   ├── identity/             # Login, register, dashboard, home, profile
+│   ├── parties/              # Clients, owners, suppliers
+│   ├── properties/           # Buildings, units
+│   ├── services/             # Service catalogue
+│   ├── commercial/           # Sales, contracts, quotes
+│   ├── work-management/      # Interventions, scheduling
+│   ├── financial/            # Invoices, payments
+│   └── assets/               # Equipment
+│       └── <each>: pages/, routes.tsx, index.ts, README.md
+├── components/
+│   ├── ui/                   # Design-system primitives
+│   ├── common/               # Layout, ProtectedRoute, LoadingSpinner, LanguageSwitcher
+│   └── layout/               # (reserved for the app shell once mockups land)
+├── api/                      # Cross-module HTTP clients (auth)
+├── lib/                      # http.ts, env.ts, queryClient.ts
+├── store/                    # Global Zustand stores (auth)
+├── routes/                   # Route tree composition
+├── i18n/                     # react-i18next setup + locales/
+├── utils/                    # cn, formatDate, statusStyles
+├── types/                    # Shared types (3+ modules)
+├── test/                     # Test setup
+└── ...
+
+docs/
+├── AI_WORKFLOW.md
+├── CONFIG.md
+├── DEPLOYMENT.md
+└── RELEASE_CHECKLIST.md
+
+vercel.json                   # Build, SPA rewrites, cache + security headers
 ```
 
 ---
 
-## 📜 Scripts npm
+## Scripts
 
-| Commande          | Description                              |
-| ----------------- | ---------------------------------------- |
-| `npm run dev`     | Lance le serveur de développement (Vite) |
-| `npm run build`   | Compile l’application pour la production |
-| `npm run preview` | Prévisualise la version compilée         |
-| `npm run lint`    | Exécute ESLint                           |
-| `npm run format`  | Formate le code avec Prettier            |
-| `npm run test`    | Lance les tests (Vitest)                 |
-
-### Proxy de développement
-
-En développement, le client HTTP utilise une URL relative (`/api/v1`).
-Vite redirige les requêtes `/api/*` vers le backend sur
-`http://localhost:5173` — aucune configuration CORS n'est nécessaire
-côté backend, et le port n'est jamais codé en dur dans le code applicatif.
-
-En production, définir `VITE_API_URL` vers l'URL absolue de l'API.
----
-
-## 🔐 Git & Workflow
-
-### Branches
-
-- `main` – production, protégée (admin uniquement)
-- `develop` – intégration continue (source des features)
-- `feature/agi-<numéro>-<description>` – branches de développement
-
-### Convention de commit
-
-Chaque commit doit suivre le format :
-
-```
-AGI-<numéro> type(scope): description
-```
-
-**Exemple :**
-
-```
-AGI-6 feat(frontend): initialize React project with Vite and Tailwind
-```
-
-### Processus
-
-1. Se positionner sur `develop` et le mettre à jour :
-   ```bash
-   git checkout develop
-   git pull origin develop
-   ```
-2. Créer une branche feature :
-   ```bash
-   git checkout -b feature/agi-6-frontend-init
-   ```
-3. Commiter régulièrement avec le bon format.
-4. Pousser la branche :
-   ```bash
-   git push -u origin feature/agi-6-frontend-init
-   ```
-5. Ouvrir une **Pull Request** vers `develop` en utilisant le template fourni.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Vite dev server on `:5173` |
+| `npm run build` | Type-check + production build to `dist/` |
+| `npm run preview` | Preview the built site locally |
+| `npm test` | Vitest run |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run test:coverage` | Vitest with coverage |
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier write |
+| `npm run format:check` | Prettier check |
 
 ---
 
-## 🧪 Tests
+## Environment variables
 
-Les tests sont exécutés avec **Vitest** et **React Testing Library**.
+Every variable is documented in [`docs/CONFIG.md`](docs/CONFIG.md). The
+template is `.env.example`.
+
+**Rule:** any variable prefixed with `VITE_` is **inlined into the
+client bundle at build time**. Anything you set here is visible to
+anyone who downloads the deployed JavaScript. **Never put secrets in a
+`VITE_*` var.**
+
+The only variable typically needing configuration:
+
+- `VITE_API_URL` — leave empty in development (uses the Vite proxy);
+  set to the deployed backend URL in production.
+
+`VITE_DEFAULT_TENANT_ID` must match `DEFAULT_TENANT_ID` on the backend.
+
+---
+
+## Architecture
+
+The app is **feature-first**. Each domain owns its own slice of the
+codebase. Cross-module imports go through the module's `index.ts` — the
+public barrel. A single `shared/` folder doesn't exist by design;
+instead, purpose-named folders (`lib/`, `utils/`, `hooks/`, `types/`,
+`api/`, `store/`) each have one job.
+
+State has four tiers:
+
+| Kind | Where |
+|------|-------|
+| Server state | TanStack Query cache |
+| Global client state | `src/store/` |
+| Module client state | `modules/<x>/store.ts` (if needed) |
+| Component state | `useState` / `useReducer` |
+
+Full conventions in [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) §3.
+
+---
+
+## Testing
 
 ```bash
-npm run test          # lance les tests
-npm run test:watch    # mode interactif
-npm run test:coverage # rapport de couverture
+npm test
 ```
 
----
-
-## 📚 Documentation associée
-
-- [Documentation API (Swagger)](http://localhost:5173/api-docs)
-- [Configuration](docs/CONFIG.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Release checklist](docs/RELEASE_CHECKLIST.md)
-- Backend : `agi-backend/docs/CONFIG.md`, `agi-backend/docs/DEPLOYMENT.md`
+Vitest + Testing Library + jsdom. Tests live next to the code they
+exercise as `*.test.ts(x)`.
 
 ---
 
-## 🚢 Déploiement
+## Deployment
 
-Le frontend est déployé sur **Vercel**. Voir
-[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) pour la procédure complète.
+Production runs on **Vercel**, connected to this repository. Merges to
+`main` trigger automatic deployments.
 
-L'API backend est déployée séparément sur Render — voir le dépôt
-`agi-backend`.
+Setup, environment variables, and rollback are documented in
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). The release process is in
+[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md).
+
+`vercel.json` provides the SPA rewrite (deep links like `/properties`
+serve `index.html`), immutable asset caching, and baseline security
+headers.
 
 ---
 
-## 👥 Équipe
+## Documentation index
 
-- **Iheb Zenkri** – Chef de projet / Lead Developer
+| Document | Purpose |
+|----------|---------|
+| [`docs/CONFIG.md`](docs/CONFIG.md) | Every `VITE_*` variable |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel setup, env, rollback |
+| [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Per-release steps |
+| [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) | Session conventions |
 
 ---
 
-## 📄 Licence
+## Contributing
 
-Propriétaire – Aether IT. Tous droits réservés.
+**Branch model:**
+
+- `main` — production, protected
+- `develop` — integration, source of features
+- `feature/agi-<n>-<slug>` — new work
+- `fix/agi-<n>-<slug>` — bug fixes
+
+**Commit format:** `AGI-<n> <type>(<scope>): <description>`
+
+**Pre-push:**
+
+```bash
+npm run lint && npm run format:check && npm run build && npm run test
+```
+
+**Pull requests** target `develop` with an AC checklist, test evidence,
+and screenshots for any user-visible change. Releases merge
+`develop → main` and are tagged.
+
+---
+
+## Team
+
+**Aether IT Services** — [Iheb Zenkri](mailto:...) (lead)
+
+---
+
+## License
+
+Proprietary — Aether IT. All rights reserved.
