@@ -30,7 +30,7 @@ cp .env.example .env
 npm run dev
 ```
 
-L'application est alors accessible sur [http://localhost:3000](http://localhost:3000).
+L'application est alors accessible sur [http://localhost:5173](http://localhost:5173).
 
 ---
 
@@ -41,7 +41,7 @@ Créer un fichier `.env` à la racine du projet avec les variables suivantes :
 ```env
 # API
 # Leave empty in development — requests go through the Vite proxy
-# (vite.config.ts forwards /api to http://localhost:3000).
+# (vite.config.ts forwards /api to http://localhost:5173).
 # Set this only for production builds.
 VITE_API_URL=
 
@@ -114,7 +114,7 @@ agi-frontend/
 
 En développement, le client HTTP utilise une URL relative (`/api/v1`).
 Vite redirige les requêtes `/api/*` vers le backend sur
-`http://localhost:3000` — aucune configuration CORS n'est nécessaire
+`http://localhost:5173` — aucune configuration CORS n'est nécessaire
 côté backend, et le port n'est jamais codé en dur dans le code applicatif.
 
 En production, définir `VITE_API_URL` vers l'URL absolue de l'API.
@@ -176,9 +176,21 @@ npm run test:coverage # rapport de couverture
 
 ## 📚 Documentation associée
 
-- [Conventions Git AGI](docs/AGI-Git-Conventions.pdf)
-- [Schéma de base de données (Prisma)](../backend/prisma/schema.prisma)
-- [Documentation API (Swagger)](http://localhost:3000/api-docs)
+- [Documentation API (Swagger)](http://localhost:5173/api-docs)
+- [Configuration](docs/CONFIG.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- Backend : `agi-backend/docs/CONFIG.md`, `agi-backend/docs/DEPLOYMENT.md`
+
+---
+
+## 🚢 Déploiement
+
+Le frontend est déployé sur **Vercel**. Voir
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) pour la procédure complète.
+
+L'API backend est déployée séparément sur Render — voir le dépôt
+`agi-backend`.
 
 ---
 
