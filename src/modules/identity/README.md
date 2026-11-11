@@ -1,11 +1,13 @@
 # Identity module
 
-User-facing identity flows: authentication (login, register),
+User-facing identity flows: tenant-scoped authentication (sign-in),
 dashboard landing, and user profile.
 
 ## Scope
 
-- Login / register pages (stub — real UI in a later ticket)
+- Tenant code + email/password sign-in for Jardinage, Piscine, and Nettoyage
+- No public self-registration; accounts are invitation-only
+- Password reset remains an email request until a backend reset API exists
 - Dashboard landing page
 - Profile page
 
@@ -18,4 +20,5 @@ dashboard landing, and user profile.
 
 - Worker classification is stored on `User.workerType` (see AGI-8).
   Do not introduce a `role` field — that concept lives in the backend's
-  role/permission system and is not yet exposed to the frontend.
+  role/permission system. Effective permissions are not yet exposed by
+  `/identity/users/me`; do not infer them from worker type.

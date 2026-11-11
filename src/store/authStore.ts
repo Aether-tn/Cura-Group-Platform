@@ -1,130 +1,197 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { authApi } from '@/api/auth.api';
 import { setUnauthorizedHandler } from '@/lib/http';
-import type { AuthResponse, LoginCredentials, RegisterData, User } from '@/types/auth';
+import { queryClient } from '@/lib/queryClient';
+import type { AuthResponse, LoginCredentials, User } from '@/types/auth';
 
 interface AuthState {
   user: User | null;
   token: string | null;
   refreshToken: string | null;
   tenantId: string | null;
+  tenantCode: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  rememberMe: boolean;
 
-  setAuth: (data: AuthResponse) => void;
-  login: (credentials: LoginCredentials) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
+  login: (credentials: LoginCredentials, tenantCode: string, rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
-  refreshSession: () => Promise<void>;
+  refreshSession: () => Promise<string | null>;
 }
+
+const emptySession = {
+  user: null,
+  token: null,
+  refreshToken: null,
+  tenantId: null,
+  tenantCode: null,
+  isAuthenticated: false,
+  isLoading: false,
+  rememberMe: true,
+} satisfies Pick<
+  AuthState,
+  | 'user'
+  | 'token'
+  | 'refreshToken'
+  | 'tenantId'
+  | 'tenantCode'
+  | 'isAuthenticated'
+  | 'isLoading'
+  | 'rememberMe'
+>;
+
+const authStorage: StateStorage = {
+  getItem: (name) => localStorage.getItem(name) ?? sessionStorage.getItem(name),
+  setItem: (name, value) => {
+    const storedState = JSON.parse(value) as { state?: { rememberMe?: boolean } };
+    const storage = storedState.state?.rememberMe === false ? sessionStorage : localStorage;
+    const otherStorage = storage === localStorage ? sessionStorage : localStorage;
+    storage.setItem(name, value);
+    otherStorage.removeItem(name);
+  },
+  removeItem: (name) => {
+    localStorage.removeItem(name);
+    sessionStorage.removeItem(name);
+  },
+};
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
-      user: null,
-      token: null,
-      refreshToken: null,
-      tenantId: null,
+      ...emptySession,
       isLoading: true,
-      isAuthenticated: false,
 
-      setAuth: (data) =>
+      login: async (credentials, tenantCode, rememberMe = true) => {
+        const normalizedTenantCode = tenantCode.trim();
+        queryClient.clear();
         set({
-          user: data.user,
-          token: data.token,
-          refreshToken: data.refreshToken,
-          tenantId: data.user.tenantId,
-          isAuthenticated: true,
-          isLoading: false,
-        }),
+          ...emptySession,
+          isLoading: true,
+          tenantCode: normalizedTenantCode,
+          rememberMe,
+        });
 
-      login: async (credentials) => {
-        set({ isLoading: true });
         try {
-          const response = await authApi.login(credentials);
-          get().setAuth(response);
-        } finally {
-          set({ isLoading: false });
-        }
-      },
+          const response: AuthResponse = await authApi.login(credentials);
+          set({
+            token: response.accessToken,
+            refreshToken: response.refreshToken,
+            tenantId: response.user.tenantId,
+          });
 
-      register: async (data) => {
-        set({ isLoading: true });
-        try {
-          const response = await authApi.register(data);
-          get().setAuth(response);
-        } finally {
-          set({ isLoading: false });
+          const user = await authApi.getMe();
+          set({
+            user,
+            tenantId: user.tenantId,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+        } catch (error) {
+          set({ ...emptySession, tenantCode: normalizedTenantCode });
+          throw error;
         }
       },
 
       logout: async () => {
+        const { refreshToken, tenantCode } = get();
+        set({ ...emptySession, tenantCode });
+        queryClient.clear();
+
         try {
-          await authApi.logout();
-        } catch {
-          // best-effort — clear local state regardless
+          if (refreshToken) {
+            await authApi.logout(refreshToken);
+          }
+        } finally {
+          set({ ...emptySession, tenantCode });
         }
-        set({
-          user: null,
-          token: null,
-          refreshToken: null,
-          tenantId: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
       },
 
       checkAuth: async () => {
-        const { token, refreshToken } = get();
+        const { token, refreshToken, tenantCode } = get();
+
+        if (!tenantCode) {
+          set(emptySession);
+          queryClient.clear();
+          return;
+        }
+
+        set({ isLoading: true });
         if (token) {
           try {
-            await authApi.getMe();
-            set({ isAuthenticated: true, isLoading: false });
+            const user = await authApi.getMe();
+            set({
+              user,
+              tenantId: user.tenantId,
+              isAuthenticated: true,
+              isLoading: false,
+            });
           } catch {
             if (refreshToken) {
               await get().refreshSession();
             } else {
-              set({ isAuthenticated: false, isLoading: false });
+              set(emptySession);
             }
           }
         } else if (refreshToken) {
           await get().refreshSession();
         } else {
-          set({ isLoading: false });
+          set(emptySession);
         }
       },
 
       refreshSession: async () => {
-        const { refreshToken } = get();
-        if (!refreshToken) {
-          set({ isAuthenticated: false, isLoading: false });
-          return;
+        const { refreshToken, tenantCode } = get();
+        if (!refreshToken || !tenantCode) {
+          set(emptySession);
+          queryClient.clear();
+          return null;
         }
+
+        set({ isLoading: true });
         try {
-          const response = await authApi.refreshToken(refreshToken);
-          set({ token: response.token });
+          const tokens = await authApi.refreshToken(refreshToken);
+          set({
+            token: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+          });
+
+          const user = await authApi.getMe({ skipAuthRefresh: true });
+          set({
+            user,
+            tenantId: user.tenantId,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+          return tokens.accessToken;
         } catch {
-          set({ isAuthenticated: false, isLoading: false });
+          set(emptySession);
+          queryClient.clear();
+          return null;
         }
       },
     }),
     {
       name: 'auth-storage',
+      storage: createJSONStorage(() => authStorage),
       partialize: (state) => ({
         token: state.token,
         refreshToken: state.refreshToken,
         user: state.user,
         tenantId: state.tenantId,
+        tenantCode: state.tenantCode,
+        rememberMe: state.rememberMe,
       }),
     }
   )
 );
 
-// Wire the HTTP client's 401 handler to the store's logout action.
-// This is done here (not in lib/http.ts) to keep the store → http
-// dependency one-directional.
 setUnauthorizedHandler(() => {
-  void useAuthStore.getState().logout();
+  void useAuthStore
+    .getState()
+    .logout()
+    .catch((error: unknown) => {
+      console.error('Unable to revoke the session during sign-out.', error);
+    });
 });

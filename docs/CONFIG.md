@@ -21,9 +21,9 @@ governs how they're accessed.
 | Name                     | Required | Default      | Notes                                                                             |
 | ------------------------ | -------- | ------------ | --------------------------------------------------------------------------------- |
 | `VITE_API_URL`           | no       | `/api/v1`    | Empty string → default. Relative path → dev proxy. Absolute http(s) → production. |
-| `VITE_APP_NAME`          | no       | `AGI`        | Displayed in headers and titles                                                   |
+| `VITE_APP_NAME`          | no       | `CURA`       | Displayed in headers and titles                                                   |
 | `VITE_APP_VERSION`       | no       | `0.0.0`      | Informational                                                                     |
-| `VITE_DEFAULT_TENANT_ID` | no       | `dev-tenant` | Must match backend `DEFAULT_TENANT_ID`                                            |
+| `VITE_DEFAULT_TENANT_ID` | no       | `dev-tenant` | Legacy variable name; value is a tenant code and is used only as a dev fallback   |
 
 ## Files
 
@@ -41,10 +41,10 @@ cp .env.example .env
 
 ## Dev vs production
 
-| Aspect  | Development                                            | Production                       |
-| ------- | ------------------------------------------------------ | -------------------------------- |
-| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000` | set to the deployed backend      |
-| Tenant  | `dev-tenant`                                           | determined by auth once it lands |
+| Aspect  | Development                                             | Production                     |
+| ------- | ------------------------------------------------------- | ------------------------------ |
+| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000`  | set to the deployed backend    |
+| Tenant  | `dev-tenant` fallback; sign-in accepts an explicit code | entered by the user at sign-in |
 
 ## The Vite proxy
 
@@ -54,8 +54,9 @@ appears in code. See `vite.config.ts`.
 
 ## Backend counterpart
 
-See `agi-backend/docs/CONFIG.md`. The `DEFAULT_TENANT_ID` values **must
-match** across the two repos for local development to work.
+See `agi-backend/docs/CONFIG.md`. The development fallback value must
+match a tenant code accepted by the backend. Production users provide
+their tenant code at sign-in.
 
 ## Verification
 

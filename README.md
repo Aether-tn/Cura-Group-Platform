@@ -45,7 +45,9 @@ cp .env.example .env
 npm run dev
 ```
 
-The app is served at **http://localhost:5173**.
+The app is served at **http://localhost:5173**. The command also starts the
+local mock API from `db.json` on port `3000`. Vite prints a **Network** URL
+that can be opened from another device on the same Wi-Fi network.
 
 In development, requests to `/api/*` are proxied by Vite to
 `http://localhost:3000` — you don't need to configure CORS on the
@@ -58,7 +60,7 @@ backend, and the port is never hardcoded in application code.
 ```
 src/
 ├── modules/                  # Domain modules — one folder per bounded context
-│   ├── identity/             # Login, register, dashboard, home, profile
+│   ├── identity/             # Tenant-scoped sign-in, dashboard, home, profile
 │   ├── parties/              # Clients, owners, suppliers
 │   ├── properties/           # Buildings, units
 │   ├── services/             # Service catalogue
@@ -94,17 +96,18 @@ vercel.json                   # Build, SPA rewrites, cache + security headers
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Vite dev server on `:5173` |
-| `npm run build` | Type-check + production build to `dist/` |
-| `npm run preview` | Preview the built site locally |
-| `npm test` | Vitest run |
-| `npm run test:watch` | Vitest in watch mode |
-| `npm run test:coverage` | Vitest with coverage |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier write |
-| `npm run format:check` | Prettier check |
+| Command                 | Description                              |
+| ----------------------- | ---------------------------------------- |
+| `npm run dev`           | Vite + local `db.json` mock API, Wi-Fi accessible |
+| `npm run dev:frontend`  | Vite only, for use with a separately running API |
+| `npm run build`         | Type-check + production build to `dist/` |
+| `npm run preview`       | Preview the built site locally           |
+| `npm test`              | Vitest run                               |
+| `npm run test:watch`    | Vitest in watch mode                     |
+| `npm run test:coverage` | Vitest with coverage                     |
+| `npm run lint`          | ESLint                                   |
+| `npm run format`        | Prettier write                           |
+| `npm run format:check`  | Prettier check                           |
 
 ---
 
@@ -123,7 +126,7 @@ The only variable typically needing configuration:
 - `VITE_API_URL` — leave empty in development (uses the Vite proxy);
   set to the deployed backend URL in production.
 
-`VITE_DEFAULT_TENANT_ID` must match `DEFAULT_TENANT_ID` on the backend.
+`VITE_DEFAULT_TENANT_ID` is the development fallback tenant code; production users enter their company code at sign-in.
 
 ---
 
@@ -137,12 +140,12 @@ instead, purpose-named folders (`lib/`, `utils/`, `hooks/`, `types/`,
 
 State has four tiers:
 
-| Kind | Where |
-|------|-------|
-| Server state | TanStack Query cache |
-| Global client state | `src/store/` |
+| Kind                | Where                              |
+| ------------------- | ---------------------------------- |
+| Server state        | TanStack Query cache               |
+| Global client state | `src/store/`                       |
 | Module client state | `modules/<x>/store.ts` (if needed) |
-| Component state | `useState` / `useReducer` |
+| Component state     | `useState` / `useReducer`          |
 
 Full conventions in [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) §3.
 
@@ -176,12 +179,12 @@ headers.
 
 ## Documentation index
 
-| Document | Purpose |
-|----------|---------|
-| [`docs/CONFIG.md`](docs/CONFIG.md) | Every `VITE_*` variable |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Vercel setup, env, rollback |
-| [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Per-release steps |
-| [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) | Session conventions |
+| Document                                                 | Purpose                     |
+| -------------------------------------------------------- | --------------------------- |
+| [`docs/CONFIG.md`](docs/CONFIG.md)                       | Every `VITE_*` variable     |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)               | Vercel setup, env, rollback |
+| [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Per-release steps           |
+| [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md)             | Session conventions         |
 
 ---
 

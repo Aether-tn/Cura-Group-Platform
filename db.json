@@ -1,0 +1,1396 @@
+{
+  "tenants": [
+    {
+      "id": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "code": "system",
+      "name": "System",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "code": "dev-tenant",
+      "name": "Tenant de développement",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "7fb68d4c-4628-5499-abcc-c4f8ede624ac",
+      "email": "dev@aetherit.tn",
+      "phoneNumber": "+21600000000",
+      "passwordHash": "MOCK_ONLY_NO_AUTH_PASSWORD_HASH",
+      "isActive": true,
+      "twoFactorEnabled": false,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "workerTypeId": "5a011cda-9d62-58cf-a15f-9916ead63f83",
+      "partyId": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "b9c9b17a-2db1-4d55-ae5d-7fb7e7d5f7c1",
+      "email": "manager@cura.local",
+      "phoneNumber": "+21600000004",
+      "passwordHash": "MOCK_ONLY_NO_AUTH_PASSWORD_HASH",
+      "isActive": true,
+      "twoFactorEnabled": false,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "workerTypeId": "a57a0d4a-4511-51cb-a5fa-c2bb4ed80267",
+      "partyId": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1364eefa-3e66-4b2d-936a-e7c0421a884e",
+      "email": "jardinier@cura.local",
+      "phoneNumber": "+21600000001",
+      "passwordHash": "MOCK_ONLY_NO_AUTH_PASSWORD_HASH",
+      "isActive": true,
+      "twoFactorEnabled": false,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "workerTypeId": "d86687b9-c339-47ef-a662-1b693ea023aa",
+      "partyId": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "48b93fce-652d-4c16-94b9-4bab612fbb63",
+      "email": "pisciniste@cura.local",
+      "phoneNumber": "+21600000002",
+      "passwordHash": "MOCK_ONLY_NO_AUTH_PASSWORD_HASH",
+      "isActive": true,
+      "twoFactorEnabled": false,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "workerTypeId": "87b61f6d-571d-47da-9a7c-8dd1fc7ca0a3",
+      "partyId": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "df1a2274-d61e-4360-b460-eac43abde98c",
+      "email": "nettoyage@cura.local",
+      "phoneNumber": "+21600000003",
+      "passwordHash": "MOCK_ONLY_NO_AUTH_PASSWORD_HASH",
+      "isActive": true,
+      "twoFactorEnabled": false,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "workerTypeId": "5c28a31d-e4e0-445f-a373-923f071e48f9",
+      "partyId": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "workerTypes": [
+    {
+      "id": "a57a0d4a-4511-51cb-a5fa-c2bb4ed80267",
+      "code": "PROPERTY_MANAGER",
+      "label": "Property Manager",
+      "description": "Gère les propriétés et les locataires"
+    },
+    {
+      "id": "048e31f5-3097-5434-9501-c5c6f10247c8",
+      "code": "REAL_ESTATE_AGENT",
+      "label": "Real Estate Agent",
+      "description": "Gère les annonces et les ventes"
+    },
+    {
+      "id": "66d33158-7d43-55e7-9dcc-fd7cb1fba3d5",
+      "code": "MAINTENANCE_STAFF",
+      "label": "Maintenance Staff",
+      "description": "Assure les réparations et l'entretien"
+    },
+    {
+      "id": "a7574930-6c22-571a-9a55-a0fc3bde4d3f",
+      "code": "ACCOUNTANT",
+      "label": "Accountant",
+      "description": "Gère les opérations financières"
+    },
+    {
+      "id": "5a011cda-9d62-58cf-a15f-9916ead63f83",
+      "code": "ADMINISTRATOR",
+      "label": "Administrator",
+      "description": "Administration back-office"
+    },
+    {
+      "id": "e950b6bf-ed8d-56a4-b91b-f6539cd957a9",
+      "code": "OTHER",
+      "label": "Other",
+      "description": "Classification par défaut"
+    },
+    {
+      "id": "d86687b9-c339-47ef-a662-1b693ea023aa",
+      "code": "GARDEN_WORKER",
+      "label": "Jardinier",
+      "description": "Réalise l'entretien des jardins et espaces verts",
+      "isActive": true
+    },
+    {
+      "id": "87b61f6d-571d-47da-9a7c-8dd1fc7ca0a3",
+      "code": "POOL_WORKER",
+      "label": "Pisciniste",
+      "description": "Réalise l'entretien des piscines",
+      "isActive": true
+    },
+    {
+      "id": "5c28a31d-e4e0-445f-a373-923f071e48f9",
+      "code": "CLEANING_WORKER",
+      "label": "Agent de nettoyage",
+      "description": "Réalise le nettoyage des résidences",
+      "isActive": true
+    }
+  ],
+  "roles": [
+    {
+      "id": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "code": "SUPER_ADMIN",
+      "label": "Super Administrator",
+      "description": "Administrateur de la plateforme, tous tenants confondus",
+      "isActive": true,
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "code": "ADMIN",
+      "label": "Administrator",
+      "description": "Administrateur d'une organisation",
+      "isActive": true,
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "code": "USER",
+      "label": "User",
+      "description": "Utilisateur standard",
+      "isActive": true,
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "b4366d4d-c7d9-5628-bc7f-42820e7a1745",
+      "code": "VISITOR",
+      "label": "Visitor",
+      "description": "Accès en lecture seule",
+      "isActive": true,
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "permissions": [
+    {
+      "id": "bb883289-75b9-524d-ac7a-5b39b58e5a8f",
+      "resource": "PROPERTY",
+      "action": "READ",
+      "description": "Consulter les propriétés"
+    },
+    {
+      "id": "eaca3551-b367-5809-b8ea-95a5192f1282",
+      "resource": "PROPERTY",
+      "action": "CREATE",
+      "description": "Créer une propriété"
+    },
+    {
+      "id": "f81b24d0-b98b-52ac-9ce2-8717ee2a87dc",
+      "resource": "PROPERTY",
+      "action": "UPDATE",
+      "description": "Modifier une propriété"
+    },
+    {
+      "id": "c462d684-3a88-5d88-92e9-c74da5f0686b",
+      "resource": "PROPERTY",
+      "action": "DELETE",
+      "description": "Supprimer une propriété"
+    },
+    {
+      "id": "f834394a-aaf5-5072-99b5-822b3ba35dec",
+      "resource": "WORK_ORDER",
+      "action": "READ",
+      "description": "Consulter les ordres de travail"
+    },
+    {
+      "id": "02132807-19d7-5d80-bd41-3c4ab9282385",
+      "resource": "WORK_ORDER",
+      "action": "CREATE",
+      "description": "Créer un ordre de travail"
+    },
+    {
+      "id": "e695ff67-f4cb-56dd-ae99-70f550470b47",
+      "resource": "WORK_ORDER",
+      "action": "UPDATE",
+      "description": "Modifier un ordre de travail"
+    },
+    {
+      "id": "a8eb929e-c0ad-5844-a9e4-2d9295c88393",
+      "resource": "WORK_ORDER",
+      "action": "COMPLETE",
+      "description": "Clôturer un ordre de travail"
+    },
+    {
+      "id": "fbbb8f72-f9e7-599b-a4f1-7963ae7927d4",
+      "resource": "WORK_ORDER",
+      "action": "CANCEL",
+      "description": "Annuler un ordre de travail"
+    },
+    {
+      "id": "ceb12654-112e-5f5e-84ed-e619171a1492",
+      "resource": "INVOICE",
+      "action": "READ",
+      "description": "Consulter les factures"
+    },
+    {
+      "id": "b768644c-781e-5270-ad7d-da457b509505",
+      "resource": "INVOICE",
+      "action": "CREATE",
+      "description": "Créer une facture"
+    },
+    {
+      "id": "a224704f-fc57-5170-87d8-3907d617fe83",
+      "resource": "INVOICE",
+      "action": "ISSUE",
+      "description": "Émettre une facture"
+    },
+    {
+      "id": "43ef2411-b011-5c2e-8937-a0b18fa7d76a",
+      "resource": "INVOICE",
+      "action": "CANCEL",
+      "description": "Annuler une facture"
+    },
+    {
+      "id": "7f39ed25-bf7f-54ce-a2d7-b8379e5b1fa7",
+      "resource": "USER",
+      "action": "READ",
+      "description": "Consulter les utilisateurs"
+    },
+    {
+      "id": "ecf113ec-4b46-5694-8025-3d765d170e7b",
+      "resource": "USER",
+      "action": "CREATE",
+      "description": "Créer un utilisateur"
+    },
+    {
+      "id": "7c30edc1-5aa5-5641-8bdd-7a1218cb940d",
+      "resource": "USER",
+      "action": "UPDATE",
+      "description": "Modifier un utilisateur"
+    },
+    {
+      "id": "a184ddfc-299f-5b19-9894-4d362a489b85",
+      "resource": "USER",
+      "action": "DELETE",
+      "description": "Désactiver un utilisateur"
+    },
+    {
+      "id": "ee34ad8b-20d4-5c53-b5ee-71ddd1ed6bb8",
+      "resource": "PARTY",
+      "action": "READ",
+      "description": "Consulter les tiers"
+    },
+    {
+      "id": "3d8e319c-452c-52dc-9f5f-b10aef1d7f0b",
+      "resource": "PARTY",
+      "action": "CREATE",
+      "description": "Créer un tiers"
+    },
+    {
+      "id": "3e999a37-3f87-59e7-852c-52280e86d262",
+      "resource": "PARTY",
+      "action": "UPDATE",
+      "description": "Modifier un tiers"
+    },
+    {
+      "id": "bb88662f-9240-5730-b2d1-a824bf9dc5f4",
+      "resource": "PARTY",
+      "action": "DELETE",
+      "description": "Désactiver un tiers"
+    },
+    {
+      "id": "629f1434-98ed-5e1d-8b53-aa3a89e96753",
+      "resource": "ROLE",
+      "action": "READ",
+      "description": "Consulter les rôles"
+    },
+    {
+      "id": "ea266668-2f0a-54b4-b934-83d43887ec0b",
+      "resource": "ROLE",
+      "action": "CREATE",
+      "description": "Créer un rôle"
+    },
+    {
+      "id": "29d7e048-60d5-5d62-b97e-6e2e56be5547",
+      "resource": "ROLE",
+      "action": "UPDATE",
+      "description": "Modifier un rôle"
+    },
+    {
+      "id": "072ec5e1-aa3d-5499-9587-73b94e171d9d",
+      "resource": "ROLE",
+      "action": "DELETE",
+      "description": "Désactiver un rôle"
+    },
+    {
+      "id": "d424e627-5a78-5a6f-baa3-9d6119fd5944",
+      "resource": "PERMISSION",
+      "action": "READ",
+      "description": "Consulter les permissions"
+    },
+    {
+      "id": "12cc1b9e-0fb1-5347-90b8-a751b1a6a43c",
+      "resource": "PERMISSION",
+      "action": "CREATE",
+      "description": "Créer une permission"
+    },
+    {
+      "id": "db5ceb86-c14a-5a2f-9d08-0adeb2599462",
+      "resource": "PERMISSION",
+      "action": "DELETE",
+      "description": "Supprimer une permission"
+    },
+    {
+      "id": "7e172860-f1fc-5f94-a1e7-e29098a8fc16",
+      "resource": "SELF",
+      "action": "READ",
+      "description": "Consulter son propre profil"
+    },
+    {
+      "id": "11b71fba-2d48-58e7-8462-a181142172e0",
+      "resource": "SELF",
+      "action": "UPDATE",
+      "description": "Modifier son propre profil"
+    },
+    {
+      "id": "e3af83df-02f3-5806-85c5-9203126c9f9e",
+      "resource": "SELF",
+      "action": "DELETE",
+      "description": "Désactiver son propre compte"
+    },
+    {
+      "id": "14849fc4-e608-5c4d-8ffb-c3d04219abeb",
+      "resource": "WORKER_TYPE",
+      "action": "READ",
+      "description": "Consulter les types de travailleur"
+    },
+    {
+      "id": "237fd8de-9f96-522e-9d64-f83932dbafa6",
+      "resource": "WORKER_TYPE",
+      "action": "CREATE",
+      "description": "Créer un type de travailleur"
+    },
+    {
+      "id": "25d9a3f4-1e0d-59ba-be7f-12304025054a",
+      "resource": "WORKER_TYPE",
+      "action": "UPDATE",
+      "description": "Modifier un type de travailleur"
+    },
+    {
+      "id": "e906654e-56b4-5d1c-860e-13289599a43f",
+      "resource": "WORKER_TYPE",
+      "action": "DELETE",
+      "description": "Désactiver un type de travailleur"
+    },
+    {
+      "id": "2aa3efaa-1ed5-5a56-a798-888c42fb0521",
+      "resource": "PROPERTY_TYPE",
+      "action": "READ",
+      "description": "Consulter les types de bien"
+    },
+    {
+      "id": "3a4f3abd-1be6-5c58-9403-57ae686b956f",
+      "resource": "PROPERTY_TYPE",
+      "action": "CREATE",
+      "description": "Créer un type de bien"
+    },
+    {
+      "id": "2c7cd30d-de47-530d-9ef8-609690b505cd",
+      "resource": "PROPERTY_TYPE",
+      "action": "UPDATE",
+      "description": "Modifier un type de bien"
+    },
+    {
+      "id": "b6ec0874-8de2-57fe-a58b-d66018fa8a50",
+      "resource": "PROPERTY_TYPE",
+      "action": "DELETE",
+      "description": "Désactiver un type de bien"
+    },
+    {
+      "id": "97015c8d-3f28-5f2d-b881-2a3d1834d5d1",
+      "resource": "PROPERTY_LOCATION",
+      "action": "READ",
+      "description": "Consulter les localisations de bien"
+    },
+    {
+      "id": "955fdee1-2ced-592b-9e99-3eb574f7868e",
+      "resource": "PROPERTY_LOCATION",
+      "action": "CREATE",
+      "description": "Créer une localisation de bien"
+    },
+    {
+      "id": "ada02209-a658-5c59-a5d8-879de094b04c",
+      "resource": "PROPERTY_LOCATION",
+      "action": "UPDATE",
+      "description": "Modifier une localisation de bien"
+    },
+    {
+      "id": "063b7bbc-cf86-5532-9f5c-a8ee7c8c538a",
+      "resource": "PROPERTY_LOCATION",
+      "action": "DELETE",
+      "description": "Désactiver une localisation de bien"
+    },
+    {
+      "id": "684fcd13-b95a-5437-825e-a3dd4c82fa72",
+      "resource": "PROPERTY_PARTY",
+      "action": "READ",
+      "description": "Consulter les relations bien-tiers"
+    },
+    {
+      "id": "d65b3d9e-07ce-5abc-871a-03c2e6b52251",
+      "resource": "PROPERTY_PARTY",
+      "action": "CREATE",
+      "description": "Créer une relation bien-tiers"
+    },
+    {
+      "id": "0c4466f9-73e5-5246-ad1b-77c65ca21221",
+      "resource": "PROPERTY_PARTY",
+      "action": "UPDATE",
+      "description": "Modifier une relation bien-tiers"
+    },
+    {
+      "id": "1b2e53c0-6cba-5e44-89cb-0cc6dfdd6787",
+      "resource": "PROPERTY_PARTY",
+      "action": "DELETE",
+      "description": "Archiver une relation bien-tiers"
+    },
+    {
+      "id": "d1b98e46-2da1-54ba-ae57-7a543e08e8f1",
+      "resource": "PROPERTY_PARTY_ROLE",
+      "action": "READ",
+      "description": "Consulter les rôles de relation bien-tiers"
+    },
+    {
+      "id": "12933898-c467-5f7a-939a-31e3277e202a",
+      "resource": "PROPERTY_PARTY_ROLE",
+      "action": "CREATE",
+      "description": "Créer un rôle de relation bien-tiers"
+    },
+    {
+      "id": "95a1fd4f-b1ad-5672-80ee-86df6e6a9833",
+      "resource": "PROPERTY_PARTY_ROLE",
+      "action": "UPDATE",
+      "description": "Modifier un rôle de relation bien-tiers"
+    },
+    {
+      "id": "b0bb9216-db89-52a8-9b7e-de17bb531f47",
+      "resource": "PROPERTY_PARTY_ROLE",
+      "action": "DELETE",
+      "description": "Désactiver un rôle de relation bien-tiers"
+    }
+  ],
+  "userRoleAssignments": [
+    {
+      "id": "8c473cf3-39c8-5e20-a698-0061e95cca7f",
+      "userId": "7fb68d4c-4628-5499-abcc-c4f8ede624ac",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "rolePermissionAssignments": [
+    {
+      "id": "c9df1c17-3823-55d0-ad98-f0262ca6beec",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "bb883289-75b9-524d-ac7a-5b39b58e5a8f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "4ce49174-faa6-5344-9976-09f4da3f6a6d",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "eaca3551-b367-5809-b8ea-95a5192f1282",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "bec803a8-9332-577a-9316-65ca42c85c6f",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "f81b24d0-b98b-52ac-9ce2-8717ee2a87dc",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "260375ae-369f-5f3a-9422-1343d79f23f5",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "c462d684-3a88-5d88-92e9-c74da5f0686b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "6cf56021-abd3-5a6c-8f60-54244b7247e8",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "f834394a-aaf5-5072-99b5-822b3ba35dec",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "dfb9cd6c-181c-5728-a319-1cba6cdfa7ea",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "02132807-19d7-5d80-bd41-3c4ab9282385",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e986414d-4f12-514c-8c16-fd65e4c583c3",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "e695ff67-f4cb-56dd-ae99-70f550470b47",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "2ee695d2-5af6-5454-afa6-76dc4288ed50",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "a8eb929e-c0ad-5844-a9e4-2d9295c88393",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "ec4de5ad-f539-5f77-b0c0-c63190541b4e",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "fbbb8f72-f9e7-599b-a4f1-7963ae7927d4",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "bb6509d5-77ed-5cb1-84ff-fba17a662811",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "ceb12654-112e-5f5e-84ed-e619171a1492",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "0fac89b4-839a-5123-9535-cd87e583a109",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "b768644c-781e-5270-ad7d-da457b509505",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "d7020da2-8e18-5030-82fb-f1ad1f6479ae",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "a224704f-fc57-5170-87d8-3907d617fe83",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "d8f006b1-5873-5ae1-86ad-b75fe6fc6424",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "43ef2411-b011-5c2e-8937-a0b18fa7d76a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "59591226-5e4e-5587-b443-946b955aa95f",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "7f39ed25-bf7f-54ce-a2d7-b8379e5b1fa7",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3ddbf2f8-ca44-5060-892c-18c39d9a2fa6",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "ecf113ec-4b46-5694-8025-3d765d170e7b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "52e33e77-8e4c-554a-b594-f2784cd0945b",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "7c30edc1-5aa5-5641-8bdd-7a1218cb940d",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "a17f2d3d-6345-5fce-8d05-edc6ca520cce",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "a184ddfc-299f-5b19-9894-4d362a489b85",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3642f124-e199-5a19-9745-c11f489f2d45",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "ee34ad8b-20d4-5c53-b5ee-71ddd1ed6bb8",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "042eaabf-4644-511a-ab2b-b1a3b1bdd5bc",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "3d8e319c-452c-52dc-9f5f-b10aef1d7f0b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "02cd12f5-f5a6-58a1-b5b8-8a8116b6919f",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "3e999a37-3f87-59e7-852c-52280e86d262",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "f9c75d4f-fe8b-5164-8fd2-4dc7b6b24b4a",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "bb88662f-9240-5730-b2d1-a824bf9dc5f4",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "f66d3212-f1c9-5c4e-8675-bc5c62a605fa",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "629f1434-98ed-5e1d-8b53-aa3a89e96753",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "51e73532-1045-59cc-815d-08cdf9cf1f6d",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "ea266668-2f0a-54b4-b934-83d43887ec0b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "102c46b4-a822-5487-98dd-2d6f12aa7a3c",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "29d7e048-60d5-5d62-b97e-6e2e56be5547",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "ca590e86-077d-5115-a1d7-e36f51875b3f",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "072ec5e1-aa3d-5499-9587-73b94e171d9d",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8e52a03a-1e40-586b-81fb-281e4a38dc18",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "d424e627-5a78-5a6f-baa3-9d6119fd5944",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "31a46131-e932-5150-8d0d-17797acfafc4",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "12cc1b9e-0fb1-5347-90b8-a751b1a6a43c",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "fea24d35-8bd5-55c0-ab14-912bae49eef5",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "db5ceb86-c14a-5a2f-9d08-0adeb2599462",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "4762baad-e3ca-5608-9b74-8a58af0f6f4b",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "7e172860-f1fc-5f94-a1e7-e29098a8fc16",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "6a4ada86-935d-54b4-b332-50aaafe11b8a",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "11b71fba-2d48-58e7-8462-a181142172e0",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "2d7609d9-dac7-54a1-8226-b7d9e622e646",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "e3af83df-02f3-5806-85c5-9203126c9f9e",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "773e18e4-4248-505e-9bba-4cee86b66d71",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "14849fc4-e608-5c4d-8ffb-c3d04219abeb",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c2a4d384-c20e-52aa-897d-fe3165101c12",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "237fd8de-9f96-522e-9d64-f83932dbafa6",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "06e7062c-2356-585f-a8ac-4843f5b0602c",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "25d9a3f4-1e0d-59ba-be7f-12304025054a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "870002b1-ece5-5b37-b88e-60739edba074",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "e906654e-56b4-5d1c-860e-13289599a43f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "7796b2d1-0359-540c-9c37-a9c3a8e664d2",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "2aa3efaa-1ed5-5a56-a798-888c42fb0521",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "600c5223-3089-51d4-9661-2ff1330b3bda",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "3a4f3abd-1be6-5c58-9403-57ae686b956f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "9ab5730e-e992-5aca-8199-710d5c368a66",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "2c7cd30d-de47-530d-9ef8-609690b505cd",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "f831e21c-104b-502d-8029-3f5809aa929c",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "b6ec0874-8de2-57fe-a58b-d66018fa8a50",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c1608c1d-b7e2-573f-a9c4-1a098d3523bf",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "97015c8d-3f28-5f2d-b881-2a3d1834d5d1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "bfe2c4be-95be-55b8-a07b-d79ffa7884db",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "955fdee1-2ced-592b-9e99-3eb574f7868e",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e5075894-9742-577d-9657-c319403a36b4",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "ada02209-a658-5c59-a5d8-879de094b04c",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "0f75692c-08d7-5949-88b6-10137c59aab6",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "063b7bbc-cf86-5532-9f5c-a8ee7c8c538a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1495d1da-c69f-533c-8bac-fa1d10a6d630",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "684fcd13-b95a-5437-825e-a3dd4c82fa72",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "692311f1-ba99-53ad-b339-348047906192",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "d65b3d9e-07ce-5abc-871a-03c2e6b52251",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1d65248e-fc46-5bb1-9cc4-b069d594100e",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "0c4466f9-73e5-5246-ad1b-77c65ca21221",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "89c64a47-b40b-5c7b-adaa-02c5b9340c4c",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "1b2e53c0-6cba-5e44-89cb-0cc6dfdd6787",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1b7503f4-3d04-5a14-a818-d31431984965",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "d1b98e46-2da1-54ba-ae57-7a543e08e8f1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "78902fe2-c79f-5df2-aedb-7f887636846f",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "12933898-c467-5f7a-939a-31e3277e202a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "be9c6cd6-9473-53c4-8a62-c83ae4a87b93",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "95a1fd4f-b1ad-5672-80ee-86df6e6a9833",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "2fe12c9e-f5c6-5b71-888a-72b46004df8a",
+      "roleId": "0ae60ddd-14e1-5cbc-a0d6-25f16fcf2c90",
+      "permissionId": "b0bb9216-db89-52a8-9b7e-de17bb531f47",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "dd4c154c-3712-51c3-b26c-28b73cdec16b",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "bb883289-75b9-524d-ac7a-5b39b58e5a8f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8632c0e7-2a42-5765-a429-7bf5f13498c3",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "eaca3551-b367-5809-b8ea-95a5192f1282",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "6c5f013d-6de2-5044-b0ce-d582d2e9e627",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "f81b24d0-b98b-52ac-9ce2-8717ee2a87dc",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "9354353f-9bdc-5751-b3c8-1ae8d3d60131",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "c462d684-3a88-5d88-92e9-c74da5f0686b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "897935b5-d69e-5564-a292-a7563ddbfe9d",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "f834394a-aaf5-5072-99b5-822b3ba35dec",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e4f51228-a0bb-5771-ae73-963a704d52de",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "02132807-19d7-5d80-bd41-3c4ab9282385",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "52375313-d4bb-5bd2-8a88-beb11ea99f42",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "e695ff67-f4cb-56dd-ae99-70f550470b47",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "7b17e28c-1e4f-5cac-b620-0c2be7abe397",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "a8eb929e-c0ad-5844-a9e4-2d9295c88393",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "a24c5862-476e-52be-a8b8-d42e196ee0a9",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "fbbb8f72-f9e7-599b-a4f1-7963ae7927d4",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "31e3110d-3fb7-5433-b2d2-08ec042b6dfd",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "ceb12654-112e-5f5e-84ed-e619171a1492",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e7095488-37d5-5246-aeed-b4079709cecd",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "b768644c-781e-5270-ad7d-da457b509505",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "b60cef3d-1874-51a0-91b4-406578ae6d2e",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "a224704f-fc57-5170-87d8-3907d617fe83",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "9631564c-e61f-5b5a-a6b9-9efcf4ad5758",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "43ef2411-b011-5c2e-8937-a0b18fa7d76a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3fe51115-c7f8-50ee-aa3f-019d02f9f449",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "7f39ed25-bf7f-54ce-a2d7-b8379e5b1fa7",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "5d5cda45-571a-595b-9279-17fd113b8067",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "ecf113ec-4b46-5694-8025-3d765d170e7b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "81b67ed3-1214-5127-a9b0-a9738af7a226",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "7c30edc1-5aa5-5641-8bdd-7a1218cb940d",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "f4861b4f-ac85-530e-b0db-8e96ba99c805",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "a184ddfc-299f-5b19-9894-4d362a489b85",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e191ab26-62ee-5529-92a7-62d1b5fb6660",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "ee34ad8b-20d4-5c53-b5ee-71ddd1ed6bb8",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "83c8aa7b-7c52-5898-aabb-a8c6971bd9b7",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "3d8e319c-452c-52dc-9f5f-b10aef1d7f0b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "2f887418-0aa7-5d47-8ea6-5f0d3e6ced09",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "3e999a37-3f87-59e7-852c-52280e86d262",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "0525f073-811e-59bd-98a0-ac46542dea6d",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "bb88662f-9240-5730-b2d1-a824bf9dc5f4",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "9e3bff0c-d838-571e-a88a-ab71428e3182",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "629f1434-98ed-5e1d-8b53-aa3a89e96753",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3b488ac5-abdf-5fb2-b1dc-670aa2c16e46",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "ea266668-2f0a-54b4-b934-83d43887ec0b",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "dfd93674-0d7c-5de3-945a-3f4cc4644b04",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "29d7e048-60d5-5d62-b97e-6e2e56be5547",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "42a2776a-3c9a-50a2-be34-c5f169748268",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "072ec5e1-aa3d-5499-9587-73b94e171d9d",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "6da43ce6-a379-5123-8526-c3c32b225202",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "d424e627-5a78-5a6f-baa3-9d6119fd5944",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "b3a739dc-22ef-5fb4-baa9-be854596bcd7",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "7e172860-f1fc-5f94-a1e7-e29098a8fc16",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1e951e49-57a6-5b8f-af55-512d84d73c1b",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "11b71fba-2d48-58e7-8462-a181142172e0",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "06d2327e-01dd-5df1-9f3d-78f3be186add",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "e3af83df-02f3-5806-85c5-9203126c9f9e",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "0725e0ae-c7ee-57c7-9e9e-82150feab471",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "14849fc4-e608-5c4d-8ffb-c3d04219abeb",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "a6fd9f1c-e821-517d-88be-36aa52881c18",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "237fd8de-9f96-522e-9d64-f83932dbafa6",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "875968d2-bacd-57d9-b0d6-8c75ff705795",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "25d9a3f4-1e0d-59ba-be7f-12304025054a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "a4e483dc-d0b4-5276-b326-a4cca359e2a2",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "e906654e-56b4-5d1c-860e-13289599a43f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "caa3ef05-e0da-5fc7-9fc1-a8d29ab69cf3",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "2aa3efaa-1ed5-5a56-a798-888c42fb0521",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "22cab91a-3733-5efd-9c56-584502a3b69f",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "3a4f3abd-1be6-5c58-9403-57ae686b956f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "58c314cc-06a8-58f7-9910-05e3aad2e7d1",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "2c7cd30d-de47-530d-9ef8-609690b505cd",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "25fdb8e9-caf3-52c9-bd0b-eb34fc76dafa",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "b6ec0874-8de2-57fe-a58b-d66018fa8a50",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "17257a32-df60-54e6-a5ba-8ac50514eae5",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "97015c8d-3f28-5f2d-b881-2a3d1834d5d1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "af02ffa7-4fc4-5b93-ac0f-b38153e8759f",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "955fdee1-2ced-592b-9e99-3eb574f7868e",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "0aab8fab-5eec-5839-b8fc-e9391688567b",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "ada02209-a658-5c59-a5d8-879de094b04c",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "66dff1e2-1f6c-5ef5-84d4-5297fc4b49bb",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "063b7bbc-cf86-5532-9f5c-a8ee7c8c538a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c604f503-83bc-5f45-8c98-d6a1fa7c0228",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "684fcd13-b95a-5437-825e-a3dd4c82fa72",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e80e347f-f861-53ba-ab19-9f625e43f393",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "d65b3d9e-07ce-5abc-871a-03c2e6b52251",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8cdff130-4166-5e5b-80db-e1d9c72a2299",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "0c4466f9-73e5-5246-ad1b-77c65ca21221",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c0fa2034-1b5f-5a6e-a363-d41aefe33891",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "1b2e53c0-6cba-5e44-89cb-0cc6dfdd6787",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1f94786e-8076-58fc-8a95-1153789af2f6",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "d1b98e46-2da1-54ba-ae57-7a543e08e8f1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "4ba9889c-068e-5f12-822e-3ec63474aa5c",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "12933898-c467-5f7a-939a-31e3277e202a",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "d4935800-cadf-50bd-89a5-858ef61c7584",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "95a1fd4f-b1ad-5672-80ee-86df6e6a9833",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "92f2e7f9-f134-522f-a709-8c2a4eacb0a1",
+      "roleId": "c519c033-ae40-5497-b9a9-eab827367ea5",
+      "permissionId": "b0bb9216-db89-52a8-9b7e-de17bb531f47",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c7b48f26-2876-5498-aed0-3e411d44ddcd",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "bb883289-75b9-524d-ac7a-5b39b58e5a8f",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "540485ce-ed16-534a-a6d9-75b6bf59f046",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "f834394a-aaf5-5072-99b5-822b3ba35dec",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "10415149-c954-55b2-b4b8-c18545808bd7",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "ceb12654-112e-5f5e-84ed-e619171a1492",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "378ae75b-f90e-50e8-aa80-acc634a8f4b1",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "7f39ed25-bf7f-54ce-a2d7-b8379e5b1fa7",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "c4bce199-83db-5618-b8ee-d042a053b509",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "ee34ad8b-20d4-5c53-b5ee-71ddd1ed6bb8",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e5f58429-d51e-5ef0-a19b-6c98fff17acd",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "629f1434-98ed-5e1d-8b53-aa3a89e96753",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3734bb40-8cfd-5638-ad94-130b57284ac6",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "d424e627-5a78-5a6f-baa3-9d6119fd5944",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "a13f3128-bc71-5d9b-b375-c19cb6509cd1",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "7e172860-f1fc-5f94-a1e7-e29098a8fc16",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "1a389d40-a832-5a32-8ce2-f9d89b9d935a",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "11b71fba-2d48-58e7-8462-a181142172e0",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "97524ba0-f4e9-55fa-9127-58617a2db6c8",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "e3af83df-02f3-5806-85c5-9203126c9f9e",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8b380661-05e5-5e58-bbf7-75f114239f85",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "14849fc4-e608-5c4d-8ffb-c3d04219abeb",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "406ff5ab-4cd3-5d0d-b35c-4d9d64b44858",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "2aa3efaa-1ed5-5a56-a798-888c42fb0521",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "cf45f70f-93b7-59b9-8536-34fdb63ffe72",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "97015c8d-3f28-5f2d-b881-2a3d1834d5d1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "3e942e6a-718e-51a9-97b7-2b70f3d47bf5",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "684fcd13-b95a-5437-825e-a3dd4c82fa72",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "ff71ac0c-6d19-5efe-b08e-4f16143e5062",
+      "roleId": "94f5eeff-616f-524b-bba7-097d0605cd6d",
+      "permissionId": "d1b98e46-2da1-54ba-ae57-7a543e08e8f1",
+      "assignedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "propertyTypes": [
+    {
+      "id": "76199963-6fda-5106-9406-09ad95ccf49c",
+      "code": "VILLA",
+      "label": "Villa",
+      "description": "Maison individuelle avec terrain",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "141664b2-7d1d-538b-9663-f079e803b531",
+      "code": "APARTMENT",
+      "label": "Appartement",
+      "description": "Logement dans un immeuble collectif",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "479352fb-4b9e-52ab-9356-df0be64ff800",
+      "code": "STUDIO",
+      "label": "Studio",
+      "description": "Logement d’une seule pièce principale",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8da9a149-2ba0-569a-8524-484f8b92653f",
+      "code": "DUPLEX",
+      "label": "Duplex",
+      "description": "Logement sur deux niveaux",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "558a38c3-5f9b-55cf-83a3-3689341e4b7b",
+      "code": "OFFICE",
+      "label": "Bureau",
+      "description": "Espace professionnel",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "2896358f-23d4-56ef-9dc4-77421ac45a12",
+      "code": "COMMERCIAL",
+      "label": "Local commercial",
+      "description": "Local dédié à une activité commerciale",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "897331e0-fa84-5924-bdcb-b2055d11441b",
+      "code": "WAREHOUSE",
+      "label": "Entrepôt",
+      "description": "Espace de stockage",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "5f32d4e8-be8c-5ad3-baee-e59eb7101728",
+      "code": "LAND",
+      "label": "Terrain",
+      "description": "Parcelle non bâtie",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "ffa9f376-c36e-54e1-bb20-2f1f4aa7a671",
+      "code": "PARKING",
+      "label": "Parking",
+      "description": "Place de stationnement",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "58c5942f-d9ff-537e-a1c8-c1a0484d1b2f",
+      "code": "OTHER",
+      "label": "Autre",
+      "description": "Type non catégorisé",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "propertyPartyRoles": [
+    {
+      "id": "9af5fa26-8401-54ae-b241-afa521d6b815",
+      "code": "OWNER",
+      "label": "Propriétaire",
+      "description": "Détient la propriété du bien",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "32aaed2b-d7c2-52f8-93d6-64c18872fc64",
+      "code": "TENANT",
+      "label": "Locataire",
+      "description": "Occupe le bien en location",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e36d6aa9-599e-575d-815a-fd8abadebbb2",
+      "code": "MANAGER",
+      "label": "Gestionnaire",
+      "description": "Gère le bien pour le compte du propriétaire",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "8d1054b1-bedc-5616-8986-da3cc80fbaae",
+      "code": "CLIENT",
+      "label": "Client",
+      "description": "Bénéficiaire des prestations",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "987c91fe-3d30-535e-9426-520cf03b9d56",
+      "code": "REPRESENTATIVE",
+      "label": "Représentant",
+      "description": "Représente une partie dans ses échanges",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "abfbd07d-1b78-591b-b8a5-c52b446400ce",
+      "code": "OTHER",
+      "label": "Autre",
+      "description": "Relation non catégorisée",
+      "tenantId": "69529eec-3bb5-5350-abba-4fb841ec2b70",
+      "isActive": true,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ],
+  "properties": [
+    {
+      "id": "0086108c-11e7-5c21-8980-6b8e86d21d65",
+      "reference": "PROP-000124",
+      "name": "Villa Les Oliviers",
+      "description": "Villa de standing avec piscine et jardin",
+      "address": "12 rue des Oliviers, Tunis",
+      "latitude": 36.8065,
+      "longitude": 10.1815,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "propertyTypeId": "76199963-6fda-5106-9406-09ad95ccf49c",
+      "geocodedAt": null,
+      "geocodedAddress": null,
+      "isActive": true,
+      "archivedAt": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    },
+    {
+      "id": "e3316d4a-1b12-5a06-84ed-f8567451a2ec",
+      "reference": "PROP-000125",
+      "name": "Résidence Carthage — Appt 3B",
+      "description": "Appartement 3 pièces, 3e étage",
+      "address": "Avenue de Carthage, Tunis",
+      "latitude": 36.8528,
+      "longitude": 10.3233,
+      "tenantId": "7692ee43-5f8c-5c85-be19-ec949010324e",
+      "propertyTypeId": "141664b2-7d1d-538b-9663-f079e803b531",
+      "geocodedAt": null,
+      "geocodedAddress": null,
+      "isActive": true,
+      "archivedAt": null,
+      "createdAt": "2026-10-28T00:00:00.000Z",
+      "updatedAt": "2026-10-28T00:00:00.000Z"
+    }
+  ]
+}

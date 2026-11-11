@@ -24,18 +24,21 @@ export interface User {
 }
 
 export interface AuthResponse {
-  token: string;
+  accessToken: string;
   refreshToken: string;
-  user: User;
+  tokenType: 'Bearer';
+  expiresIn: string;
+  user: Pick<User, 'id' | 'email' | 'tenantId'>;
+}
+
+export interface RefreshResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: 'Bearer';
+  expiresIn: string;
 }
 
 export interface LoginCredentials {
   email: string;
   password: string;
-}
-
-export interface RegisterData {
-  email: string;
-  password: string;
-  phoneNumber?: string;
 }

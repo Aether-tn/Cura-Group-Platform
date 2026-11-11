@@ -18,12 +18,27 @@ const envSchema = z.object({
     })
     .refine((v) => v.startsWith('/') || /^https?:\/\//.test(v), {
       message: 'VITE_API_URL must be empty, a relative path (/...), or an http(s) URL',
-    }),
+    })
+    .refine(
+      (v) => {
+        if (v.startsWith('/')) return !v.startsWith('//');
+        try {
+          const url = new URL(v);
+          return !url.username && !url.password;
+        } catch {
+          return false;
+        }
+      },
+      {
+        message: 'VITE_API_URL must not contain URL credentials or a protocol-relative URL',
+      }
+    ),
 
-  VITE_APP_NAME: z.string().min(1).default('AGI'),
+  VITE_APP_NAME: z.string().min(1).default('CURA'),
   VITE_APP_VERSION: z.string().min(1).default('0.0.0'),
 
-  // Must match DEFAULT_TENANT_ID in the backend's .env.
+  // This is a tenant code; the legacy env name is kept for compatibility.
+  // It is only used as the development fallback for X-Tenant-Id.
   VITE_DEFAULT_TENANT_ID: z.string().min(1).default('dev-tenant'),
 });
 
@@ -50,6 +65,10 @@ if (!parsed.success) {
   // In dev, Vite shows this in the browser overlay. In prod, `vite build`
   // fails before deploy.
   throw new Error('Invalid Vite environment configuration');
+}
+
+if (import.meta.env.PROD && parsed.data.VITE_API_URL.startsWith('http://')) {
+  throw new Error('VITE_API_URL must use HTTPS in production');
 }
 
 export const env = {

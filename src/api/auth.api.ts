@@ -1,15 +1,15 @@
-import type { AuthResponse, LoginCredentials, RegisterData } from '@/types/auth';
-import { api } from '@/lib/http';
+import type { AuthResponse, LoginCredentials, RefreshResponse, User } from '@/types/auth';
+import { api, type ApiRequestConfig } from '@/lib/http';
 
 export const authApi = {
-  login: (credentials: LoginCredentials) => api.post<AuthResponse>('/auth/login', credentials),
-
-  register: (data: RegisterData) => api.post<AuthResponse>('/auth/register', data),
+  login: (credentials: LoginCredentials) =>
+    api.post<AuthResponse>('/identity/auth/login', credentials),
 
   refreshToken: (refreshToken: string) =>
-    api.post<{ token: string }>('/auth/refresh', { refreshToken }),
+    api.post<RefreshResponse>('/identity/auth/refresh', { refreshToken }),
 
-  logout: () => api.post<void>('/auth/logout'),
+  logout: (refreshToken: string) =>
+    api.post<{ message: string }>('/identity/auth/logout', { refreshToken }),
 
-  getMe: () => api.get<AuthResponse['user']>('/auth/me'),
+  getMe: (config?: ApiRequestConfig) => api.get<User>('/identity/users/me', config),
 };

@@ -31,8 +31,8 @@ next step. See `agi-backend/docs/DEPLOYMENT.md`.
      e.g. `https://agi-backend.onrender.com/api/v1`
    - `VITE_APP_NAME` — `AGI - Gestion Immobilière`
    - `VITE_APP_VERSION` — `1.0.0`
-   - `VITE_DEFAULT_TENANT_ID` — must match the backend's
-     `DEFAULT_TENANT_ID`
+   - `VITE_DEFAULT_TENANT_ID` — development-only fallback tenant code;
+     production users enter their tenant code at sign-in
 5. Click **Deploy**.
 
 ### 3. Update the backend's `FRONTEND_URL`
@@ -46,6 +46,24 @@ Every variable is documented in [`docs/CONFIG.md`](./CONFIG.md).
 
 **Rule:** `VITE_*` variables are inlined into the client bundle. They
 are visible in the deployed JavaScript. **Never put secrets here.**
+
+## Security baseline
+
+- Serve production only over HTTPS. `vercel.json` configures HSTS,
+  `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and a
+  restrictive `Permissions-Policy`.
+- Configure a deployment-specific Content Security Policy at the hosting
+  layer. Include only the deployed API origin and the Google Fonts origins
+  used by `index.html`; validate in report-only mode before enforcing it.
+- Keep authorization, tenant membership/isolation, validation, and rate
+  limiting on the backend. Frontend route guards are only a user-interface
+  boundary and are not API access control.
+- The current backend returns bearer tokens to the browser, where Zustand
+  persists them. Treat this as an XSS-sensitive limitation; do not add
+  third-party scripts, and plan a backend-supported `HttpOnly`, `Secure`,
+  `SameSite` cookie or BFF session before claiming hardened token storage.
+- The API client only sends credentials to the configured API base path.
+  Configure backend CORS to allow only the exact production frontend origin.
 
 ## Build
 
@@ -84,12 +102,12 @@ curl -sf https://your-app.vercel.app/ | grep -q '<div id="root">' \
 
 ## Environment variables
 
-| Var                      | Production value             | Where to set     |
-| ------------------------ | ---------------------------- | ---------------- |
-| `VITE_API_URL`           | Full backend URL + `/api/v1` | Vercel dashboard |
-| `VITE_APP_NAME`          | `AGI - Gestion Immobilière`  | Vercel dashboard |
-| `VITE_APP_VERSION`       | Release version              | Vercel dashboard |
-| `VITE_DEFAULT_TENANT_ID` | Must match backend           | Vercel dashboard |
+| Var                      | Production value                 | Where to set     |
+| ------------------------ | -------------------------------- | ---------------- |
+| `VITE_API_URL`           | Full backend URL + `/api/v1`     | Vercel dashboard |
+| `VITE_APP_NAME`          | `AGI - Gestion Immobilière`      | Vercel dashboard |
+| `VITE_APP_VERSION`       | Release version                  | Vercel dashboard |
+| `VITE_DEFAULT_TENANT_ID` | Development fallback tenant code | Vercel dashboard |
 
 Changing a `VITE_*` var requires a **redeploy** — Vite inlines the
 values at build time.

@@ -58,6 +58,25 @@ outside that group. To add a module, create the folder with a
 `routes.tsx` exporting `RouteObject[]`, then add its array to the
 composition.
 
+`ProtectedRoute` gates authenticated pages and rejects inactive accounts.
+`PublicOnlyRoute` keeps signed-in production users out of sign-in routes.
+These are navigation guards only: every API endpoint must independently
+authenticate, authorize permissions, and enforce tenant isolation.
+The current user response has no explicit permissions contract, so do not
+infer admin access from `workerType`; add role/permission guards only after
+the backend exposes authoritative permissions.
+
+## API and security boundaries
+
+- Use the shared `api` client from `src/lib/http.ts`; do not create feature-level Axios instances.
+- Keep endpoint functions in their domain module's `api/` folder and use typed request/response payloads that match the backend contract.
+- The client adds bearer and tenant headers only to URLs under the configured API base path; it normalizes errors to `ApiError`, times requests out, and retries a `401` once after a shared refresh.
+- Use TanStack Query for server data and clear its cache when sessions change or end to prevent cross-user/tenant data reuse.
+- Do not treat client-side guards, hidden controls, or tenant headers as authorization. The backend must verify the session, permissions, tenant membership, and ownership on every request.
+- Tokens currently follow the backend's JSON bearer-token contract and are persisted by Zustand in browser storage. This is accessible to same-origin JavaScript; a secure `HttpOnly`, `Secure`, `SameSite` cookie or backend-for-frontend requires corresponding backend support and is the preferred production migration.
+- The backend remains responsible for CORS, CSRF strategy (especially if cookie auth is introduced), rate limiting, input validation, audit logging, and safe error messages.
+- Hosting must enforce HTTPS and security response headers. Configure a restrictive CSP at the hosting layer after enumerating the API and font origins used by the deployment.
+
 ## State boundaries
 
 | Kind                | Lives in             | Example               |
@@ -69,6 +88,14 @@ composition.
 
 Never copy server data into Zustand. Never put one component's local
 state in a global store.
+
+## Loading states
+
+- Use the shared `Skeleton` primitive for content placeholders instead of a generic spinner when the page structure is known.
+- Keep placeholder geometry close to the content it replaces to reduce layout shift; use route-level compositions for whole-page/session loading.
+- Mark the loading region with `role="status"`, a localized accessible label, and `aria-busy="true"`. Individual skeleton shapes are decorative and hidden from assistive technology.
+- Respect reduced-motion preferences. Do not render fake records or treat a skeleton as a substitute for error, empty, or permission states.
+- Add page-specific skeletons when real API data loading is implemented; the current dashboard and list pages are static placeholders and should not show artificial loading states.
 
 ## Related docs
 

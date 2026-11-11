@@ -1,25 +1,21 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
-import LoadingSpinner from './LoadingSpinner';
+import RouteLoadingSkeleton from './RouteLoadingSkeleton';
 
 interface ProtectedRouteProps {
   children: ReactNode;
 }
 
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, user } = useAuthStore();
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner />
-      </div>
-    );
+    return <RouteLoadingSkeleton variant="application" />;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user?.isActive) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

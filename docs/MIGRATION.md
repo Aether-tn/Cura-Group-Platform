@@ -46,4 +46,4 @@ AGI-28 (Frontend Application Architecture).
 3. **Single auth store.** The two competing stores (one in
    `hooks/useAuth.tsx`, one in `store/authStore.ts`) were merged.
 4. **Tenant header.** Sent automatically by `lib/http.ts` from
-   `authStore.tenantId`, or `VITE_DEFAULT_TENANT_ID` in dev.
+   the tenant code entered at sign-in, or `VITE_DEFAULT_TENANT_ID` in dev.

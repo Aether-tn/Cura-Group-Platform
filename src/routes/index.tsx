@@ -1,7 +1,10 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import ProtectedRoute from '@/components/common/ProtectedRoute';
+import PublicOnlyRoute from '@/components/common/PublicOnlyRoute';
 import Layout from '@/components/common/Layout';
 import NotFound from '@/pages/NotFound';
+import LandingPage from '@/pages/LandingPage';
+import ManagerDashboardPage from '@/modules/identity/pages/ManagerDashboardPage';
 
 import { identityPublicRoutes, identityProtectedRoutes } from '@/modules/identity';
 import { partiesRoutes } from '@/modules/parties';
@@ -25,10 +28,22 @@ const protectedRoutes = [
 
 const AppRoutes = () => (
   <Routes>
-    {/* Public routes */}
-    {identityPublicRoutes.map((route) => (
-      <Route key={route.path} path={route.path} element={route.element} />
-    ))}
+    <Route path="/" element={<LandingPage />} />
+    <Route
+      path="/manager/dashboard"
+      element={
+        <ProtectedRoute>
+          <ManagerDashboardPage />
+        </ProtectedRoute>
+      }
+    />
+
+    {/* Sign-in routes are only available without an active session. */}
+    <Route element={<PublicOnlyRoute />}>
+      {identityPublicRoutes.map((route) => (
+        <Route key={route.path} path={route.path} element={route.element} />
+      ))}
+    </Route>
 
     {/* Protected routes — nested under the Layout shell */}
     <Route
@@ -38,7 +53,6 @@ const AppRoutes = () => (
         </ProtectedRoute>
       }
     >
-      <Route index element={<Navigate to="/dashboard" replace />} />
       {protectedRoutes.map((route) => (
         <Route key={route.path} path={route.path} element={route.element} />
       ))}

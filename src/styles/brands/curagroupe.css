@@ -1,0 +1,68 @@
+/* Brand token contract for CURA Groupe. Other brands can provide the same --cg-* tokens. */
+:root,
+.theme-jardin {
+  --cg-primary-900: #0a2e1f;
+  --cg-primary-700: #12614f;
+  --cg-primary-600: #1a7a63;
+  --cg-primary-650: #12614f;
+  --cg-primary-100: #e6f2ee;
+  --cg-primary-50: #eef5f2;
+  --cg-accent: #a3e635;
+  --cg-on-accent: #0a2e1f;
+
+  --cg-logo-cream: #f3ecdd;
+  --cg-white: #ffffff;
+  --cg-bg-page: #f5f5f0;
+  --cg-bg-login: #fdfdfd;
+  --cg-bg-subtle: #f0f0eb;
+  --cg-border: #eeeee8;
+  --cg-border-strong: #dadad5;
+  --cg-text: #0a2e1f;
+  --cg-text-muted: #5f6b66;
+  --cg-text-subtle: #6b7a74;
+  --cg-text-disabled: #b5bdb8;
+
+  --cg-success: #1e7a3a;
+  --cg-success-bg: #e3f4e8;
+  --cg-info: #1d4ed8;
+  --cg-info-bg: #e5edfd;
+  --cg-warning: #8a5a00;
+  --cg-warning-bg: #fff4de;
+  --cg-danger: #b3261e;
+  --cg-danger-bg: #fdecea;
+  --cg-dot-urgent: #d93025;
+  --cg-dot-done: #1e8e3e;
+  --cg-dot-progress: #2563eb;
+  --cg-dot-todo: #9aa5a0;
+
+  --cg-role-admin-bg: #0a2e1f;
+  --cg-role-admin-fg: #a3e635;
+  --cg-role-manager-bg: #e6f2ee;
+  --cg-role-manager-fg: #12614f;
+  --cg-role-supervisor-bg: #e5edfd;
+  --cg-role-supervisor-fg: #1d4ed8;
+  --cg-role-worker-bg: #fff4de;
+  --cg-role-worker-fg: #8a5a00;
+  --cg-role-client-bg: #f3e8fd;
+  --cg-role-client-fg: #6b21a8;
+
+  --cg-overlay-jardin: linear-gradient(180deg, rgba(4, 40, 31, 0.6), rgba(4, 40, 31, 0));
+  --cg-overlay-piscine: linear-gradient(180deg, rgba(8, 34, 66, 0.7), rgba(8, 34, 66, 0));
+
+  --cg-radius-card: 24px;
+  --cg-radius-input: 999px;
+  --cg-radius-sm: 12px;
+  --cg-shadow-card: 0 1px 3px rgba(10, 46, 31, 0.06);
+  --cg-shadow-nav: 0 10px 30px rgba(10, 46, 31, 0.14), 0 1px 3px rgba(10, 46, 31, 0.08);
+  --cg-shadow-cta: 0 8px 20px rgba(18, 97, 79, 0.3);
+}
+
+.theme-piscine {
+  --cg-primary-900: #0b1a33;
+  --cg-primary-700: #1170db;
+  --cg-primary-600: #2c8cf5;
+  --cg-primary-650: #1763e0;
+  --cg-primary-100: #e8f1fc;
+  --cg-primary-50: #edf6fd;
+  --cg-on-accent: #0a2e1f;
+}

@@ -15,6 +15,7 @@ Three phases per ticket:
 3. **Commits & PR** — conventional commits, PR body with evidence.
 
 **Rules:**
+
 - Never skip Phase 1.
 - Flag contradictions between ticket and code.
 - Tests + lint + build must pass **before** Phase 3.
@@ -91,6 +92,7 @@ vercel.json                     # build + SPA rewrites + headers
 ## 3. Coding conventions
 
 ### Naming & imports
+
 - Files match main export: `PascalCase.tsx` (component), `camelCase.ts` (hook/store/util/api)
 - Use `@/` alias for anything outside the current folder
 - Relative imports only for siblings/parents in the same feature
@@ -98,38 +100,44 @@ vercel.json                     # build + SPA rewrites + headers
 - `import type` for type-only (mandatory with `verbatimModuleSyntax`)
 
 ### Components
+
 - Function components only; **named exports** except pages (default for lazy loading)
 - Props interface `<Name>Props`, declared above the component
 - Extract logic into hooks when a component exceeds ~150 lines
 - Prefer composition (children, slots) over prop drilling
 
 ### State — four tiers
-| Kind | Where |
-|------|-------|
-| Server state | TanStack Query cache |
-| Global client state | `src/store/` (auth today) |
+
+| Kind                | Where                            |
+| ------------------- | -------------------------------- |
+| Server state        | TanStack Query cache             |
+| Global client state | `src/store/` (auth today)        |
 | Module client state | `modules/<x>/store.ts` if needed |
-| Component state | `useState` / `useReducer` |
+| Component state     | `useState` / `useReducer`        |
 
 **Rule:** never put server data in Zustand. Never put local component
 state in a global store.
 
 ### Data fetching
+
 - Query key factories in `modules/<x>/hooks/queryKeys.ts`
 - Hooks wrap `useQuery` / `useMutation`
 - Mutations invalidate keys on success; no manual refetch
 
 ### Forms (RHF + Zod)
+
 - Zod schema is the single source of truth; derive types via `z.infer`
 - Backend error messages (French) shown as-is via `sonner`
 - Client-side validation messages via `t()`
 
 ### Styling (Tailwind 4)
+
 - Utility classes inline; `cn()` helper for conditionals
-- Semantic tokens only (`bg-primary`, `text-muted-foreground`) — never raw colors
+- CURA brand palettes live in `src/styles/brands/curagroupe.css`; shared Tailwind utility mappings live in `src/index.css`. Add another company as a brand token file using the same `--cg-*` token contract rather than duplicating component styles.
 - Responsive-first: `sm:` / `md:` / `lg:` — no arbitrary values without reason
 
 ### Error handling
+
 - `ApiError` thrown from `lib/http.ts`
 - Query errors: render per-page
 - Mutation errors: `toast.error(error.message)` in `onError`
@@ -137,6 +145,7 @@ state in a global store.
 - 401 handled once, in the response interceptor
 
 ### Accessibility
+
 - Semantic elements, `<label>` on every control, focus styles never removed, dialogs trap focus
 
 ---
@@ -144,20 +153,26 @@ state in a global store.
 ## 4. Backend integration
 
 ### Base URL
+
 - **Dev:** relative `/api/v1`, Vite proxy in `vite.config.ts` forwards `/api` → `http://localhost:3000`
 - **Prod:** `VITE_API_URL` set in Vercel
 
 ### Tenant header
+
 Injected in one place — `lib/http.ts` request interceptor — from
-`authStore.tenantId` (or `env.DEFAULT_TENANT_ID` fallback in dev).
+the tenant code entered before sign-in (or the development-only
+`env.DEFAULT_TENANT_ID` fallback). The backend resolves that code to a
+tenant UUID; do not send the user UUID as `X-Tenant-Id`.
 
 ### Response envelope
+
 Backend returns `{ success, data, meta? }`. The response interceptor
 unwraps `data`; on failure it throws `ApiError(code, message, status, details)`.
 
 **API functions return the unwrapped payload**, not the envelope.
 
 ### Auth cycle
+
 `lib/http.ts` **does not import the store** at module load. `main.tsx`
 registers a getter at boot:
 
@@ -171,9 +186,18 @@ setAuthGetter(() => {
 Store's `logout` is wired into the 401 handler via
 `setUnauthorizedHandler(fn)`.
 
-### Dev auth bypass
-`main.tsx` fakes a logged-in `ADMINISTRATOR` when `env.IS_DEV`.
-Real auth lands in a follow-up (AGI-29 or successor).
+### Session bootstrap
+
+`main.tsx` validates the persisted session on startup. A missing or
+expired session returns the user to sign-in; development does not grant
+a fake administrator session.
+
+### Permissions
+
+The `/identity/users/me` payload currently exposes the user and worker
+type, but not effective permissions. Do not infer permissions from
+worker type or role labels. Backend-driven navigation visibility needs
+an endpoint/claim that exposes effective permission keys.
 
 ---
 
@@ -198,23 +222,28 @@ See `docs/CONFIG.md`.
 ## 6. Testing rules
 
 ### Stack
+
 Vitest 5 + Testing Library + jsdom, config in `vite.config.ts`
 
 ### File layout
+
 Tests next to code (`Component.test.tsx`, `useHook.test.tsx`)
 
 ### What to test
+
 - Utils: every branch
 - Hooks: `renderHook`, wrap in `QueryClientProvider` when applicable
 - Components: user-visible behavior, not implementation
 - Pages: critical flows only
 
 ### Mocking
+
 `vi.mock('@/lib/http', ...)` at the module level.
 `renderWithProviders` in `src/test/renderWithProviders.tsx` wraps a
 fresh `QueryClient` per test.
 
 ### Coverage
+
 No hard threshold. Cover critical paths: API calls, form validation,
 error states.
 
@@ -246,18 +275,18 @@ error states.
 
 ## 9. Common pitfalls
 
-| Pitfall | Fix |
-|---------|-----|
-| Two stores fighting over the same `localStorage` key | One store per concept, one persistence key |
-| `lib/http.ts` imports the auth store → cycle | Register a getter via `setAuthGetter` in `main.tsx` |
-| Hardcoded backend host in feature code | Vite proxy in dev; `VITE_API_URL` in prod |
-| Server data duplicated in Zustand | TanStack Query only |
-| Zod schema and TS type declared separately | `type X = z.infer<typeof schema>` |
-| French strings inline in JSX | `t('module.key')` + entry in `fr.json` |
-| Empty domain folder becomes a junk drawer | `modules/` first; extract to shared only when 3+ modules need it |
-| Backend renamed `role` → `workerType` | Follow the backend: use `user.workerType.code` |
-| `.env.example` gitignored | Re-include pattern **after** `.env*` |
-| Vite dev warning about `__dirname` | Use `import.meta.dirname` |
+| Pitfall                                              | Fix                                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| Two stores fighting over the same `localStorage` key | One store per concept, one persistence key                       |
+| `lib/http.ts` imports the auth store → cycle         | Register a getter via `setAuthGetter` in `main.tsx`              |
+| Hardcoded backend host in feature code               | Vite proxy in dev; `VITE_API_URL` in prod                        |
+| Server data duplicated in Zustand                    | TanStack Query only                                              |
+| Zod schema and TS type declared separately           | `type X = z.infer<typeof schema>`                                |
+| French strings inline in JSX                         | `t('module.key')` + entry in `fr.json`                           |
+| Empty domain folder becomes a junk drawer            | `modules/` first; extract to shared only when 3+ modules need it |
+| Backend renamed `role` → `workerType`                | Follow the backend: use `user.workerType.code`                   |
+| `.env.example` gitignored                            | Re-include pattern **after** `.env*`                             |
+| Vite dev warning about `__dirname`                   | Use `import.meta.dirname`                                        |
 
 ---
 
@@ -311,6 +340,7 @@ Full procedure in `docs/DEPLOYMENT.md`. Release process in
 ## 13. Lessons from Sprint 1
 
 ### Architecture
+
 1. **Duplicate stores are a real bug, not a style nit.** Two `useAuthStore`
    instances with the same `persist` key fought over localStorage.
    Consolidate early.
@@ -321,15 +351,17 @@ Full procedure in `docs/DEPLOYMENT.md`. Release process in
    3+ modules need it.
 
 ### Configuration
+
 4. **`VITE_*` vars are never secrets.** Vite inlines them at build time;
    the deployed JS is public. Document this so nobody tries.
 5. **`.gitignore` negation order matters.** `!.env.example` must come
-   *after* `.env*`.
+   _after_ `.env*`.
 6. **Match backend defaults.** `VITE_DEFAULT_TENANT_ID` must equal the
    backend's `DEFAULT_TENANT_ID`, or cross-tenant queries silently
    return zero rows.
 
 ### Process
+
 7. **Delete orphaned files as you find them.** `NavigationMenu.tsx` and
    two route guards were dead code with conflicting prop names.
 8. **Backend changes cascade.** AGI-8 dropped `role` from `User`; the

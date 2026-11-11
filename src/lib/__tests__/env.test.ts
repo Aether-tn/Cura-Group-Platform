@@ -52,6 +52,16 @@ describe('env schema', () => {
     expect(result.data.VITE_API_URL).toBe('https://api.agi.example.com/api/v1');
   });
 
+  it('rejects API URLs containing credentials', () => {
+    const result = parseEnv({ VITE_API_URL: 'https://user:password@api.agi.example.com/api/v1' });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects protocol-relative API URLs', () => {
+    const result = parseEnv({ VITE_API_URL: '//api.agi.example.com/api/v1' });
+    expect(result.success).toBe(false);
+  });
+
   it('rejects a bare hostname without scheme', () => {
     const result = parseEnv({ VITE_API_URL: 'api.agi.example.com' });
     expect(result.success).toBe(false);
