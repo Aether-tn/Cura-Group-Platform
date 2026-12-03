@@ -74,6 +74,33 @@ describe('ManagerDashboardPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('opens the client list when the bottom add button is clicked', () => {
+    render(
+      <MemoryRouter initialEntries={['/manager/dashboard']}>
+        <Routes>
+          <Route path="/manager/dashboard" element={<ManagerDashboardPage />} />
+          <Route
+            path="/parties"
+            element={
+              <>
+                <CurrentPath />
+                <h1>Clients</h1>
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const addButton = document.querySelector('.manager-dashboard__bottom-add');
+    expect(addButton).not.toBeNull();
+    if (!addButton) throw new Error('Manager add button was not rendered');
+    fireEvent.click(addButton);
+
+    expect(screen.getByRole('heading', { name: 'Clients' })).toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/parties');
+  });
+
   it('redirects non-managers to the standard dashboard', () => {
     mockAuthState.user = {
       email: 'admin@cura.local',

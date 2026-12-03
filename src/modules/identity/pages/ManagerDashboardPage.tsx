@@ -273,12 +273,10 @@ export default function ManagerDashboardPage() {
         <button
           className="manager-dashboard__bottom-add"
           type="button"
-          aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          aria-expanded={isMenuOpen}
-          aria-controls="manager-mobile-menu"
-          onClick={() => setIsMenuOpen((open) => !open)}
+          aria-label="Clients"
+          onClick={() => navigate('/parties')}
         >
-          {isMenuOpen ? <X size={21} aria-hidden="true" /> : <Plus size={21} aria-hidden="true" />}
+          <Plus size={21} aria-hidden="true" />
         </button>
         <a href="#manager-invoices" onClick={() => setIsMenuOpen(false)}>
           <FileText size={18} aria-hidden="true" />
