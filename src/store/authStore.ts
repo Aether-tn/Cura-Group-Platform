@@ -68,7 +68,6 @@ export const useAuthStore = create<AuthState>()(
         queryClient.clear();
         set({
           ...emptySession,
-          isLoading: true,
           tenantCode: normalizedTenantCode,
           rememberMe,
         });
