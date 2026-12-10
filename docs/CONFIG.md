@@ -41,16 +41,17 @@ cp .env.example .env
 
 ## Dev vs production
 
-| Aspect  | Development                                                 | Production                                       |
-| ------- | ----------------------------------------------------------- | ------------------------------------------------ |
-| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000`      | set to the deployed backend                      |
-| Tenant  | `cura-groupe` fallback; set `dev-tenant` for the local mock | sign-in link may specify `?tenant=<tenant-code>` |
+| Aspect  | Development                                            | Production                                       |
+| ------- | ------------------------------------------------------ | ------------------------------------------------ |
+| API URL | empty → relative `/api/v1`, proxied by Vite to `:3000` | set to the deployed backend                      |
+| Tenant  | `cura-groupe` fallback                                 | sign-in link may specify `?tenant=<tenant-code>` |
 
 ## The Vite proxy
 
-In dev, `vite.config.ts` forwards `/api/*` to `http://localhost:3000`.
-The client uses a relative base URL so the backend hostname never
-appears in code. See `vite.config.ts`.
+In dev, `vite.config.ts` forwards `/api/*` to `http://localhost:3000`,
+where the Neon-connected backend must be running. The frontend does not
+provide a local mock API or database. The client uses a relative base URL
+so the backend hostname never appears in code. See `vite.config.ts`.
 
 ## Backend counterpart
 

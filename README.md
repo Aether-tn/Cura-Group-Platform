@@ -45,13 +45,13 @@ cp .env.example .env
 npm run dev
 ```
 
-The app is served at **http://localhost:5173**. The command also starts the
-local mock API from `db.json` on port `3000`. Vite prints a **Network** URL
-that can be opened from another device on the same Wi-Fi network.
+The app is served at **http://localhost:5173**. Start the backend separately
+on `http://localhost:3000`; Vite prints a **Network** URL that can be opened
+from another device on the same Wi-Fi network.
 
 In development, requests to `/api/*` are proxied by Vite to
-`http://localhost:3000` — you don't need to configure CORS on the
-backend, and the port is never hardcoded in application code.
+`http://localhost:3000`. This should be the backend connected to Neon; no
+local mock database or API is bundled with the frontend.
 
 ---
 
@@ -96,18 +96,17 @@ vercel.json                   # Build, SPA rewrites, cache + security headers
 
 ## Scripts
 
-| Command                 | Description                                       |
-| ----------------------- | ------------------------------------------------- |
-| `npm run dev`           | Vite + local `db.json` mock API, Wi-Fi accessible |
-| `npm run dev:frontend`  | Vite only, for use with a separately running API  |
-| `npm run build`         | Type-check + production build to `dist/`          |
-| `npm run preview`       | Preview the built site locally                    |
-| `npm test`              | Vitest run                                        |
-| `npm run test:watch`    | Vitest in watch mode                              |
-| `npm run test:coverage` | Vitest with coverage                              |
-| `npm run lint`          | ESLint                                            |
-| `npm run format`        | Prettier write                                    |
-| `npm run format:check`  | Prettier check                                    |
+| Command                 | Description                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| `npm run dev`           | Vite, Wi-Fi accessible; connect to the backend on port `3000` |
+| `npm run build`         | Type-check + production build to `dist/`                      |
+| `npm run preview`       | Preview the built site locally                                |
+| `npm test`              | Vitest run                                                    |
+| `npm run test:watch`    | Vitest in watch mode                                          |
+| `npm run test:coverage` | Vitest with coverage                                          |
+| `npm run lint`          | ESLint                                                        |
+| `npm run format`        | Prettier write                                                |
+| `npm run format:check`  | Prettier check                                                |
 
 ---
 
@@ -127,8 +126,8 @@ The only variable typically needing configuration:
   set to the deployed backend URL in production.
 
 `VITE_DEFAULT_TENANT_ID` is the development fallback tenant code (default
-`cura-groupe`). Set it to `dev-tenant` when using the bundled mock API.
-Production sign-in links can specify a tenant with `?tenant=<tenant-code>`.
+`cura-groupe`). Production sign-in links can specify a tenant with
+`?tenant=<tenant-code>`.
 
 ---
 
