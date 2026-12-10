@@ -69,8 +69,7 @@ export default function LoginPage({ service = 'jardinage' }: LoginPageProps) {
       : '/dashboard';
   const tenantCode =
     searchParams.get('tenant')?.trim() ||
-    sessionTenantCode?.trim() ||
-    (env.IS_DEV ? env.DEFAULT_TENANT_ID : '');
+    (env.IS_DEV ? env.DEFAULT_TENANT_ID : sessionTenantCode?.trim() || '');
   const [resetStage, setResetStage] = useState<'login' | 'email' | 'code'>('login');
   const [resetEmail, setResetEmail] = useState('');
   const [resetNotice, setResetNotice] = useState('');

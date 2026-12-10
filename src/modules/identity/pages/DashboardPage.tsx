@@ -34,6 +34,8 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
+import { getWorkerDashboardCode } from '@/utils/workerDashboard';
+import AdminDashboardPage from './AdminDashboardPage';
 import WorkerInterventionWorkflow from './WorkerInterventionWorkflow';
 import './worker-dashboard.css';
 
@@ -85,12 +87,6 @@ const workerDashboards = {
   },
 } as const;
 
-type WorkerDashboardType = keyof typeof workerDashboards;
-
-function isWorkerDashboardType(code: string | undefined): code is WorkerDashboardType {
-  return code !== undefined && code in workerDashboards;
-}
-
 function getWorkerDisplayName(email: string | undefined): string {
   const localPart = email?.split('@', 1)[0]?.trim();
   if (!localPart) return 'Travailleur';
@@ -105,6 +101,8 @@ function getWorkerDisplayName(email: string | undefined): string {
 export default function DashboardPage() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
+  const workerTypeCode = useAuthStore((state) => state.workerTypeCode);
+  const serviceCodes = useAuthStore((state) => state.serviceCodes);
   const logout = useAuthStore((state) => state.logout);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -113,24 +111,29 @@ export default function DashboardPage() {
   const closeWorkflow = useCallback(() => setWorkflowStep(null), []);
   const location = useLocation();
   const navigate = useNavigate();
-  const workerType = user?.workerType?.code;
+  const workerType = user?.workerType?.code ?? workerTypeCode;
 
   if (workerType === 'PROPERTY_MANAGER') {
     return <Navigate to="/manager/dashboard" replace />;
   }
 
-  if (!isWorkerDashboardType(workerType)) {
+  if (workerType === 'ADMINISTRATOR') {
+    return <AdminDashboardPage />;
+  }
+
+  const dashboardCode = getWorkerDashboardCode(workerType, serviceCodes);
+  if (!dashboardCode) {
     return <h1 className="text-2xl font-semibold">{t('identity.dashboard.title')}</h1>;
   }
 
-  const dashboard = workerDashboards[workerType];
+  const dashboard = workerDashboards[dashboardCode];
   const date = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
     day: '2-digit',
     month: 'long',
   }).format(new Date());
   const ServiceIcon =
-    workerType === 'POOL_WORKER' ? Waves : workerType === 'CLEANING_WORKER' ? Sparkles : Leaf;
+    dashboardCode === 'POOL_WORKER' ? Waves : dashboardCode === 'CLEANING_WORKER' ? Sparkles : Leaf;
   const menuItems = [
     { label: 'Tableau de bord', href: '#worker-dashboard', Icon: Home },
     { label: 'Utilisateurs', Icon: Users },

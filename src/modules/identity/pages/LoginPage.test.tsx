@@ -79,7 +79,7 @@ describe('LoginPage', () => {
     });
   });
 
-  it('uses the tenant code from the auth session when no company link is provided', async () => {
+  it('uses the configured tenant fallback when no company link is provided', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/login']}>
@@ -95,7 +95,29 @@ describe('LoginPage', () => {
     await waitFor(() => {
       expect(loginMock).toHaveBeenCalledWith(
         { email: 'jardinier@cura.local', password: 'TestPass2026!' },
-        'dev-tenant',
+        'cura-groupe',
+        true
+      );
+    });
+  });
+
+  it('uses cura-groupe instead of a stale session tenant when there is no tenant link', async () => {
+    const user = userEvent.setup();
+    mockAuthState.tenantCode = 'dev-tenant';
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByPlaceholderText('identity.login.email'), 'jardinier@example.com');
+    await user.type(screen.getByPlaceholderText('identity.login.password'), 'ChangeMe123!');
+    await user.click(screen.getByRole('button', { name: 'identity.login.submit' }));
+
+    await waitFor(() => {
+      expect(loginMock).toHaveBeenCalledWith(
+        { email: 'jardinier@example.com', password: 'ChangeMe123!' },
+        'cura-groupe',
         true
       );
     });
@@ -119,7 +141,7 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('heading', { name: 'Manager dashboard' })).toBeInTheDocument();
     expect(loginMock).toHaveBeenCalledWith(
       { email: 'manager@cura.local', password: 'TestPass2026!' },
-      'dev-tenant',
+      'cura-groupe',
       true
     );
   });

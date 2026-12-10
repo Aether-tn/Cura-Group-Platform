@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { mockAuthState } = vi.hoisted(() => ({
   mockAuthState: {
     user: null as { email?: string; workerType?: { code: string } } | null,
+    workerTypeCode: null as string | null,
+    serviceCodes: [] as string[],
   },
 }));
 
@@ -17,11 +19,17 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock('./AdminDashboardPage', () => ({
+  default: () => <h1>Admin overview dashboard</h1>,
+}));
+
 import DashboardPage from './DashboardPage';
 
 describe('DashboardPage', () => {
   beforeEach(() => {
     mockAuthState.user = null;
+    mockAuthState.workerTypeCode = null;
+    mockAuthState.serviceCodes = [];
   });
 
   it.each([
@@ -45,8 +53,44 @@ describe('DashboardPage', () => {
     );
   });
 
-  it('keeps the existing dashboard for non-field-worker accounts', () => {
+  it('shows the admin dashboard for administrator accounts', () => {
     mockAuthState.user = { workerType: { code: 'ADMINISTRATOR' } };
+
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Admin overview dashboard' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['GARDEN', 'Entretien des espaces verts', 'worker-dashboard--garden'],
+    ['POOL', 'Entretien piscine', 'worker-dashboard--pool'],
+    ['CLEANING', 'Nettoyage de la résidence', 'worker-dashboard--cleaning'],
+  ])(
+    'uses the %s service claim for maintenance staff dashboard routing',
+    (serviceCode, title, theme) => {
+      mockAuthState.user = {
+        email: 'worker@example.com',
+        workerType: { code: 'MAINTENANCE_STAFF' },
+      };
+      mockAuthState.serviceCodes = [serviceCode];
+
+      render(
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>
+      );
+
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+      expect(screen.getByRole('main').closest(`.${theme}`)).toBeInTheDocument();
+    }
+  );
+
+  it('keeps the generic dashboard for other non-field-worker accounts', () => {
+    mockAuthState.user = { workerType: { code: 'OTHER' } };
 
     render(
       <MemoryRouter>

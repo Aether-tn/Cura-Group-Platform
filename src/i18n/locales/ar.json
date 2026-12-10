@@ -70,7 +70,30 @@
       "title": "تسجيل الخروج",
       "error": "تعذر إلغاء الجلسة. تم تسجيل خروجك من هذا الجهاز."
     },
-    "dashboard": { "title": "لوحة التحكم" },
+    "dashboard": {
+      "title": "لوحة التحكم",
+      "admin": {
+        "eyebrow": "الإدارة",
+        "greeting": "مرحبًا، {{name}}",
+        "description": "نظرة عامة على مؤسستك ونشاطها.",
+        "viewServices": "عرض دليل الخدمات",
+        "totalUsers": "المستخدمون",
+        "totalUsersDescription": "الحسابات المسجلة في هذه المؤسسة",
+        "activeServices": "الخدمات النشطة",
+        "activeServicesDescription": "الخدمات المتاحة في الدليل",
+        "inactiveServices": "الخدمات غير النشطة",
+        "inactiveServicesDescription": "الخدمات المعطلة أو المؤرشفة",
+        "recentUsers": "الحسابات المضافة حديثًا",
+        "recentUsersDescription": "أحدث خمسة حسابات في المؤسسة",
+        "totalUsersCount": "{{count}} إجمالًا",
+        "administrator": "مسؤول",
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "noUsers": "لا توجد حسابات مستخدمين لعرضها.",
+        "loadError": "تعذر تحميل بعض بيانات لوحة التحكم.",
+        "paginationUnavailable": "بيانات ترقيم صفحات المستخدمين غير موجودة في الاستجابة."
+      }
+    },
     "profile": { "title": "الملف الشخصي" }
   },
   "parties": {

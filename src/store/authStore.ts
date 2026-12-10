@@ -4,11 +4,14 @@ import { authApi } from '@/api/auth.api';
 import { setUnauthorizedHandler } from '@/lib/http';
 import { queryClient } from '@/lib/queryClient';
 import type { AuthResponse, LoginCredentials, User } from '@/types/auth';
+import { readAccessTokenClaims } from '@/utils/accessToken';
 
 interface AuthState {
   user: User | null;
   token: string | null;
   refreshToken: string | null;
+  workerTypeCode: string | null;
+  serviceCodes: string[];
   tenantId: string | null;
   tenantCode: string | null;
   isLoading: boolean;
@@ -25,6 +28,8 @@ const emptySession = {
   user: null,
   token: null,
   refreshToken: null,
+  workerTypeCode: null,
+  serviceCodes: [],
   tenantId: null,
   tenantCode: null,
   isAuthenticated: false,
@@ -35,6 +40,8 @@ const emptySession = {
   | 'user'
   | 'token'
   | 'refreshToken'
+  | 'workerTypeCode'
+  | 'serviceCodes'
   | 'tenantId'
   | 'tenantCode'
   | 'isAuthenticated'
@@ -74,9 +81,12 @@ export const useAuthStore = create<AuthState>()(
 
         try {
           const response: AuthResponse = await authApi.login(credentials);
+          const claims = readAccessTokenClaims(response.accessToken);
           set({
             token: response.accessToken,
             refreshToken: response.refreshToken,
+            workerTypeCode: claims.workerTypeCode,
+            serviceCodes: claims.serviceCodes,
             tenantId: response.user.tenantId,
           });
 
@@ -119,9 +129,12 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         if (token) {
           try {
+            const claims = readAccessTokenClaims(token);
             const user = await authApi.getMe();
             set({
               user,
+              workerTypeCode: claims.workerTypeCode,
+              serviceCodes: claims.serviceCodes,
               tenantId: user.tenantId,
               isAuthenticated: true,
               isLoading: false,
@@ -151,9 +164,12 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const tokens = await authApi.refreshToken(refreshToken);
+          const claims = readAccessTokenClaims(tokens.accessToken);
           set({
             token: tokens.accessToken,
             refreshToken: tokens.refreshToken,
+            workerTypeCode: claims.workerTypeCode,
+            serviceCodes: claims.serviceCodes,
           });
 
           const user = await authApi.getMe({ skipAuthRefresh: true });
@@ -177,6 +193,8 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         token: state.token,
         refreshToken: state.refreshToken,
+        workerTypeCode: state.workerTypeCode,
+        serviceCodes: state.serviceCodes,
         user: state.user,
         tenantId: state.tenantId,
         tenantCode: state.tenantCode,

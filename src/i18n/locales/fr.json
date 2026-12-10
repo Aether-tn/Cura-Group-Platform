@@ -70,7 +70,30 @@
       "title": "Déconnexion",
       "error": "La session n’a pas pu être révoquée. Vous avez été déconnecté de cet appareil."
     },
-    "dashboard": { "title": "Tableau de bord" },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "admin": {
+        "eyebrow": "Administration",
+        "greeting": "Bonjour, {{name}}",
+        "description": "Vue d’ensemble de votre organisation et de son activité.",
+        "viewServices": "Voir le catalogue",
+        "totalUsers": "Utilisateurs",
+        "totalUsersDescription": "Comptes enregistrés dans ce tenant",
+        "activeServices": "Services actifs",
+        "activeServicesDescription": "Services disponibles dans le catalogue",
+        "inactiveServices": "Services inactifs",
+        "inactiveServicesDescription": "Services désactivés ou archivés",
+        "recentUsers": "Comptes récemment créés",
+        "recentUsersDescription": "Les cinq derniers comptes de votre tenant",
+        "totalUsersCount": "{{count}} au total",
+        "administrator": "Administrateur",
+        "active": "Actif",
+        "inactive": "Inactif",
+        "noUsers": "Aucun compte utilisateur à afficher.",
+        "loadError": "Certaines données du tableau de bord n’ont pas pu être chargées.",
+        "paginationUnavailable": "Les métadonnées de pagination sont absentes de la réponse utilisateurs."
+      }
+    },
     "profile": { "title": "Profil" }
   },
   "parties": {

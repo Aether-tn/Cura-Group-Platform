@@ -1,10 +1,10 @@
 # Temporary AGI frontend mock API
 
-This dependency-free, local-only mock lives in the frontend repository and supports the operations currently called by the frontend. It does not change the frontend UI or production backend.
+This dependency-free, local-only mock lives in the frontend repository and supports the authentication flow. It does not change the frontend UI or production backend.
 
 ## Confirmed scope
 
-The frontend currently calls only these backend operations:
+The authentication flow uses these backend operations:
 
 | Method | Path                            | Purpose                  |
 | ------ | ------------------------------- | ------------------------ |
@@ -15,7 +15,7 @@ The frontend currently calls only these backend operations:
 
 These are mounted under `/api/v1` in the backend. The mock follows the backend's strict request bodies, Bearer header, `X-Tenant-Id` tenant context, success envelope, ISO date strings, and auth error envelope. Auth errors use `{ "success": false, "message": "..." }` in the backend; they do not use the general `{ "success": false, "error": { ... } }` envelope.
 
-There are no query parameters for these operations. The mock has no Party, Property, list, search, filter, or pagination API because the current frontend pages do not call those operations.
+The admin dashboard also reads `GET /api/v1/identity/users?page=1&limit=5&sort=createdAt:desc` for tenant user totals and recent accounts, and `GET /api/v1/service-catalog/services/tree` for active and inactive service counts. These two dashboard endpoints are not implemented by this local mock; use the real backend on port `3000` to load dashboard data.
 
 ## Data
 
@@ -216,4 +216,5 @@ Unknown tenant (`400`):
 - Session tokens are random opaque strings held in process memory, not JWTs; restarting the mock invalidates all sessions.
 - The mock accepts any format-valid password for a user whose fixture hash is `MOCK_ONLY_NO_AUTH_PASSWORD_HASH`; this is not production authentication.
 - Rate limiting, role/permission checks, persistent refresh-token storage, full backend validation details, and database writes are not implemented.
+- The mock does not implement the admin dashboard's user-list or service-tree endpoints, so those dashboard summaries require the real backend.
 - `db.json` is read-only at runtime. The mock is for local UI integration only and must not be deployed or treated as an authentication/security boundary.

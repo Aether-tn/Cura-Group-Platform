@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
+import { getWorkerDashboardCode } from '@/utils/workerDashboard';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 const navItems = [
@@ -24,6 +25,8 @@ const navItems = [
 
 const Layout = () => {
   const user = useAuthStore((state) => state.user);
+  const workerTypeCode = useAuthStore((state) => state.workerTypeCode);
+  const serviceCodes = useAuthStore((state) => state.serviceCodes);
   const logout = useAuthStore((state) => state.logout);
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ const Layout = () => {
   );
   const isFieldWorkerDashboard =
     location.pathname === '/dashboard' &&
-    ['GARDEN_WORKER', 'POOL_WORKER', 'CLEANING_WORKER'].includes(user?.workerType?.code ?? '');
+    Boolean(getWorkerDashboardCode(user?.workerType?.code ?? workerTypeCode, serviceCodes));
 
   useEffect(() => {
     if (isMobileNavOpen) {

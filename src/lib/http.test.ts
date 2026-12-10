@@ -1,6 +1,8 @@
 import axios, { type AxiosAdapter, type AxiosResponse } from 'axios';
 import { afterEach, describe, expect, it } from 'vitest';
 import { authApi } from '@/api/auth.api';
+import { serviceCatalogApi } from '@/api/serviceCatalog.api';
+import { usersApi } from '@/api/users.api';
 import { api, ApiError, axiosInstance, setAuthGetter, setSessionRecoveryHandler } from '@/lib/http';
 
 describe('auth API transport', () => {
@@ -57,6 +59,125 @@ describe('auth API transport', () => {
       email: 'staff@cura.example',
       password: 'StrongPass1!',
     });
+  });
+
+  it('uses the backend auth error message from the success-envelope format', async () => {
+    const adapter: AxiosAdapter = async (config) => {
+      const response: AxiosResponse = {
+        data: { success: false, message: 'Identifiants invalides.' },
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: {},
+        config,
+      };
+
+      throw new axios.AxiosError(
+        'Request failed with status code 401',
+        axios.AxiosError.ERR_BAD_REQUEST,
+        config,
+        undefined,
+        response
+      );
+    };
+
+    axiosInstance.defaults.adapter = adapter;
+    setAuthGetter(() => ({ token: null, tenantCode: 'dev-tenant' }));
+
+    await expect(
+      authApi.login({ email: 'dev@aetherit.tn', password: 'wrong-password' })
+    ).rejects.toMatchObject({
+      message: 'Identifiants invalides.',
+      status: 401,
+    });
+  });
+
+  it('posts the refresh token to the logout endpoint and unwraps its success envelope', async () => {
+    let requestUrl = '';
+    let requestBody: unknown;
+    let tenantHeader = '';
+    let authorizationHeader = '';
+
+    const adapter: AxiosAdapter = async (config) => {
+      requestUrl = config.url ?? '';
+      requestBody = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      tenantHeader = String(config.headers.get('X-Tenant-Id') ?? '');
+      authorizationHeader = String(config.headers.get('Authorization') ?? '');
+
+      return {
+        data: {
+          success: true,
+          data: { message: 'Déconnexion réussie.' },
+          meta: { message: 'string' },
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    };
+
+    axiosInstance.defaults.adapter = adapter;
+    setAuthGetter(() => ({ token: null, tenantCode: 'dev-tenant' }));
+
+    await expect(authApi.logout('refresh-token')).resolves.toEqual({
+      message: 'Déconnexion réussie.',
+    });
+    expect(requestUrl).toBe('/identity/auth/logout');
+    expect(requestBody).toEqual({ refreshToken: 'refresh-token' });
+    expect(tenantHeader).toBe('dev-tenant');
+    expect(authorizationHeader).toBe('');
+  });
+
+  it('keeps pagination metadata for the admin user summary request', async () => {
+    let requestUrl = '';
+    let requestParams: unknown;
+
+    const adapter: AxiosAdapter = async (config) => {
+      requestUrl = config.url ?? '';
+      requestParams = config.params;
+
+      return {
+        data: {
+          success: true,
+          data: [],
+          meta: { pagination: { page: 1, limit: 5, total: 12, totalPages: 3 } },
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    };
+
+    axiosInstance.defaults.adapter = adapter;
+    setAuthGetter(() => ({ token: 'access-token', tenantCode: 'dev-tenant' }));
+
+    const response = await usersApi.listRecent();
+
+    expect(requestUrl).toBe('/identity/users');
+    expect(requestParams).toEqual({ page: 1, limit: 5, sort: 'createdAt:desc' });
+    expect(response.meta?.pagination?.total).toBe(12);
+  });
+
+  it('loads the service hierarchy from the single tree endpoint', async () => {
+    let requestUrl = '';
+
+    const adapter: AxiosAdapter = async (config) => {
+      requestUrl = config.url ?? '';
+      return {
+        data: { success: true, data: [] },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    };
+
+    axiosInstance.defaults.adapter = adapter;
+    setAuthGetter(() => ({ token: 'access-token', tenantCode: 'dev-tenant' }));
+
+    await expect(serviceCatalogApi.getTree()).resolves.toEqual([]);
+    expect(requestUrl).toBe('/service-catalog/services/tree');
   });
 
   it('refreshes a rejected bearer token once and retries the protected request', async () => {

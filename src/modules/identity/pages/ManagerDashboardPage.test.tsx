@@ -1,11 +1,66 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockAuthState } = vi.hoisted(() => ({
+const {
+  mockAuthState,
+  listOrdersMock,
+  createOrderMock,
+  scheduleMock,
+  updateScheduleMock,
+  listTasksMock,
+  createTaskMock,
+  scheduleTaskMock,
+  listAssignmentsMock,
+  assignWorkerMock,
+  openOrderMock,
+  listWorkersMock,
+} = vi.hoisted(() => ({
   mockAuthState: {
     user: null as { email?: string; workerType?: { code: string } } | null,
     logout: vi.fn(),
+  },
+  listOrdersMock: vi.fn(),
+  createOrderMock: vi.fn(),
+  scheduleMock: vi.fn(),
+  updateScheduleMock: vi.fn(),
+  listTasksMock: vi.fn(),
+  createTaskMock: vi.fn(),
+  scheduleTaskMock: vi.fn(),
+  listAssignmentsMock: vi.fn(),
+  assignWorkerMock: vi.fn(),
+  openOrderMock: vi.fn(),
+  listWorkersMock: vi.fn(),
+}));
+
+vi.mock('@/api/workOrders.api', () => ({
+  workOrdersApi: {
+    list: listOrdersMock,
+    getSchedule: scheduleMock,
+    create: createOrderMock,
+    listTasks: listTasksMock,
+    listAssignments: listAssignmentsMock,
+    createTask: createTaskMock,
+    scheduleTask: scheduleTaskMock,
+    assignWorker: assignWorkerMock,
+    schedule: updateScheduleMock,
+    open: openOrderMock,
+    start: vi.fn(),
+    complete: vi.fn(),
+    cancel: vi.fn(),
+  },
+}));
+
+vi.mock('@/api/properties.api', () => ({
+  propertiesApi: {
+    listActive: vi.fn(),
+  },
+}));
+
+vi.mock('@/api/users.api', () => ({
+  usersApi: {
+    listMaintenanceWorkers: listWorkersMock,
   },
 }));
 
@@ -18,10 +73,25 @@ vi.mock('react-i18next', () => ({
 }));
 
 import ManagerDashboardPage from './ManagerDashboardPage';
+import { propertiesApi } from '@/api/properties.api';
 
 function CurrentPath() {
   const location = useLocation();
   return <span data-testid="current-path">{location.pathname}</span>;
+}
+
+function renderManager() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  return render(
+    <MemoryRouter initialEntries={['/manager/dashboard']}>
+      <QueryClientProvider client={queryClient}>
+        <ManagerDashboardPage />
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
 }
 
 describe('ManagerDashboardPage', () => {
@@ -31,17 +101,62 @@ describe('ManagerDashboardPage', () => {
       workerType: { code: 'PROPERTY_MANAGER' },
     };
     mockAuthState.logout.mockReset();
+    listOrdersMock.mockReset().mockResolvedValue({
+      success: true,
+      data: [],
+      meta: { pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } },
+    });
+    createOrderMock.mockReset().mockResolvedValue({
+      id: 'new-order',
+      workOrderNumber: 'WO-001',
+      propertyId: 'property-id',
+      title: 'Réparer la pompe',
+      description: null,
+      status: 'DRAFT',
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+      createdAt: '2026-12-01T10:00:00.000Z',
+    });
+    scheduleMock.mockReset().mockResolvedValue([]);
+    listTasksMock.mockReset().mockResolvedValue({ success: true, data: [] });
+    listAssignmentsMock.mockReset().mockResolvedValue([]);
+    createTaskMock.mockReset().mockResolvedValue({});
+    scheduleTaskMock.mockReset().mockResolvedValue({});
+    updateScheduleMock.mockReset().mockResolvedValue({});
+    assignWorkerMock.mockReset().mockResolvedValue({});
+    openOrderMock.mockReset().mockResolvedValue({});
+    listWorkersMock.mockReset().mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'worker-id',
+          email: 'worker@example.com',
+          isActive: true,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          workerType: { code: 'MAINTENANCE_STAFF', label: 'Agent' },
+        },
+      ],
+    });
+    vi.mocked(propertiesApi.listActive)
+      .mockReset()
+      .mockResolvedValue({
+        success: true,
+        data: [
+          {
+            id: 'property-id',
+            reference: 'PROP-01',
+            name: 'Villa des Oliviers',
+            isActive: true,
+          },
+        ],
+      });
   });
 
   it('renders the manager dashboard and its standalone hamburger menu', () => {
-    render(
-      <MemoryRouter initialEntries={['/manager/dashboard']}>
-        <ManagerDashboardPage />
-      </MemoryRouter>
-    );
+    renderManager();
 
     expect(screen.getByRole('heading', { name: 'Bonjour, Manager' })).toBeInTheDocument();
-    expect(screen.getByText('Activité par service')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ordres de travail' })).toBeInTheDocument();
     expect(screen.queryByText('CURA')).not.toBeInTheDocument();
 
     const menuButton = document.querySelector('.manager-dashboard__menu-button');
@@ -55,11 +170,7 @@ describe('ManagerDashboardPage', () => {
   });
 
   it('renders the manager mobile navigation without worker intervention actions', () => {
-    render(
-      <MemoryRouter initialEntries={['/manager/dashboard']}>
-        <ManagerDashboardPage />
-      </MemoryRouter>
-    );
+    renderManager();
 
     const bottomNav = document.querySelector('.manager-dashboard__bottom-nav');
     expect(bottomNav).not.toBeNull();
@@ -68,37 +179,146 @@ describe('ManagerDashboardPage', () => {
     expect(bottomNav.querySelector('a[href="#manager-interventions"]')).toHaveTextContent(
       'Interv.'
     );
-    expect(bottomNav.querySelector('a[href="#manager-invoices"]')).toHaveTextContent('Factures');
     expect(bottomNav.querySelector('a[href="#manager-account"]')).toHaveTextContent('Compte');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens the client list when the bottom add button is clicked', () => {
-    render(
-      <MemoryRouter initialEntries={['/manager/dashboard']}>
-        <Routes>
-          <Route path="/manager/dashboard" element={<ManagerDashboardPage />} />
-          <Route
-            path="/parties"
-            element={
-              <>
-                <CurrentPath />
-                <h1>Clients</h1>
-              </>
-            }
-          />
-        </Routes>
-      </MemoryRouter>
+  it('creates a draft work order for the selected property', async () => {
+    renderManager();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer un ordre' }));
+    await screen.findByRole('option', { name: /Villa des Oliviers/ });
+    fireEvent.change(screen.getByLabelText('Bien immobilier'), {
+      target: { value: 'property-id' },
+    });
+    fireEvent.change(screen.getByLabelText('Titre'), {
+      target: { value: 'Réparer la pompe' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le brouillon' }));
+
+    await waitFor(() => {
+      expect(createOrderMock).toHaveBeenCalledWith({
+        propertyId: 'property-id',
+        title: 'Réparer la pompe',
+      });
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('adds tasks, assigns a worker, schedules, and opens a draft order', async () => {
+    const draftOrder = {
+      id: 'draft-id',
+      workOrderNumber: 'WO-001',
+      propertyId: 'property-id',
+      title: 'Réparer la pompe',
+      description: null,
+      status: 'DRAFT',
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+      createdAt: '2026-12-01T10:00:00.000Z',
+    };
+    const scheduledOrder = {
+      ...draftOrder,
+      scheduledStartAt: '2027-01-01T10:00:00.000Z',
+      scheduledEndAt: '2027-01-01T11:00:00.000Z',
+    };
+    const task = {
+      id: 'task-id',
+      title: 'Contrôler la pompe',
+      description: null,
+      position: 1,
+      status: 'TODO',
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+    };
+    listOrdersMock.mockImplementation(({ status }: { status?: string }) =>
+      Promise.resolve({
+        success: true,
+        data: !status || status === 'DRAFT' ? [draftOrder] : [],
+        meta: {
+          pagination: {
+            page: 1,
+            limit: 100,
+            total: !status || status === 'DRAFT' ? 1 : 0,
+            totalPages: 1,
+          },
+        },
+      })
     );
+    listAssignmentsMock.mockResolvedValue([
+      {
+        id: 'assignment-id',
+        workerId: 'worker-id',
+        taskId: null,
+        worker: { id: 'worker-id', email: 'worker@example.com', workerType: null },
+        task: null,
+      },
+    ]);
+    updateScheduleMock.mockResolvedValue(scheduledOrder);
+    listTasksMock.mockResolvedValue({ success: true, data: [task] });
+    openOrderMock.mockResolvedValue({ ...scheduledOrder, status: 'OPEN' });
+
+    renderManager();
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurer' }));
+
+    fireEvent.change(await screen.findByLabelText('Ajouter une tâche'), {
+      target: { value: 'Contrôler la pompe' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    await waitFor(() => {
+      expect(createTaskMock).toHaveBeenCalledWith('draft-id', {
+        title: 'Contrôler la pompe',
+      });
+    });
+
+    fireEvent.change(screen.getByLabelText('Début tâche'), {
+      target: { value: '2030-01-01T10:00' },
+    });
+    fireEvent.change(screen.getByLabelText('Fin tâche'), {
+      target: { value: '2030-01-01T11:00' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Planifier' }));
+    await waitFor(() => {
+      expect(scheduleTaskMock).toHaveBeenCalledWith(
+        'draft-id',
+        'task-id',
+        expect.objectContaining({ startAt: expect.any(String), endAt: expect.any(String) })
+      );
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => {
+      expect(updateScheduleMock).toHaveBeenCalledWith(
+        'draft-id',
+        expect.objectContaining({ startAt: expect.any(String), endAt: expect.any(String) })
+      );
+    });
+
+    fireEvent.change(screen.getByLabelText('Travailleur'), {
+      target: { value: 'worker-id' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Affecter' }));
+    await waitFor(() => {
+      expect(assignWorkerMock).toHaveBeenCalledWith('draft-id', { workerId: 'worker-id' });
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir l’ordre' }));
+    await waitFor(() => {
+      expect(openOrderMock).toHaveBeenCalledWith('draft-id');
+    });
+  });
+
+  it('opens work-order creation from the mobile add button', async () => {
+    renderManager();
 
     const addButton = document.querySelector('.manager-dashboard__bottom-add');
     expect(addButton).not.toBeNull();
     if (!addButton) throw new Error('Manager add button was not rendered');
     fireEvent.click(addButton);
 
-    expect(screen.getByRole('heading', { name: 'Clients' })).toBeInTheDocument();
-    expect(screen.getByTestId('current-path')).toHaveTextContent('/parties');
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Créer un ordre de travail' })).toBeInTheDocument();
   });
 
   it('redirects non-managers to the standard dashboard', () => {

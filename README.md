@@ -96,18 +96,18 @@ vercel.json                   # Build, SPA rewrites, cache + security headers
 
 ## Scripts
 
-| Command                 | Description                              |
-| ----------------------- | ---------------------------------------- |
+| Command                 | Description                                       |
+| ----------------------- | ------------------------------------------------- |
 | `npm run dev`           | Vite + local `db.json` mock API, Wi-Fi accessible |
-| `npm run dev:frontend`  | Vite only, for use with a separately running API |
-| `npm run build`         | Type-check + production build to `dist/` |
-| `npm run preview`       | Preview the built site locally           |
-| `npm test`              | Vitest run                               |
-| `npm run test:watch`    | Vitest in watch mode                     |
-| `npm run test:coverage` | Vitest with coverage                     |
-| `npm run lint`          | ESLint                                   |
-| `npm run format`        | Prettier write                           |
-| `npm run format:check`  | Prettier check                           |
+| `npm run dev:frontend`  | Vite only, for use with a separately running API  |
+| `npm run build`         | Type-check + production build to `dist/`          |
+| `npm run preview`       | Preview the built site locally                    |
+| `npm test`              | Vitest run                                        |
+| `npm run test:watch`    | Vitest in watch mode                              |
+| `npm run test:coverage` | Vitest with coverage                              |
+| `npm run lint`          | ESLint                                            |
+| `npm run format`        | Prettier write                                    |
+| `npm run format:check`  | Prettier check                                    |
 
 ---
 
@@ -126,7 +126,9 @@ The only variable typically needing configuration:
 - `VITE_API_URL` — leave empty in development (uses the Vite proxy);
   set to the deployed backend URL in production.
 
-`VITE_DEFAULT_TENANT_ID` is the development fallback tenant code; production users enter their company code at sign-in.
+`VITE_DEFAULT_TENANT_ID` is the development fallback tenant code (default
+`cura-groupe`). Set it to `dev-tenant` when using the bundled mock API.
+Production sign-in links can specify a tenant with `?tenant=<tenant-code>`.
 
 ---
 

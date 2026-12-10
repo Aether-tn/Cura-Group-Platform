@@ -39,7 +39,7 @@ const envSchema = z.object({
 
   // This is a tenant code; the legacy env name is kept for compatibility.
   // It is only used as the development fallback for X-Tenant-Id.
-  VITE_DEFAULT_TENANT_ID: z.string().min(1).default('dev-tenant'),
+  VITE_DEFAULT_TENANT_ID: z.string().min(1).default('cura-groupe'),
 });
 
 /**

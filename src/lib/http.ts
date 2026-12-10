@@ -4,6 +4,7 @@
 // (store -> api -> http -> store). Instead, main.tsx registers
 // a getter at boot via setAuthGetter().
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import type { ApiSuccessEnvelope } from '@/types/api';
 import { env } from './env';
 
 export class ApiError extends Error {
@@ -25,11 +26,13 @@ export interface AuthSnapshot {
 
 export interface ApiRequestConfig extends AxiosRequestConfig {
   skipAuthRefresh?: boolean;
+  preserveEnvelope?: boolean;
 }
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _authRetry?: boolean;
   skipAuthRefresh?: boolean;
+  preserveEnvelope?: boolean;
 }
 
 type AuthGetter = () => AuthSnapshot;
@@ -92,11 +95,12 @@ function toApiError(error: unknown): ApiError {
 
   const responseError = axios.isAxiosError(error) ? error : null;
   const status = responseError?.response?.status ?? 0;
-  const body = responseError?.response?.data?.error;
+  const responseBody = responseError?.response?.data;
+  const body = responseBody?.error;
 
   return new ApiError(
     body?.code ?? 'UNKNOWN_ERROR',
-    body?.message ?? responseError?.message ?? 'Une erreur est survenue',
+    body?.message ?? responseBody?.message ?? responseError?.message ?? 'Une erreur est survenue',
     status,
     body?.details
   );
@@ -125,7 +129,10 @@ axiosInstance.interceptors.request.use((config) => {
 });
 
 axiosInstance.interceptors.response.use(
-  (response) => response.data?.data ?? response.data,
+  (response) => {
+    const config = response.config as RetryableRequestConfig;
+    return config.preserveEnvelope ? response.data : (response.data?.data ?? response.data);
+  },
   async (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       const config = error.config as RetryableRequestConfig | undefined;
@@ -175,6 +182,13 @@ axiosInstance.interceptors.response.use(
  */
 export const api = {
   get: <T>(url: string, config?: ApiRequestConfig) => axiosInstance.get<unknown, T>(url, config),
+  getWithMeta: <T>(url: string, config?: ApiRequestConfig) => {
+    const requestConfig: ApiRequestConfig = {
+      ...config,
+      preserveEnvelope: true,
+    };
+    return axiosInstance.get<unknown, ApiSuccessEnvelope<T>>(url, requestConfig);
+  },
   post: <T>(url: string, data?: unknown, config?: ApiRequestConfig) =>
     axiosInstance.post<unknown, T>(url, data, config),
   patch: <T>(url: string, data?: unknown, config?: ApiRequestConfig) =>

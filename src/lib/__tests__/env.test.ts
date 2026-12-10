@@ -67,8 +67,14 @@ describe('env schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('defaults tenant to dev-tenant', () => {
+  it('defaults tenant to cura-groupe', () => {
     const result = parseEnv({});
+    if (!result.success) throw result.error;
+    expect(result.data.VITE_DEFAULT_TENANT_ID).toBe('cura-groupe');
+  });
+
+  it('accepts a configured tenant code', () => {
+    const result = parseEnv({ VITE_DEFAULT_TENANT_ID: 'dev-tenant' });
     if (!result.success) throw result.error;
     expect(result.data.VITE_DEFAULT_TENANT_ID).toBe('dev-tenant');
   });

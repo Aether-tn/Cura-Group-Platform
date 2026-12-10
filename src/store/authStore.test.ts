@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { loginMock, getMeMock } = vi.hoisted(() => ({
+const { loginMock, getMeMock, logoutMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
   getMeMock: vi.fn(),
+  logoutMock: vi.fn(),
 }));
 
 vi.mock('@/api/auth.api', () => ({
   authApi: {
     login: loginMock,
     getMe: getMeMock,
-    logout: vi.fn(),
+    logout: logoutMock,
     refreshToken: vi.fn(),
   },
 }));
@@ -23,10 +24,13 @@ describe('authStore login', () => {
     sessionStorage.clear();
     loginMock.mockReset();
     getMeMock.mockReset();
+    logoutMock.mockReset();
     useAuthStore.setState({
       user: null,
       token: null,
       refreshToken: null,
+      workerTypeCode: null,
+      serviceCodes: [],
       tenantId: null,
       tenantCode: null,
       isLoading: false,
@@ -36,6 +40,15 @@ describe('authStore login', () => {
   });
 
   it('does not set the route-level loading state while the login request is pending', async () => {
+    const tokenPayload = btoa(
+      JSON.stringify({
+        workerTypeCode: 'MAINTENANCE_STAFF',
+        serviceCodes: ['GARDEN'],
+      })
+    )
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
     let resolveLogin!: (response: AuthResponse) => void;
     loginMock.mockReturnValue(
       new Promise<AuthResponse>((resolve) => {
@@ -60,7 +73,7 @@ describe('authStore login', () => {
     expect(useAuthStore.getState().isLoading).toBe(false);
 
     resolveLogin({
-      accessToken: 'access-token',
+      accessToken: `header.${tokenPayload}.signature`,
       refreshToken: 'refresh-token',
       tokenType: 'Bearer',
       expiresIn: '1h',
@@ -70,5 +83,40 @@ describe('authStore login', () => {
 
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().isLoading).toBe(false);
+    expect(useAuthStore.getState().workerTypeCode).toBe('MAINTENANCE_STAFF');
+    expect(useAuthStore.getState().serviceCodes).toEqual(['GARDEN']);
+  });
+
+  it('revokes the refresh token and clears local auth state even if the API rejects logout', async () => {
+    logoutMock.mockRejectedValue(new Error('Refresh token invalide.'));
+    useAuthStore.setState({
+      user: {
+        id: 'user-id',
+        tenantId: 'tenant-id',
+        email: 'user@example.com',
+        isActive: true,
+        twoFactorEnabled: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      token: 'access-token',
+      refreshToken: 'refresh-token',
+      tenantId: 'tenant-id',
+      tenantCode: 'tenant-code',
+      isLoading: false,
+      isAuthenticated: true,
+      rememberMe: true,
+    });
+
+    await expect(useAuthStore.getState().logout()).rejects.toThrow('Refresh token invalide.');
+
+    expect(logoutMock).toHaveBeenCalledWith('refresh-token');
+    expect(useAuthStore.getState()).toMatchObject({
+      user: null,
+      token: null,
+      refreshToken: null,
+      isAuthenticated: false,
+      tenantCode: 'tenant-code',
+    });
   });
 });
