@@ -30,14 +30,13 @@ import {
   Wrench,
   Waves,
 } from 'lucide-react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
-import { getWorkerDashboardCode } from '@/utils/workerDashboard';
-import AdminDashboardPage from './AdminDashboardPage';
+import type { WorkerDashboardCode } from '@/utils/workerDashboard';
 import WorkerInterventionWorkflow from './WorkerInterventionWorkflow';
-import './worker-dashboard.css';
+import '../worker-dashboard.css';
 
 const workerDashboards = {
   GARDEN_WORKER: {
@@ -98,11 +97,9 @@ function getWorkerDisplayName(email: string | undefined): string {
     .join(' ');
 }
 
-export default function DashboardPage() {
+export default function WorkerDashboard({ dashboardCode }: { dashboardCode: WorkerDashboardCode }) {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
-  const workerTypeCode = useAuthStore((state) => state.workerTypeCode);
-  const serviceCodes = useAuthStore((state) => state.serviceCodes);
   const logout = useAuthStore((state) => state.logout);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -111,21 +108,6 @@ export default function DashboardPage() {
   const closeWorkflow = useCallback(() => setWorkflowStep(null), []);
   const location = useLocation();
   const navigate = useNavigate();
-  const workerType = user?.workerType?.code ?? workerTypeCode;
-
-  if (workerType === 'PROPERTY_MANAGER') {
-    return <Navigate to="/manager/dashboard" replace />;
-  }
-
-  if (workerType === 'ADMINISTRATOR') {
-    return <AdminDashboardPage />;
-  }
-
-  const dashboardCode = getWorkerDashboardCode(workerType, serviceCodes);
-  if (!dashboardCode) {
-    return <h1 className="text-2xl font-semibold">{t('identity.dashboard.title')}</h1>;
-  }
-
   const dashboard = workerDashboards[dashboardCode];
   const date = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',

@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
-import ManagerWorkOrdersPanel from './ManagerWorkOrdersPanel';
+import ManagerWorkOrdersPanel from './components/ManagerWorkOrdersPanel';
 import './manager-dashboard.css';
 
 function getManagerName(email: string | undefined): string {

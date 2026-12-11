@@ -2,11 +2,14 @@ import { Routes, Route } from 'react-router-dom';
 import ProtectedRoute from '@/components/common/ProtectedRoute';
 import PublicOnlyRoute from '@/components/common/PublicOnlyRoute';
 import Layout from '@/components/common/Layout';
-import NotFound from '@/pages/NotFound';
-import LandingPage from '@/pages/LandingPage';
-import ManagerDashboardPage from '@/modules/identity/pages/ManagerDashboardPage';
+import NotFound from '@/pages/not-found/NotFound';
+import LandingPage from '@/pages/landing/LandingPage';
 
-import { identityPublicRoutes, identityProtectedRoutes } from '@/modules/identity';
+import {
+  identityPublicRoutes,
+  identityProtectedRoutes,
+  identityStandaloneProtectedRoutes,
+} from '@/modules/identity';
 import { partiesRoutes } from '@/modules/parties';
 import { propertiesRoutes } from '@/modules/properties';
 import { servicesRoutes } from '@/modules/services';
@@ -29,14 +32,13 @@ const protectedRoutes = [
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<LandingPage />} />
-    <Route
-      path="/manager/dashboard"
-      element={
-        <ProtectedRoute>
-          <ManagerDashboardPage />
-        </ProtectedRoute>
-      }
-    />
+    {identityStandaloneProtectedRoutes.map((route) => (
+      <Route
+        key={route.path}
+        path={route.path}
+        element={<ProtectedRoute>{route.element}</ProtectedRoute>}
+      />
+    ))}
 
     {/* Sign-in routes are only available without an active session. */}
     <Route element={<PublicOnlyRoute />}>

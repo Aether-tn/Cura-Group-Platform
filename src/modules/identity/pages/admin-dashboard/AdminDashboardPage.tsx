@@ -6,6 +6,7 @@ import { serviceCatalogApi, type ServiceCatalogNode } from '@/api/serviceCatalog
 import { usersApi } from '@/api/users.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthStore } from '@/store/authStore';
+import AdminIdentityConsole from './components/AdminIdentityConsole';
 
 function getDisplayName(email: string | undefined): string {
   const localPart = email?.split('@', 1)[0]?.trim();
@@ -224,6 +225,8 @@ export default function AdminDashboardPage() {
           </p>
         )}
       </section>
+
+      <AdminIdentityConsole />
     </section>
   );
 }

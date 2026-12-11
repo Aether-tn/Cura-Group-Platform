@@ -2,17 +2,25 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import LandingPage from '@/pages/LandingPage';
+import LandingPage from '@/pages/landing/LandingPage';
 
-const { loginMock, mockAuthState } = vi.hoisted(() => ({
+const { loginMock, mockAuthState, getAuthStateMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
-  mockAuthState: { tenantCode: 'dev-tenant' as string | null },
+  mockAuthState: {
+    tenantCode: 'dev-tenant' as string | null,
+    workerTypeCode: 'MAINTENANCE_STAFF' as string | null,
+  },
+  getAuthStateMock: vi.fn(() => ({
+    workerTypeCode: mockAuthState.workerTypeCode,
+  })),
 }));
 
 vi.mock('@/store/authStore', () => ({
-  useAuthStore: (
-    selector: (state: { login: typeof loginMock; tenantCode: string | null }) => unknown
-  ) => selector({ login: loginMock, tenantCode: mockAuthState.tenantCode }),
+  useAuthStore: Object.assign(
+    (selector: (state: { login: typeof loginMock; tenantCode: string | null }) => unknown) =>
+      selector({ login: loginMock, tenantCode: mockAuthState.tenantCode }),
+    { getState: getAuthStateMock }
+  ),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -25,36 +33,22 @@ describe('LoginPage', () => {
   beforeEach(() => {
     loginMock.mockReset().mockResolvedValue(undefined);
     mockAuthState.tenantCode = 'dev-tenant';
+    mockAuthState.workerTypeCode = 'MAINTENANCE_STAFF';
+    getAuthStateMock.mockClear();
   });
 
-  it('lets visitors select Nettoyage and continue to its sign-in URL', async () => {
-    const user = userEvent.setup();
+  it('shows only one temporary login action that opens the shared login page', () => {
     render(
       <MemoryRouter>
         <LandingPage />
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole('button', { name: /Nettoyage/ }));
-
-    expect(screen.getByRole('link', { name: /Continuer vers Nettoyage/ })).toHaveAttribute(
-      'href',
-      '/connexion/nettoyage'
-    );
-  });
-
-  it('keeps the manager and admin dashboard sign-in links separate', () => {
-    render(
-      <MemoryRouter>
-        <LandingPage />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByRole('link', { name: /Tableau de bord/ })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: /Espace manager/ })).toHaveAttribute(
-      'href',
-      '/connexion/manager'
-    );
+    const loginActions = screen.getAllByRole('link');
+    expect(loginActions).toHaveLength(1);
+    expect(loginActions[0]).toHaveAccessibleName(/Connexion temporaire/);
+    expect(loginActions[0]).toHaveAttribute('href', '/login');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('uses the tenant from the company link without showing a tenant input', async () => {
@@ -123,12 +117,13 @@ describe('LoginPage', () => {
     });
   });
 
-  it('navigates the manager login to the manager dashboard', async () => {
+  it('routes to the manager dashboard from the token worker type', async () => {
     const user = userEvent.setup();
+    mockAuthState.workerTypeCode = 'PROPERTY_MANAGER';
     render(
       <MemoryRouter initialEntries={['/connexion/manager']}>
         <Routes>
-          <Route path="/connexion/manager" element={<LoginPage service="manager" />} />
+          <Route path="/connexion/manager" element={<LoginPage />} />
           <Route path="/manager/dashboard" element={<h1>Manager dashboard</h1>} />
         </Routes>
       </MemoryRouter>
@@ -144,6 +139,25 @@ describe('LoginPage', () => {
       'cura-groupe',
       true
     );
+  });
+
+  it('routes non-manager token types to the shared dashboard dispatcher', async () => {
+    const user = userEvent.setup();
+    mockAuthState.workerTypeCode = 'ADMINISTRATOR';
+    render(
+      <MemoryRouter initialEntries={['/connexion/piscine']}>
+        <Routes>
+          <Route path="/connexion/piscine" element={<LoginPage />} />
+          <Route path="/dashboard" element={<h1>Shared dashboard</h1>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByPlaceholderText('identity.login.email'), 'admin@cura.local');
+    await user.type(screen.getByPlaceholderText('identity.login.password'), 'TestPass2026!');
+    await user.click(screen.getByRole('button', { name: 'identity.login.submit' }));
+
+    expect(await screen.findByRole('heading', { name: 'Shared dashboard' })).toBeInTheDocument();
   });
 
   it('uses session-only login when remember me is unchecked', async () => {
@@ -168,48 +182,31 @@ describe('LoginPage', () => {
     });
   });
 
-  it.each(['jardinage', 'piscine', 'nettoyage'] as const)(
-    'shows the prototype password-reset steps for %s sign-in',
-    async (service) => {
-      const user = userEvent.setup();
-      render(
-        <MemoryRouter initialEntries={['/login?tenant=cura-north']}>
-          <LoginPage service={service} />
-        </MemoryRouter>
-      );
-      expect(screen.getByRole('main')).toHaveClass(
-        service === 'piscine' ? 'theme-piscine' : 'theme-jardin'
-      );
-      if (service === 'piscine') {
-        expect(screen.getByRole('button', { name: 'identity.login.submit' })).toHaveClass(
-          'cura-login__submit--pool'
-        );
-      }
-      if (service === 'nettoyage') {
-        expect(screen.getByRole('main').querySelector('.cura-login__visual')).toHaveStyle({
-          backgroundImage: 'url("/nettoyage-login.png")',
-        });
-      }
+  it('shows the prototype password-reset steps in the universal login', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/connexion/nettoyage?tenant=cura-north']}>
+        <LoginPage />
+      </MemoryRouter>
+    );
 
-      await user.click(screen.getAllByRole('button', { name: 'identity.login.forgotPassword' })[0]);
-      expect(
-        screen.getByRole('heading', { name: 'identity.login.resetTitle' })
-      ).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveClass('theme-jardin');
+    await user.click(screen.getAllByRole('button', { name: 'identity.login.forgotPassword' })[0]);
+    expect(screen.getByRole('heading', { name: 'identity.login.resetTitle' })).toBeInTheDocument();
 
-      await user.type(screen.getByLabelText('identity.login.email'), 'staff@cura.example');
-      await user.click(screen.getByRole('button', { name: 'identity.login.continueToCode' }));
-      expect(
-        await screen.findByRole('heading', { name: 'identity.login.resetChangeTitle' })
-      ).toBeInTheDocument();
-      expect(screen.getByRole('status')).toHaveTextContent('identity.login.resetPrototypeNotice');
+    await user.type(screen.getByLabelText('identity.login.email'), 'staff@cura.example');
+    await user.click(screen.getByRole('button', { name: 'identity.login.continueToCode' }));
+    expect(
+      await screen.findByRole('heading', { name: 'identity.login.resetChangeTitle' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('identity.login.resetPrototypeNotice');
 
-      await user.type(screen.getByLabelText('identity.login.resetCode'), '123456');
-      await user.type(screen.getByLabelText('identity.login.newPassword'), 'StrongPass1!');
-      await user.type(screen.getByLabelText('identity.login.confirmPassword'), 'StrongPass1!');
-      await user.click(screen.getByRole('button', { name: 'identity.login.changePassword' }));
+    await user.type(screen.getByLabelText('identity.login.resetCode'), '123456');
+    await user.type(screen.getByLabelText('identity.login.newPassword'), 'StrongPass1!');
+    await user.type(screen.getByLabelText('identity.login.confirmPassword'), 'StrongPass1!');
+    await user.click(screen.getByRole('button', { name: 'identity.login.changePassword' }));
 
-      expect(await screen.findByText('identity.login.resetNotAppliedNotice')).toBeInTheDocument();
-      expect(loginMock).not.toHaveBeenCalled();
-    }
-  );
+    expect(await screen.findByText('identity.login.resetNotAppliedNotice')).toBeInTheDocument();
+    expect(loginMock).not.toHaveBeenCalled();
+  });
 });

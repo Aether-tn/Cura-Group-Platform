@@ -1,16 +1,17 @@
 import type { RouteObject } from 'react-router-dom';
-import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import ProfilePage from './pages/ProfilePage';
+import HomePage from './pages/home/HomePage';
+import LoginPage from './pages/login/LoginPage';
+import DashboardPage from './pages/dashboard/DashboardPage';
+import ProfilePage from './pages/profile/ProfilePage';
+import ManagerDashboardPage from './pages/manager-dashboard/ManagerDashboardPage';
 
 /** Public routes — rendered outside the authenticated Layout. */
 export const identityPublicRoutes: RouteObject[] = [
-  { path: '/login', element: <LoginPage service="jardinage" /> },
-  { path: '/connexion/jardinage', element: <LoginPage service="jardinage" /> },
-  { path: '/connexion/piscine', element: <LoginPage service="piscine" /> },
-  { path: '/connexion/nettoyage', element: <LoginPage service="nettoyage" /> },
-  { path: '/connexion/manager', element: <LoginPage service="manager" /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/connexion/jardinage', element: <LoginPage /> },
+  { path: '/connexion/piscine', element: <LoginPage /> },
+  { path: '/connexion/nettoyage', element: <LoginPage /> },
+  { path: '/connexion/manager', element: <LoginPage /> },
 ];
 
 /** Protected routes — rendered inside the Layout via <Outlet />. */
@@ -18,4 +19,9 @@ export const identityProtectedRoutes: RouteObject[] = [
   { path: 'home', element: <HomePage /> },
   { path: 'dashboard', element: <DashboardPage /> },
   { path: 'profile', element: <ProfilePage /> },
+];
+
+/** Protected identity pages that render their own shell outside the app layout. */
+export const identityStandaloneProtectedRoutes: RouteObject[] = [
+  { path: '/manager/dashboard', element: <ManagerDashboardPage /> },
 ];

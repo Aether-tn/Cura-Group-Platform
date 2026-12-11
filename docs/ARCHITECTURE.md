@@ -17,21 +17,21 @@
 
 ## Folder map
 
-| Folder                   | Purpose                                               |
-| ------------------------ | ----------------------------------------------------- |
-| `src/modules/*`          | Domain code — one folder per bounded context          |
-| `src/components/ui`      | Design-system primitives (no domain knowledge)        |
-| `src/components/common`  | Reusable widgets (may use `ui/`)                      |
-| `src/components/layout`  | App shell (Header, Sidebar, Layout)                   |
-| `src/api`                | **Cross-module** HTTP clients (auth, shared lookups)  |
-| `src/lib`                | Infrastructure: `http.ts`, `env.ts`, `queryClient.ts` |
-| `src/hooks`              | Global hooks used by 3+ modules                       |
-| `src/store`              | Global Zustand stores (auth today)                    |
-| `src/routes`             | Route tree composition                                |
-| `src/i18n`               | i18next setup + locale files                          |
-| `src/utils`              | Pure functions (`cn`, `formatDate`, `statusStyles`)   |
-| `src/types`              | Types used by 3+ modules                              |
-| `src/pages/NotFound.tsx` | The one app-level page not owned by a domain          |
+| Folder                  | Purpose                                               |
+| ----------------------- | ----------------------------------------------------- |
+| `src/modules/*`         | Domain code — one folder per bounded context          |
+| `src/components/ui`     | Design-system primitives (no domain knowledge)        |
+| `src/components/common` | Reusable widgets (may use `ui/`)                      |
+| `src/components/layout` | App shell (Header, Sidebar, Layout)                   |
+| `src/api`               | **Cross-module** HTTP clients (auth, shared lookups)  |
+| `src/lib`               | Infrastructure: `http.ts`, `env.ts`, `queryClient.ts` |
+| `src/hooks`             | Global hooks used by 3+ modules                       |
+| `src/store`             | Global Zustand stores (auth today)                    |
+| `src/routes`            | Route tree composition                                |
+| `src/i18n`              | i18next setup + locale files                          |
+| `src/utils`             | Pure functions (`cn`, `formatDate`, `statusStyles`)   |
+| `src/types`             | Types used by 3+ modules                              |
+| `src/pages/`            | App-level pages such as landing and not-found         |
 
 ## Module shape
 
@@ -40,7 +40,13 @@ Every module follows this layout. Folders that don't apply are omitted.
 ```
 modules/<domain>/
 ├── components/      # Domain-specific components
-├── pages/           # Route-level pages (default export)
+├── pages/           # One folder per route-level page
+│   └── <page>/
+│       ├── components/  # Components used only by this page
+│       ├── hooks/       # Page-specific hooks, when needed
+│       ├── services/    # Page-specific orchestration, when needed
+│       ├── types/       # Page-specific types, when needed
+│       └── *.tsx        # Page entry point and colocated tests/styles
 ├── hooks/           # Module hooks (TanStack Query + UI)
 ├── api/             # Module HTTP clients
 ├── store.ts         # Module Zustand slice (only if needed)
@@ -52,10 +58,11 @@ modules/<domain>/
 
 ## Route composition
 
-`src/routes/index.tsx` imports route arrays from each module and nests
-them under a single protected `<Layout />` route. Public routes live
-outside that group. To add a module, create the folder with a
-`routes.tsx` exporting `RouteObject[]`, then add its array to the
+`src/routes/index.tsx` composes route arrays exported by each module.
+Most protected routes are nested under `<Layout />`; standalone protected
+routes that render their own shell are guarded separately. Public routes
+live outside the protected groups. To add a module, create the folder
+with a `routes.tsx` exporting route arrays, then add them to the
 composition.
 
 `ProtectedRoute` gates authenticated pages and rejects inactive accounts.

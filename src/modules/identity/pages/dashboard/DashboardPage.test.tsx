@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('./AdminDashboardPage', () => ({
+vi.mock('../admin-dashboard/AdminDashboardPage', () => ({
   default: () => <h1>Admin overview dashboard</h1>,
 }));
 
