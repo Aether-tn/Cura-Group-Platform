@@ -1,29 +1,84 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { identityAdminApi } from '@/api/identityAdmin.api';
 import { useAuthStore } from '@/store/authStore';
-import { AdminError, AdminPagination } from './AdminIdentityConsole.shared';
+import { AdminError } from './AdminIdentityConsole.shared';
 import {
   adminButtonClass,
   adminIdentityQueryKey,
   adminInputClass,
   adminSecondaryButtonClass,
 } from './adminIdentityStyles';
+import AdminUsersCreateForm from './AdminUsersCreateForm';
+import AdminUsersList from './AdminUsersList';
+import { getUserInitials } from './adminUsersFormatting';
 
 const pageSize = 25;
+const permissionPageSize = 8;
 
-export default function AdminUsersPanel() {
+function getRoleDisplayLabel(code: string, label: string): string {
+  const normalizedCode = code.toLocaleUpperCase();
+  if (normalizedCode.includes('ADMIN')) return 'Admin';
+  if (normalizedCode.includes('MANAGER')) return 'Manager';
+  if (normalizedCode.includes('SUPERVISOR')) return 'Supervisor';
+  if (normalizedCode.includes('USER')) return 'User';
+  if (normalizedCode.includes('VISITOR')) return 'Visitor';
+  if (normalizedCode.includes('CLIENT')) return 'Client';
+  return label;
+}
+
+function getPermissionResourceLabel(resource: string): string {
+  return resource
+    .toLocaleLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
+    .join(' ');
+}
+
+function getPermissionActionLabel(action: string): string {
+  return action
+    .toLocaleLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
+    .join(' ');
+}
+
+export default function AdminUsersPanel({
+  createUserRequestId,
+  initialSelectedUserId,
+}: {
+  createUserRequestId: number;
+  initialSelectedUserId?: string;
+}) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const currentUserId = useAuthStore((state) => state.user?.id);
   const tenantId = useAuthStore((state) => state.tenantId);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedUserId, setSelectedUserId] = useState('');
+  const selectedUserId = initialSelectedUserId ?? '';
+  const [editingUserId, setEditingUserId] = useState('');
+  const [confirmUserDeletion, setConfirmUserDeletion] = useState(false);
   const [roleId, setRoleId] = useState('');
+  const [permissionPage, setPermissionPage] = useState(1);
+  const createDetailsRef = useRef<HTMLDetailsElement>(null);
   const createFormRef = useRef<HTMLFormElement>(null);
+  const updateFormRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (createUserRequestId === 0) return;
+    const details = createDetailsRef.current;
+    if (!details) return;
+
+    details.open = true;
+    details.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [createUserRequestId]);
+
   const usersQuery = useQuery({
     queryKey: [...adminIdentityQueryKey(tenantId), 'users', page, search, statusFilter],
     queryFn: async () => {
@@ -92,11 +147,17 @@ export default function AdminUsersPanel() {
       const { id, ...body } = input;
       return identityAdminApi.updateUser(id, body);
     },
-    onSuccess: invalidateIdentity,
+    onSuccess: async () => {
+      setEditingUserId('');
+      await invalidateIdentity();
+    },
   });
   const deactivateMutation = useMutation({
     mutationFn: (id: string) => identityAdminApi.deactivateUser(id),
-    onSuccess: invalidateIdentity,
+    onSuccess: async () => {
+      setConfirmUserDeletion(false);
+      await invalidateIdentity();
+    },
   });
   const activateMutation = useMutation({
     mutationFn: (id: string) => identityAdminApi.activateUser(id),
@@ -150,196 +211,58 @@ export default function AdminUsersPanel() {
   const assignableRoles = (rolesQuery.data?.data ?? []).filter(
     (role) => !assignedRoleIds.has(role.id)
   );
+  const effectivePermissions = effectivePermissionsQuery.data ?? [];
+  const permissionTotalPages = Math.max(
+    1,
+    Math.ceil(effectivePermissions.length / permissionPageSize)
+  );
+  const paginatedPermissions = effectivePermissions.slice(
+    (permissionPage - 1) * permissionPageSize,
+    permissionPage * permissionPageSize
+  );
 
   return (
-    <div className="space-y-5">
-      <details className="rounded-lg border border-border">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
-          {t('identity.dashboard.admin.access.createUser')}
-        </summary>
-        <form
-          ref={createFormRef}
-          className="grid gap-3 border-t border-border p-4 sm:grid-cols-2"
-          onSubmit={submitCreate}
-        >
-          <label className="space-y-1.5 text-sm">
-            <span>{t('identity.dashboard.admin.access.email')}</span>
-            <input
-              className={adminInputClass}
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={255}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm">
-            <span>{t('identity.dashboard.admin.access.password')}</span>
-            <input
-              className={adminInputClass}
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm">
-            <span>{t('identity.dashboard.admin.access.phone')}</span>
-            <input className={adminInputClass} name="phoneNumber" type="tel" autoComplete="tel" />
-          </label>
-          <p className="self-end text-xs text-muted-foreground">
-            {t('identity.dashboard.admin.access.workerTypeImmutable')}
-          </p>
-          <div className="sm:col-span-2">
-            <button className={adminButtonClass} type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending
-                ? t('identity.dashboard.admin.access.saving')
-                : t('identity.dashboard.admin.access.create')}
-            </button>
-          </div>
-          <div className="sm:col-span-2">
-            <AdminError error={createMutation.error} />
-          </div>
-        </form>
-      </details>
+    <div className="admin-users-panel space-y-5">
+      <AdminUsersCreateForm
+        detailsRef={createDetailsRef}
+        formRef={createFormRef}
+        isPending={createMutation.isPending}
+        error={createMutation.error}
+        onSubmit={submitCreate}
+      />
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex-1 space-y-1.5 text-sm">
-          <span>{t('identity.dashboard.admin.access.searchUsers')}</span>
-          <input
-            className={adminInputClass}
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder={t('identity.dashboard.admin.access.email')}
-          />
-        </label>
-        <label className="space-y-1.5 text-sm sm:w-48">
-          <span>{t('identity.dashboard.admin.access.status')}</span>
-          <select
-            className={adminInputClass}
-            value={statusFilter}
-            onChange={(event) => {
-              setStatusFilter(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('identity.dashboard.admin.access.allStatuses')}</option>
-            <option value="active">{t('identity.dashboard.admin.active')}</option>
-            <option value="inactive">{t('identity.dashboard.admin.inactive')}</option>
-          </select>
-        </label>
-      </div>
-
-      <AdminError error={usersQuery.error} />
-      {usersQuery.isPending ? (
-        <p className="py-8 text-center text-sm text-muted-foreground" role="status">
-          {t('common.loading')}
-        </p>
-      ) : users.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[700px] text-left text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.user')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.workerType')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.created')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.status')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {users.map((adminUser) => (
-                <tr key={adminUser.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3 font-medium">{adminUser.email}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {adminUser.workerType?.label ?? adminUser.workerType?.code ?? '—'}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
-                      new Date(adminUser.createdAt)
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                        adminUser.isActive
-                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {t(
-                        adminUser.isActive
-                          ? 'identity.dashboard.admin.active'
-                          : 'identity.dashboard.admin.inactive'
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button
-                        className={adminSecondaryButtonClass}
-                        type="button"
-                        aria-expanded={selectedUserId === adminUser.id}
-                        onClick={() =>
-                          setSelectedUserId((current) =>
-                            current === adminUser.id ? '' : adminUser.id
-                          )
-                        }
-                      >
-                        {t('identity.dashboard.admin.access.details')}
-                      </button>
-                      <button
-                        className={adminSecondaryButtonClass}
-                        type="button"
-                        disabled={deactivateMutation.isPending || activateMutation.isPending}
-                        onClick={() =>
-                          (adminUser.isActive ? deactivateMutation : activateMutation).mutate(
-                            adminUser.id
-                          )
-                        }
-                      >
-                        {t(
-                          adminUser.isActive
-                            ? 'identity.dashboard.admin.access.deactivate'
-                            : 'identity.dashboard.admin.access.activate'
-                        )}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <AdminPagination page={page} totalPages={totalPages} onPageChange={setPage} />
-        </div>
-      ) : (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-          {t('identity.dashboard.admin.access.noUsers')}
-        </p>
-      )}
-      <AdminError error={deactivateMutation.error ?? activateMutation.error} />
+      <AdminUsersList
+        users={users}
+        selectedUserId={selectedUserId}
+        page={page}
+        totalPages={totalPages}
+        search={search}
+        statusFilter={statusFilter}
+        isPending={usersQuery.isPending}
+        error={usersQuery.error}
+        isMutationPending={deactivateMutation.isPending || activateMutation.isPending}
+        onPageChange={setPage}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        onStatusFilterChange={(value) => {
+          setStatusFilter(value);
+          setPage(1);
+        }}
+        onSelectUser={(userId) => navigate(`/dashboard/users/${userId}`)}
+        onToggleStatus={(adminUser) =>
+          (adminUser.isActive ? deactivateMutation : activateMutation).mutate(adminUser.id)
+        }
+      />
+      {!selectedUserId && <AdminError error={deactivateMutation.error ?? activateMutation.error} />}
 
       {selectedUserId && (
         <section
-          className="space-y-4 rounded-lg border border-border bg-muted/20 p-4"
+          className="admin-user-detail space-y-4 rounded-lg border border-border bg-muted/20 p-4"
           aria-labelledby="admin-user-detail-title"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="admin-user-detail__header flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                 {t('identity.dashboard.admin.access.userDetail')}
@@ -348,10 +271,20 @@ export default function AdminUsersPanel() {
                 {userQuery.data?.email ?? t('common.loading')}
               </h3>
             </div>
+            {userQuery.data?.isActive && (
+              <button
+                className="inline-flex min-h-9 items-center justify-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                type="button"
+                disabled={deactivateMutation.isPending}
+                onClick={() => setConfirmUserDeletion(true)}
+              >
+                {t('identity.dashboard.admin.access.deleteUser')}
+              </button>
+            )}
             <button
               className={adminSecondaryButtonClass}
               type="button"
-              onClick={() => setSelectedUserId('')}
+              onClick={() => navigate('/dashboard')}
             >
               {t('identity.dashboard.admin.access.close')}
             </button>
@@ -360,9 +293,117 @@ export default function AdminUsersPanel() {
             error={userQuery.error ?? userRolesQuery.error ?? effectivePermissionsQuery.error}
           />
           {userQuery.data && (
+            <div className="admin-user-detail__mobile-profile md:hidden">
+              <span aria-hidden="true">{getUserInitials(userQuery.data.email)}</span>
+              <div>
+                <strong>{userQuery.data.email.split('@')[0]}</strong>
+                <small>{userQuery.data.email}</small>
+              </div>
+              <span className={userQuery.data.isActive ? 'admin-user-detail__active' : ''}>
+                {t(
+                  userQuery.data.isActive
+                    ? 'identity.dashboard.admin.active'
+                    : 'identity.dashboard.admin.inactive'
+                )}
+              </span>
+            </div>
+          )}
+          {userQuery.data && (
+            <div className="admin-user-detail__mobile-actions md:hidden">
+              <button
+                className={adminSecondaryButtonClass}
+                type="button"
+                aria-expanded={editingUserId === selectedUserId}
+                aria-controls="admin-user-edit-form"
+                disabled={updateMutation.isPending}
+                onClick={() => {
+                  if (editingUserId === selectedUserId) {
+                    updateFormRef.current?.reset();
+                    setEditingUserId('');
+                  } else {
+                    setEditingUserId(selectedUserId);
+                  }
+                }}
+              >
+                {t(
+                  editingUserId === selectedUserId
+                    ? 'identity.dashboard.admin.access.cancel'
+                    : 'identity.dashboard.admin.access.editUser'
+                )}
+              </button>
+              <button
+                className={
+                  userQuery.data.isActive
+                    ? 'inline-flex min-h-9 items-center justify-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                    : adminSecondaryButtonClass
+                }
+                type="button"
+                disabled={deactivateMutation.isPending || activateMutation.isPending}
+                onClick={() =>
+                  userQuery.data.isActive
+                    ? setConfirmUserDeletion(true)
+                    : activateMutation.mutate(selectedUserId)
+                }
+              >
+                {t(
+                  userQuery.data.isActive
+                    ? 'identity.dashboard.admin.access.deleteUser'
+                    : 'identity.dashboard.admin.access.activate'
+                )}
+              </button>
+              <button
+                className={adminButtonClass}
+                type="button"
+                onClick={() => navigate('/dashboard')}
+              >
+                {t('identity.dashboard.admin.access.done')}
+              </button>
+            </div>
+          )}
+          {confirmUserDeletion && (
+            <div
+              className="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-3"
+              role="alertdialog"
+              aria-labelledby="user-delete-title"
+              aria-describedby="user-delete-description"
+            >
+              <div>
+                <h4 id="user-delete-title" className="text-sm font-semibold text-destructive">
+                  {t('identity.dashboard.admin.access.confirmDeleteUserTitle')}
+                </h4>
+                <p id="user-delete-description" className="mt-1 text-sm text-muted-foreground">
+                  {t('identity.dashboard.admin.access.confirmDeleteUserDescription')}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={adminSecondaryButtonClass}
+                  type="button"
+                  onClick={() => setConfirmUserDeletion(false)}
+                >
+                  {t('identity.dashboard.admin.access.cancel')}
+                </button>
+                <button
+                  className="inline-flex min-h-9 items-center justify-center rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                  type="button"
+                  disabled={deactivateMutation.isPending}
+                  onClick={() => deactivateMutation.mutate(selectedUserId)}
+                >
+                  {deactivateMutation.isPending
+                    ? t('identity.dashboard.admin.access.deleting')
+                    : t('identity.dashboard.admin.access.confirmDeleteUser')}
+                </button>
+              </div>
+            </div>
+          )}
+          {userQuery.data && (
             <form
+              ref={updateFormRef}
               key={`${selectedUserId}-${userQuery.data.updatedAt}`}
-              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+              id="admin-user-edit-form"
+              className={`admin-user-detail__form grid gap-3 sm:grid-cols-2 xl:grid-cols-3 ${
+                editingUserId === selectedUserId ? 'is-mobile-editing' : ''
+              }`}
               onSubmit={submitUpdate}
             >
               <label className="space-y-1.5 text-sm">
@@ -421,7 +462,7 @@ export default function AdminUsersPanel() {
             </form>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="admin-user-detail__desktop-grid grid gap-4 lg:grid-cols-2">
             <div className="space-y-3">
               <h4 className="text-sm font-semibold">
                 {t('identity.dashboard.admin.access.assignedRoles')}
@@ -512,6 +553,93 @@ export default function AdminUsersPanel() {
               )}
             </div>
           </div>
+
+          <div className="admin-user-detail__mobile md:hidden">
+            <section className="admin-user-detail__roles" aria-labelledby="admin-user-mobile-roles">
+              <h4 id="admin-user-mobile-roles">
+                {t('identity.dashboard.admin.access.assignedRoles')}
+              </h4>
+              <div>
+                {(rolesQuery.data?.data ?? []).map((role) => {
+                  const isAssigned = assignedRoleIds.has(role.id);
+                  return (
+                    <button
+                      key={role.id}
+                      type="button"
+                      className={isAssigned ? 'is-selected' : ''}
+                      disabled={assignRoleMutation.isPending || revokeRoleMutation.isPending}
+                      onClick={() =>
+                        (isAssigned ? revokeRoleMutation : assignRoleMutation).mutate({
+                          userId: selectedUserId,
+                          roleId: role.id,
+                        })
+                      }
+                    >
+                      {getRoleDisplayLabel(role.code, role.label)}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section
+              className="admin-user-detail__permissions"
+              aria-labelledby="admin-user-mobile-permissions"
+            >
+              <h4 id="admin-user-mobile-permissions">
+                {t('identity.dashboard.admin.access.effectivePermissions')}
+              </h4>
+              <p>{t('identity.dashboard.admin.access.effectivePermissionsDescription')}</p>
+              {effectivePermissions.length ? (
+                <ul>
+                  {paginatedPermissions.map((permission) => (
+                    <li key={permission.id}>
+                      <span>
+                        <strong>{getPermissionResourceLabel(permission.resource)}</strong>
+                        <small>{getPermissionActionLabel(permission.action)}</small>
+                      </span>
+                      <span className="admin-user-detail__switch is-on" aria-hidden="true">
+                        <span />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="admin-user-detail__empty">
+                  {effectivePermissionsQuery.isPending
+                    ? t('common.loading')
+                    : t('identity.dashboard.admin.access.noEffectivePermissions')}
+                </p>
+              )}
+              {effectivePermissions.length > permissionPageSize && (
+                <div className="admin-user-detail__permission-pagination">
+                  <button
+                    type="button"
+                    disabled={permissionPage <= 1}
+                    onClick={() => setPermissionPage((current) => Math.max(1, current - 1))}
+                  >
+                    {t('identity.dashboard.admin.access.previous')}
+                  </button>
+                  <span>
+                    {t('identity.dashboard.admin.access.page', {
+                      page: permissionPage,
+                      totalPages: permissionTotalPages,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={permissionPage >= permissionTotalPages}
+                    onClick={() =>
+                      setPermissionPage((current) => Math.min(permissionTotalPages, current + 1))
+                    }
+                  >
+                    {t('identity.dashboard.admin.access.next')}
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+          <AdminError error={deactivateMutation.error ?? activateMutation.error} />
         </section>
       )}
     </div>

@@ -18,6 +18,7 @@ export const identityPublicRoutes: RouteObject[] = [
 export const identityProtectedRoutes: RouteObject[] = [
   { path: 'home', element: <HomePage /> },
   { path: 'dashboard', element: <DashboardPage /> },
+  { path: 'dashboard/users/:userId', element: <DashboardPage /> },
   { path: 'profile', element: <ProfilePage /> },
 ];
 

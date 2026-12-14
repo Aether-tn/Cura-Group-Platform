@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Eye, Minus, Pencil, Save, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { identityAdminApi } from '@/api/identityAdmin.api';
+import { identityAdminApi, type AdminPermission, type AdminRole } from '@/api/identityAdmin.api';
 import { useAuthStore } from '@/store/authStore';
-import { AdminError, AdminPagination } from './AdminIdentityConsole.shared';
+import { AdminError } from './AdminIdentityConsole.shared';
 import {
   adminButtonClass,
   adminIdentityQueryKey,
@@ -11,36 +12,102 @@ import {
   adminSecondaryButtonClass,
 } from './adminIdentityStyles';
 
-const pageSize = 25;
+const matrixPageSize = 100;
+const matrixRowsPerPage = 15;
 
-export default function AdminRolesPanel() {
+interface PermissionMatrixChange {
+  roleId: string;
+  permissionId: string;
+  granted: boolean;
+}
+
+async function listAllRoles() {
+  const roles: AdminRole[] = [];
+  let page = 1;
+
+  while (true) {
+    const response = await identityAdminApi.listRoles({
+      page,
+      limit: matrixPageSize,
+      sort: 'code:asc',
+    });
+    roles.push(...response.data);
+
+    const totalPages = response.meta?.pagination?.totalPages ?? 1;
+    if (page >= totalPages) return roles;
+    page += 1;
+  }
+}
+
+async function listAllPermissions() {
+  const permissions: AdminPermission[] = [];
+  let page = 1;
+
+  while (true) {
+    const response = await identityAdminApi.listPermissions({
+      page,
+      limit: matrixPageSize,
+      sort: 'resource:asc',
+    });
+    permissions.push(...response.data);
+
+    const totalPages = response.meta?.pagination?.totalPages ?? 1;
+    if (page >= totalPages) return permissions;
+    page += 1;
+  }
+}
+
+function isReadAction(action: string): boolean {
+  return /^(READ|VIEW|LIST|GET|SEARCH)$/i.test(action);
+}
+
+function getActionLabel(action: string): string {
+  return action
+    .toLocaleLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
+    .join(' ');
+}
+
+function getResourceLabel(resource: string): string {
+  return resource
+    .toLocaleLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
+    .join(' ');
+}
+
+function getRoleShortLabel(code: string): string {
+  const normalizedCode = code.toLocaleUpperCase();
+  if (normalizedCode.includes('ADMIN')) return 'Adm';
+  if (normalizedCode.includes('MANAGER')) return 'Man';
+  if (normalizedCode.includes('SUPERVISOR')) return 'Sup';
+  if (normalizedCode.includes('WORKER')) return 'Ouv';
+  if (normalizedCode.includes('CLIENT')) return 'Cli';
+  return code.slice(0, 3);
+}
+
+export default function AdminRolesPanel({
+  onManagePermissions,
+}: {
+  onManagePermissions?: () => void;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const tenantId = useAuthStore((state) => state.tenantId);
-  const [page, setPage] = useState(1);
-  const [searchCode, setSearchCode] = useState('');
-  const [searchLabel, setSearchLabel] = useState('');
   const [selectedRoleId, setSelectedRoleId] = useState('');
+  const [roleActionId, setRoleActionId] = useState('');
   const [permissionId, setPermissionId] = useState('');
   const [roleCodeSearch, setRoleCodeSearch] = useState('');
   const [lookupCode, setLookupCode] = useState('');
+  const [resourceFilter, setResourceFilter] = useState('');
+  const [actionFilter, setActionFilter] = useState('');
+  const [matrixPage, setMatrixPage] = useState(1);
+  const [isMatrixEditing, setIsMatrixEditing] = useState(false);
+  const [matrixDraft, setMatrixDraft] = useState<Record<string, PermissionMatrixChange>>({});
   const createFormRef = useRef<HTMLFormElement>(null);
-  const rolesQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'roles', page, searchCode, searchLabel],
-    queryFn: async () => {
-      const response = await identityAdminApi.listRoles({
-        page,
-        limit: pageSize,
-        sort: 'code:asc',
-        ...(searchCode.trim() ? { code: searchCode.trim() } : {}),
-        ...(searchLabel.trim() ? { label: searchLabel.trim() } : {}),
-      });
-      if (!response.meta?.pagination) {
-        throw new Error(t('identity.dashboard.admin.access.paginationUnavailable'));
-      }
-      return response;
-    },
-  });
   const roleQuery = useQuery({
     queryKey: [...adminIdentityQueryKey(tenantId), 'role', selectedRoleId],
     queryFn: () => identityAdminApi.getRole(selectedRoleId),
@@ -56,11 +123,19 @@ export default function AdminRolesPanel() {
     queryFn: () => identityAdminApi.listRoleUsers(selectedRoleId),
     enabled: Boolean(selectedRoleId),
   });
-  const permissionsQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'permission-options'],
-    queryFn: () =>
-      identityAdminApi.listPermissions({ page: 1, limit: 100, sort: 'resource:asc,action:asc' }),
-    enabled: Boolean(selectedRoleId),
+  const matrixRolesQuery = useQuery({
+    queryKey: [...adminIdentityQueryKey(tenantId), 'matrix-roles'],
+    queryFn: listAllRoles,
+  });
+  const matrixPermissionsQuery = useQuery({
+    queryKey: [...adminIdentityQueryKey(tenantId), 'matrix-permissions'],
+    queryFn: listAllPermissions,
+  });
+  const matrixRolePermissionQueries = useQueries({
+    queries: (matrixRolesQuery.data ?? []).map((role) => ({
+      queryKey: [...adminIdentityQueryKey(tenantId), 'role-permissions', role.id],
+      queryFn: () => identityAdminApi.listRolePermissions(role.id),
+    })),
   });
   const roleByCodeQuery = useQuery({
     queryKey: [...adminIdentityQueryKey(tenantId), 'role-code', lookupCode],
@@ -105,6 +180,53 @@ export default function AdminRolesPanel() {
       identityAdminApi.revokeRolePermission(input.roleId, input.permissionId),
     onSuccess: invalidateIdentity,
   });
+  const saveMatrixMutation = useMutation({
+    mutationFn: async (changes: PermissionMatrixChange[]) => {
+      const currentAssignments = new Map(
+        matrixRoles.map((role, index) => [role.id, matrixRolePermissionQueries[index]?.data ?? []])
+      );
+      const availableRoles = new Map(matrixRoles.map((role) => [role.id, role]));
+      const availablePermissions = new Map(
+        allPermissions.map((permission) => [permission.id, permission])
+      );
+
+      const operations: Promise<unknown>[] = [];
+      for (const change of changes) {
+        const role = availableRoles.get(change.roleId);
+        if (!role || role.tenantId === 'SYSTEM') {
+          throw new Error(t('identity.dashboard.admin.access.matrixRoleReadOnly'));
+        }
+        const permission = availablePermissions.get(change.permissionId);
+        if (!permission) {
+          throw new Error(t('identity.dashboard.admin.access.matrixPermissionUnavailable'));
+        }
+        const currentPermissions = currentAssignments.get(change.roleId) ?? [];
+        const isCurrentlyGranted = currentPermissions.some(
+          (assignment) => assignment.permission.id === permission.id
+        );
+        if (change.granted && !isCurrentlyGranted) {
+          operations.push(identityAdminApi.assignRolePermission(role.id, permission.id));
+        } else if (!change.granted && isCurrentlyGranted) {
+          operations.push(identityAdminApi.revokeRolePermission(role.id, permission.id));
+        }
+      }
+
+      const results = await Promise.allSettled(operations);
+      const errors = results
+        .filter((result) => result.status === 'rejected')
+        .map((result) =>
+          result.reason instanceof Error ? result.reason.message : String(result.reason)
+        );
+      if (errors.length) {
+        throw new Error(errors.join('; '));
+      }
+    },
+    onSuccess: () => {
+      setMatrixDraft({});
+      setIsMatrixEditing(false);
+    },
+    onSettled: invalidateIdentity,
+  });
 
   function submitCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,18 +252,370 @@ export default function AdminRolesPanel() {
     });
   }
 
-  const roles = rolesQuery.data?.data ?? [];
-  const totalPages = rolesQuery.data?.meta?.pagination?.totalPages ?? 1;
+  const matrixRoles = matrixRolesQuery.data ?? [];
+  const allPermissions = matrixPermissionsQuery.data ?? [];
+  const assignedPermissions = matrixRolePermissionQueries.flatMap(
+    (query) => query.data?.map((assignment) => assignment.permission) ?? []
+  );
+  const matrixRows = [
+    ...new Map(
+      [...allPermissions, ...assignedPermissions].map((permission) => [permission.id, permission])
+    ).values(),
+  ].sort(
+    (left, right) =>
+      left.resource.localeCompare(right.resource) || left.action.localeCompare(right.action)
+  );
+  const filteredMatrixRows = matrixRows.filter(
+    (permission) =>
+      (!resourceFilter ||
+        permission.resource.toLocaleLowerCase().includes(resourceFilter.toLocaleLowerCase())) &&
+      (!actionFilter ||
+        permission.action.toLocaleLowerCase().includes(actionFilter.toLocaleLowerCase()))
+  );
+  const matrixTotalPages = Math.max(1, Math.ceil(filteredMatrixRows.length / matrixRowsPerPage));
+  const paginatedMatrixRows = filteredMatrixRows.slice(
+    (matrixPage - 1) * matrixRowsPerPage,
+    matrixPage * matrixRowsPerPage
+  );
+  const matrixAssignmentsByRole = new Map(
+    matrixRoles.map((role, index) => [
+      role.id,
+      new Set(
+        (matrixRolePermissionQueries[index]?.data ?? []).map(
+          (assignment) => assignment.permission.id
+        )
+      ),
+    ])
+  );
+  const matrixIsLoading =
+    matrixRolesQuery.isPending ||
+    matrixPermissionsQuery.isPending ||
+    matrixRolePermissionQueries.some((query) => query.isPending);
+  const matrixError =
+    matrixRolesQuery.error ??
+    matrixPermissionsQuery.error ??
+    matrixRolePermissionQueries.find((query) => query.error)?.error ??
+    saveMatrixMutation.error;
   const assignedPermissionIds = new Set(
     (rolePermissionsQuery.data ?? []).map((assignment) => assignment.permission.id)
   );
   const isSystemRole = roleQuery.data?.tenantId === 'SYSTEM';
-  const assignablePermissions = (permissionsQuery.data?.data ?? []).filter(
+  const roleForAction = matrixRoles.find((role) => role.id === roleActionId);
+  const assignablePermissions = allPermissions.filter(
     (permission) => !assignedPermissionIds.has(permission.id)
   );
 
+  function isPermissionGranted(roleId: string, permissionId: string): boolean {
+    const key = JSON.stringify([roleId, permissionId]);
+    return (
+      matrixDraft[key]?.granted ?? matrixAssignmentsByRole.get(roleId)?.has(permissionId) ?? false
+    );
+  }
+
+  function togglePermission(roleId: string, permissionId: string) {
+    const key = JSON.stringify([roleId, permissionId]);
+    setMatrixDraft((draft) => ({
+      ...draft,
+      [key]: { roleId, permissionId, granted: !isPermissionGranted(roleId, permissionId) },
+    }));
+  }
+
+  function cancelMatrixEditing() {
+    setMatrixDraft({});
+    setIsMatrixEditing(false);
+  }
+
+  function resetMatrixPage() {
+    setMatrixPage(1);
+  }
+
   return (
     <div className="space-y-5">
+      <section
+        className="admin-role-matrix rounded-xl border border-border bg-card p-4 shadow-sm"
+        aria-labelledby="admin-role-matrix-title"
+      >
+        <header className="admin-role-matrix__header">
+          <div className="admin-role-matrix__heading">
+            <span className="admin-role-matrix__icon" aria-hidden="true">
+              <ShieldCheck size={18} />
+            </span>
+            <div>
+              <h3 id="admin-role-matrix-title">
+                {t('identity.dashboard.admin.access.matrixTitle')}
+              </h3>
+              <p>{t('identity.dashboard.admin.access.matrixDescription')}</p>
+            </div>
+          </div>
+          {!isMatrixEditing ? (
+            <div className="admin-role-matrix__actions">
+              {onManagePermissions && (
+                <button
+                  className={adminSecondaryButtonClass}
+                  type="button"
+                  onClick={onManagePermissions}
+                >
+                  {t('identity.dashboard.admin.access.managePermissions')}
+                </button>
+              )}
+              <button
+                className={adminSecondaryButtonClass}
+                type="button"
+                onClick={() => setIsMatrixEditing(true)}
+                disabled={matrixIsLoading || matrixRoles.length === 0}
+              >
+                <Pencil aria-hidden="true" size={14} />
+                {t('identity.dashboard.admin.access.matrixEdit')}
+              </button>
+            </div>
+          ) : (
+            <div className="admin-role-matrix__actions">
+              <button
+                className={adminSecondaryButtonClass}
+                type="button"
+                onClick={cancelMatrixEditing}
+                disabled={saveMatrixMutation.isPending}
+              >
+                <X aria-hidden="true" size={14} />
+                {t('identity.dashboard.admin.access.cancel')}
+              </button>
+              <button
+                className={adminButtonClass}
+                type="button"
+                disabled={
+                  Object.keys(matrixDraft).length === 0 ||
+                  saveMatrixMutation.isPending ||
+                  matrixIsLoading
+                }
+                onClick={() => saveMatrixMutation.mutate(Object.values(matrixDraft))}
+              >
+                <Save aria-hidden="true" size={14} />
+                {saveMatrixMutation.isPending
+                  ? t('identity.dashboard.admin.access.saving')
+                  : t('identity.dashboard.admin.access.matrixSave')}
+              </button>
+            </div>
+          )}
+        </header>
+
+        <div
+          className="admin-role-matrix__legend"
+          aria-label={t('identity.dashboard.admin.access.matrixLegend')}
+        >
+          <span className="admin-role-matrix__legend-full">
+            <Check aria-hidden="true" size={12} />
+            {t('identity.dashboard.admin.access.matrixFullLegend')}
+          </span>
+          <span className="admin-role-matrix__legend-read">
+            <Eye aria-hidden="true" size={12} />
+            {t('identity.dashboard.admin.access.matrixReadLegend')}
+          </span>
+          <span className="admin-role-matrix__legend-none">
+            <Minus aria-hidden="true" size={12} />
+            {t('identity.dashboard.admin.access.matrixNoneLegend')}
+          </span>
+        </div>
+
+        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+          <label className="space-y-1 text-xs">
+            <span>{t('identity.dashboard.admin.access.filterResource')}</span>
+            <input
+              className={adminInputClass}
+              value={resourceFilter}
+              onChange={(event) => {
+                setResourceFilter(event.target.value);
+                resetMatrixPage();
+              }}
+              placeholder="PROPERTY"
+            />
+          </label>
+          <label className="space-y-1 text-xs">
+            <span>{t('identity.dashboard.admin.access.filterAction')}</span>
+            <input
+              className={adminInputClass}
+              value={actionFilter}
+              onChange={(event) => {
+                setActionFilter(event.target.value);
+                resetMatrixPage();
+              }}
+              placeholder="READ"
+            />
+          </label>
+        </div>
+
+        {!matrixIsLoading && matrixRoles.length > 0 && (
+          <div className="mb-3 flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 sm:flex-row sm:items-end">
+            <label className="flex-1 space-y-1 text-xs">
+              <span>{t('identity.dashboard.admin.access.manageRole')}</span>
+              <select
+                className={adminInputClass}
+                value={roleActionId}
+                onChange={(event) => setRoleActionId(event.target.value)}
+              >
+                <option value="">
+                  {t('identity.dashboard.admin.access.selectRoleForManagement')}
+                </option>
+                {matrixRoles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.label} ({role.code})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className={adminSecondaryButtonClass}
+              type="button"
+              disabled={!roleForAction}
+              onClick={() => setSelectedRoleId(roleActionId)}
+            >
+              <Pencil aria-hidden="true" size={14} />
+              {t('identity.dashboard.admin.access.editRole')}
+            </button>
+            <button
+              className={adminSecondaryButtonClass}
+              type="button"
+              disabled={
+                !roleForAction ||
+                roleForAction.tenantId === 'SYSTEM' ||
+                deactivateMutation.isPending ||
+                activateMutation.isPending
+              }
+              onClick={() =>
+                (roleForAction?.isActive ? deactivateMutation : activateMutation).mutate(
+                  roleActionId
+                )
+              }
+            >
+              {t(
+                roleForAction?.isActive
+                  ? 'identity.dashboard.admin.access.deactivate'
+                  : 'identity.dashboard.admin.access.activate'
+              )}
+            </button>
+          </div>
+        )}
+
+        {!matrixIsLoading && matrixRoles.length === 0 && (
+          <p className="mb-3 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+            {t('identity.dashboard.admin.access.noRolesAvailable')}
+          </p>
+        )}
+
+        {matrixIsLoading ? (
+          <p className="py-6 text-center text-sm text-muted-foreground" role="status">
+            {t('common.loading')}
+          </p>
+        ) : paginatedMatrixRows.length ? (
+          <div className="admin-role-matrix__table-wrap overflow-x-auto rounded-xl border border-border">
+            <table className="admin-role-matrix__table w-full text-left text-xs">
+              <thead>
+                <tr>
+                  <th scope="col">{t('identity.dashboard.admin.access.matrixPermission')}</th>
+                  {matrixRoles.map((role) => (
+                    <th key={role.id} scope="col" title={`${role.label} (${role.code})`}>
+                      <strong>{getRoleShortLabel(role.code)}</strong>
+                      <small>{role.label}</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedMatrixRows.map((permission) => (
+                  <tr key={permission.id}>
+                    <th scope="row" title={permission.description}>
+                      <strong>{getResourceLabel(permission.resource)}</strong>
+                      <small>{getActionLabel(permission.action)}</small>
+                    </th>
+                    {matrixRoles.map((role) => {
+                      const granted = isPermissionGranted(role.id, permission.id);
+                      const accessLevel = granted
+                        ? isReadAction(permission.action)
+                          ? 'read'
+                          : 'full'
+                        : 'none';
+                      const isReadOnlyRole = role.tenantId === 'SYSTEM';
+                      const accessLabel = t(
+                        `identity.dashboard.admin.access.matrix${accessLevel.charAt(0).toLocaleUpperCase()}${accessLevel.slice(1)}`
+                      );
+
+                      return (
+                        <td key={role.id}>
+                          <button
+                            className={`admin-role-matrix__cell admin-role-matrix__cell--${accessLevel}`}
+                            type="button"
+                            aria-label={`${role.label} — ${getResourceLabel(permission.resource)} · ${getActionLabel(permission.action)}: ${accessLabel}`}
+                            title={permission.description}
+                            aria-pressed={granted}
+                            disabled={
+                              !isMatrixEditing || isReadOnlyRole || saveMatrixMutation.isPending
+                            }
+                            onClick={() => togglePermission(role.id, permission.id)}
+                          >
+                            {accessLevel === 'full' ? (
+                              <Check aria-hidden="true" size={14} />
+                            ) : accessLevel === 'read' ? (
+                              <Eye aria-hidden="true" size={13} />
+                            ) : (
+                              <Minus aria-hidden="true" size={13} />
+                            )}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
+              <button
+                className={adminSecondaryButtonClass}
+                type="button"
+                disabled={matrixPage <= 1}
+                onClick={() => setMatrixPage((page) => Math.max(1, page - 1))}
+              >
+                {t('identity.dashboard.admin.access.previous')}
+              </button>
+              <span className="text-xs text-muted-foreground">
+                {t('identity.dashboard.admin.access.page', {
+                  page: matrixPage,
+                  totalPages: matrixTotalPages,
+                })}
+              </span>
+              <button
+                className={adminSecondaryButtonClass}
+                type="button"
+                disabled={matrixPage >= matrixTotalPages}
+                onClick={() => setMatrixPage((page) => Math.min(matrixTotalPages, page + 1))}
+              >
+                {t('identity.dashboard.admin.access.next')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              {t('identity.dashboard.admin.access.noAvailablePermissions')}
+            </p>
+            {onManagePermissions && (
+              <button
+                className={`${adminSecondaryButtonClass} mt-3`}
+                type="button"
+                onClick={onManagePermissions}
+              >
+                {t('identity.dashboard.admin.access.managePermissions')}
+              </button>
+            )}
+          </div>
+        )}
+
+        <AdminError error={matrixError} />
+        {isMatrixEditing && (
+          <p className="admin-role-matrix__hint">
+            {t('identity.dashboard.admin.access.matrixEditHelp')}
+          </p>
+        )}
+      </section>
+
       <details className="rounded-lg border border-border">
         <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
           {t('identity.dashboard.admin.access.createRole')}
@@ -238,116 +712,6 @@ export default function AdminRolesPanel() {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1.5 text-sm">
-          <span>{t('identity.dashboard.admin.access.filterRoleCode')}</span>
-          <input
-            className={adminInputClass}
-            value={searchCode}
-            onChange={(event) => {
-              setSearchCode(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <label className="space-y-1.5 text-sm">
-          <span>{t('identity.dashboard.admin.access.filterRoleName')}</span>
-          <input
-            className={adminInputClass}
-            value={searchLabel}
-            onChange={(event) => {
-              setSearchLabel(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-      </div>
-
-      <AdminError error={rolesQuery.error} />
-      {rolesQuery.isPending ? (
-        <p className="py-8 text-center text-sm text-muted-foreground" role="status">
-          {t('common.loading')}
-        </p>
-      ) : roles.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[700px] text-left text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.roleCode')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.roleName')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.tenant')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.status')}
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  {t('identity.dashboard.admin.access.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {roles.map((role) => (
-                <tr key={role.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3 font-mono text-xs">{role.code}</td>
-                  <td className="px-4 py-3 font-medium">{role.label}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{role.tenantId}</td>
-                  <td className="px-4 py-3">
-                    {t(
-                      role.isActive
-                        ? 'identity.dashboard.admin.active'
-                        : 'identity.dashboard.admin.inactive'
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button
-                        className={adminSecondaryButtonClass}
-                        type="button"
-                        aria-expanded={selectedRoleId === role.id}
-                        onClick={() =>
-                          setSelectedRoleId((current) => (current === role.id ? '' : role.id))
-                        }
-                      >
-                        {t('identity.dashboard.admin.access.details')}
-                      </button>
-                      <button
-                        className={adminSecondaryButtonClass}
-                        type="button"
-                        disabled={
-                          role.tenantId === 'SYSTEM' ||
-                          deactivateMutation.isPending ||
-                          activateMutation.isPending
-                        }
-                        onClick={() =>
-                          (role.isActive ? deactivateMutation : activateMutation).mutate(role.id)
-                        }
-                      >
-                        {t(
-                          role.isActive
-                            ? 'identity.dashboard.admin.access.deactivate'
-                            : 'identity.dashboard.admin.access.activate'
-                        )}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <AdminPagination page={page} totalPages={totalPages} onPageChange={setPage} />
-        </div>
-      ) : (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-          {t('identity.dashboard.admin.access.noRoles')}
-        </p>
-      )}
-      <AdminError error={deactivateMutation.error ?? activateMutation.error} />
-
       {selectedRoleId && (
         <section
           className="space-y-4 rounded-lg border border-border bg-muted/20 p-4"
@@ -412,7 +776,7 @@ export default function AdminRolesPanel() {
                 />
               </label>
               {!isSystemRole && (
-                <div>
+                <div className="flex flex-wrap gap-2">
                   <button
                     className={adminButtonClass}
                     type="submit"
@@ -420,10 +784,30 @@ export default function AdminRolesPanel() {
                   >
                     {t('identity.dashboard.admin.access.save')}
                   </button>
+                  <button
+                    className={adminSecondaryButtonClass}
+                    type="button"
+                    disabled={
+                      deactivateMutation.isPending || activateMutation.isPending || !roleQuery.data
+                    }
+                    onClick={() =>
+                      (roleQuery.data.isActive ? deactivateMutation : activateMutation).mutate(
+                        roleQuery.data.id
+                      )
+                    }
+                  >
+                    {t(
+                      roleQuery.data.isActive
+                        ? 'identity.dashboard.admin.access.deactivate'
+                        : 'identity.dashboard.admin.access.activate'
+                    )}
+                  </button>
                 </div>
               )}
               <div className="sm:col-span-2">
-                <AdminError error={updateMutation.error} />
+                <AdminError
+                  error={updateMutation.error ?? deactivateMutation.error ?? activateMutation.error}
+                />
               </div>
             </form>
           )}
@@ -505,7 +889,7 @@ export default function AdminRolesPanel() {
                 error={
                   assignPermissionMutation.error ??
                   revokePermissionMutation.error ??
-                  permissionsQuery.error
+                  matrixPermissionsQuery.error
                 }
               />
             </div>

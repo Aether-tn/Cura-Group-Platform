@@ -83,6 +83,12 @@ export interface CreatePermissionInput {
   description: string;
 }
 
+export interface UpdatePermissionInput {
+  resource?: string;
+  action?: string;
+  description?: string;
+}
+
 export const identityAdminApi = {
   listUsers: (params: IdentityListParams) => api.getWithMeta<User[]>('/identity/users', { params }),
   getUser: (id: string) => api.get<User>(`/identity/users/${encodeURIComponent(id)}`),
@@ -112,6 +118,8 @@ export const identityAdminApi = {
     api.get<AdminPermission>(`/identity/permissions/${encodeURIComponent(id)}`),
   createPermission: (input: CreatePermissionInput) =>
     api.post<AdminPermission>('/identity/permissions', input),
+  updatePermission: (id: string, input: UpdatePermissionInput) =>
+    api.patch<AdminPermission>(`/identity/permissions/${encodeURIComponent(id)}`, input),
   deletePermission: (id: string) =>
     api.delete<null>(`/identity/permissions/${encodeURIComponent(id)}`),
 

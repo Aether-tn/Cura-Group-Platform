@@ -1,20 +1,17 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AdminAccessTab } from '../adminDashboard.types';
 import AdminPermissionsPanel from './AdminPermissionsPanel';
 import AdminRolesPanel from './AdminRolesPanel';
-import AdminUsersPanel from './AdminUsersPanel';
 
-type AdminTab = 'users' | 'roles' | 'permissions';
-
-export default function AdminIdentityConsole() {
+export default function AdminIdentityConsole({
+  activeTab,
+  onActiveTabChange,
+}: {
+  activeTab: AdminAccessTab;
+  onActiveTabChange: (tab: AdminAccessTab) => void;
+}) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<AdminTab>('users');
-  const tabs: Array<{ id: AdminTab; label: string; description: string }> = [
-    {
-      id: 'users',
-      label: t('identity.dashboard.admin.access.users'),
-      description: t('identity.dashboard.admin.access.usersDescription'),
-    },
+  const tabs: Array<{ id: AdminAccessTab; label: string; description: string }> = [
     {
       id: 'roles',
       label: t('identity.dashboard.admin.access.roles'),
@@ -37,18 +34,15 @@ export default function AdminIdentityConsole() {
           {t('identity.dashboard.admin.access.eyebrow')}
         </p>
         <h2 id="admin-access-title" className="mt-1 text-xl font-semibold">
-          {t('identity.dashboard.admin.access.title')}
+          {t('identity.dashboard.admin.access.matrixTitle')}
         </h2>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          {t('identity.dashboard.admin.access.description')}
-        </p>
       </div>
 
       <div className="border-b border-border px-4 pt-3">
         <div
           className="flex gap-2 overflow-x-auto"
           role="tablist"
-          aria-label={t('identity.dashboard.admin.access.title')}
+          aria-label={t('identity.dashboard.admin.access.matrixTitle')}
         >
           {tabs.map((tab) => (
             <button
@@ -63,7 +57,7 @@ export default function AdminIdentityConsole() {
               role="tab"
               aria-selected={activeTab === tab.id}
               aria-controls={`admin-access-panel-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => onActiveTabChange(tab.id)}
             >
               {tab.label}
             </button>
@@ -80,8 +74,9 @@ export default function AdminIdentityConsole() {
         <p className="mb-4 text-sm text-muted-foreground">
           {tabs.find((tab) => tab.id === activeTab)?.description}
         </p>
-        {activeTab === 'users' && <AdminUsersPanel />}
-        {activeTab === 'roles' && <AdminRolesPanel />}
+        {activeTab === 'roles' && (
+          <AdminRolesPanel onManagePermissions={() => onActiveTabChange('permissions')} />
+        )}
         {activeTab === 'permissions' && <AdminPermissionsPanel />}
       </div>
     </section>

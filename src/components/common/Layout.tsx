@@ -41,6 +41,10 @@ const Layout = () => {
   const currentNavItem = navItems.find(
     ({ href }) => location.pathname === href || location.pathname.startsWith(`${href}/`)
   );
+  const isAdminDashboardRoute =
+    location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/users/');
+  const isAdminDashboard =
+    isAdminDashboardRoute && (user?.workerType?.code ?? workerTypeCode) === 'ADMINISTRATOR';
   const isFieldWorkerDashboard =
     location.pathname === '/dashboard' &&
     Boolean(getWorkerDashboardCode(user?.workerType?.code ?? workerTypeCode, serviceCodes));
@@ -55,7 +59,7 @@ const Layout = () => {
     }
   }, [isMobileNavOpen]);
 
-  if (isFieldWorkerDashboard) {
+  if (isFieldWorkerDashboard || isAdminDashboard) {
     return <Outlet />;
   }
 
