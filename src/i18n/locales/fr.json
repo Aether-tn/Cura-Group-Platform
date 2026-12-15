@@ -98,6 +98,40 @@
         "noUsers": "Aucun compte utilisateur à afficher.",
         "loadError": "Certaines données du tableau de bord n’ont pas pu être chargées.",
         "paginationUnavailable": "Les métadonnées de pagination sont absentes de la réponse utilisateurs.",
+        "catalog": {
+          "eyebrow": "CATALOGUE",
+          "title": "Gestion des services",
+          "add": "Ajouter un service",
+          "createService": "Créer un service",
+          "editService": "Modifier le service",
+          "edit": "Modifier",
+          "save": "Enregistrer",
+          "close": "Fermer",
+          "code": "Code",
+          "name": "Nom",
+          "description": "Description",
+          "parent": "Service parent",
+          "noParent": "Aucun parent",
+          "billingUnit": "Unité de facturation",
+          "unitPrice": "Prix unitaire",
+          "currency": "Devise",
+          "taxRate": "Taux de TVA",
+          "activate": "Activer",
+          "deactivate": "Désactiver",
+          "archive": "Archiver",
+          "archived": "Archivé",
+          "created": "Service créé.",
+          "updated": "Service modifié.",
+          "activated": "Service activé.",
+          "deactivated": "Service désactivé.",
+          "confirmArchiveTitle": "Archiver ce service ?",
+          "confirmArchiveDescription": "Le service « {{name}} » sera archivé.",
+          "pagination": "Pagination du catalogue",
+          "empty": "Aucun service dans le catalogue.",
+          "loadError": "Impossible de charger le catalogue.",
+          "saveError": "Impossible d’enregistrer le service.",
+          "archiveError": "Impossible d’archiver le service."
+        },
         "access": {
           "eyebrow": "GESTION DES ACCÈS",
           "title": "Identités et contrôle d’accès",
@@ -212,7 +246,19 @@
         }
       }
     },
-    "profile": { "title": "Profil" }
+    "profile": {
+      "title": "Profil",
+      "description": "Informations du compte utilisateur authentifié.",
+      "loading": "Chargement du profil…",
+      "loadError": "Impossible de charger le profil.",
+      "email": "Adresse e-mail",
+      "phoneNumber": "Téléphone",
+      "workerType": "Type d’utilisateur",
+      "status": "Statut du compte",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "notProvided": "Non renseigné"
+    }
   },
   "parties": {
     "list": { "title": "Clients" }

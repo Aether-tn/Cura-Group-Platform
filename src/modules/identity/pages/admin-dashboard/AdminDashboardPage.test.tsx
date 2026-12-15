@@ -4,9 +4,25 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminDashboardPage from './AdminDashboardPage';
 
-const { listRecentMock, getTreeMock, identityAdminApiMocks, mockAuthState } = vi.hoisted(() => ({
+const {
+  listRecentMock,
+  getTreeMock,
+  serviceCatalogApiMocks,
+  identityAdminApiMocks,
+  mockAuthState,
+} = vi.hoisted(() => ({
   listRecentMock: vi.fn(),
   getTreeMock: vi.fn(),
+  serviceCatalogApiMocks: {
+    list: vi.fn(),
+    getByCode: vi.fn(),
+    getById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    archive: vi.fn(),
+    deactivate: vi.fn(),
+    activate: vi.fn(),
+  },
   identityAdminApiMocks: {
     listUsers: vi.fn(),
     listRoles: vi.fn(),
@@ -38,7 +54,10 @@ vi.mock('@/api/users.api', () => ({
 }));
 
 vi.mock('@/api/serviceCatalog.api', () => ({
-  serviceCatalogApi: { getTree: getTreeMock },
+  serviceCatalogApi: {
+    getTree: getTreeMock,
+    ...serviceCatalogApiMocks,
+  },
 }));
 
 vi.mock('@/api/identityAdmin.api', () => ({
@@ -60,6 +79,7 @@ vi.mock('react-i18next', () => ({
 describe('AdminDashboardPage', () => {
   beforeEach(() => {
     Object.values(identityAdminApiMocks).forEach((mock) => mock.mockReset());
+    Object.values(serviceCatalogApiMocks).forEach((mock) => mock.mockReset());
     identityAdminApiMocks.listUsers.mockResolvedValue({
       success: true,
       data: [
@@ -136,6 +156,29 @@ describe('AdminDashboardPage', () => {
         ],
       },
     ]);
+    serviceCatalogApiMocks.list.mockReset().mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'service-active',
+          tenantId: 'tenant-id',
+          parentId: null,
+          code: 'JARDINAGE',
+          name: 'Jardinage',
+          description: null,
+          billingUnit: null,
+          unitPrice: null,
+          currency: null,
+          taxRate: null,
+          isActive: true,
+          archivedAt: null,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          updatedAt: '2026-12-01T10:00:00.000Z',
+          children: [],
+        },
+      ],
+      meta: { pagination: { page: 1, limit: 5, total: 1, totalPages: 1 } },
+    });
   });
 
   it('shows tenant user totals, service status counts, and recent accounts', async () => {
@@ -159,6 +202,55 @@ describe('AdminDashboardPage', () => {
     expect(getTreeMock).toHaveBeenCalledOnce();
     expect(identityAdminApiMocks.listUsers).not.toHaveBeenCalled();
     expect(identityAdminApiMocks.listRoles).not.toHaveBeenCalled();
+  });
+
+  it('opens the service catalog from settings and opens the create popup', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <AdminDashboardPage />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    const desktopNavigation = await screen.findByRole('navigation', {
+      name: 'common.navigation',
+    });
+    fireEvent.click(
+      within(desktopNavigation).getByRole('button', {
+        name: 'identity.dashboard.admin.settings',
+      })
+    );
+
+    const catalogButton = await screen.findByRole('button', {
+      name: /identity.dashboard.admin.viewServices/,
+    });
+    fireEvent.click(catalogButton);
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 3,
+        name: 'identity.dashboard.admin.catalog.title',
+      })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Jardinage')).toBeInTheDocument();
+    expect(serviceCatalogApiMocks.list).toHaveBeenCalledWith({
+      page: 1,
+      limit: 5,
+      sort: 'name:asc',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'identity.dashboard.admin.catalog.add' }));
+
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'identity.dashboard.admin.catalog.createService',
+      })
+    ).toBeInTheDocument();
   });
 
   it('loads the live role and permission matrix when switching to access management', async () => {

@@ -90,6 +90,7 @@ export interface UpdatePermissionInput {
 }
 
 export const identityAdminApi = {
+  getCurrentUser: () => api.get<User>('/identity/users/me'),
   listUsers: (params: IdentityListParams) => api.getWithMeta<User[]>('/identity/users', { params }),
   getUser: (id: string) => api.get<User>(`/identity/users/${encodeURIComponent(id)}`),
   createUser: (input: CreateAdminUserInput) => api.post<User>('/identity/users', input),

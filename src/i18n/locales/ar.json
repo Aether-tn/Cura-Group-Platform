@@ -98,6 +98,40 @@
         "noUsers": "لا توجد حسابات مستخدمين لعرضها.",
         "loadError": "تعذر تحميل بعض بيانات لوحة التحكم.",
         "paginationUnavailable": "بيانات ترقيم صفحات المستخدمين غير موجودة في الاستجابة.",
+        "catalog": {
+          "eyebrow": "دليل الخدمات",
+          "title": "إدارة الخدمات",
+          "add": "إضافة خدمة",
+          "createService": "إنشاء خدمة",
+          "editService": "تعديل الخدمة",
+          "edit": "تعديل",
+          "save": "حفظ",
+          "close": "إغلاق",
+          "code": "الرمز",
+          "name": "الاسم",
+          "description": "الوصف",
+          "parent": "الخدمة الرئيسية",
+          "noParent": "بدون خدمة رئيسية",
+          "billingUnit": "وحدة الفوترة",
+          "unitPrice": "السعر الوحدوي",
+          "currency": "العملة",
+          "taxRate": "نسبة الضريبة",
+          "activate": "تفعيل",
+          "deactivate": "تعطيل",
+          "archive": "أرشفة",
+          "archived": "مؤرشف",
+          "created": "تم إنشاء الخدمة.",
+          "updated": "تم تعديل الخدمة.",
+          "activated": "تم تفعيل الخدمة.",
+          "deactivated": "تم تعطيل الخدمة.",
+          "confirmArchiveTitle": "أرشفة هذه الخدمة؟",
+          "confirmArchiveDescription": "ستتم أرشفة الخدمة « {{name}} ».",
+          "pagination": "ترقيم دليل الخدمات",
+          "empty": "لا توجد خدمات في الدليل.",
+          "loadError": "تعذر تحميل دليل الخدمات.",
+          "saveError": "تعذر حفظ الخدمة.",
+          "archiveError": "تعذر أرشفة الخدمة."
+        },
         "access": {
           "eyebrow": "إدارة الوصول",
           "title": "الهويات والتحكم في الوصول",
@@ -213,7 +247,19 @@
         "paginationUnavailable": "بيانات ترقيم صفحات المستخدمين غير موجودة في الاستجابة."
       }
     },
-    "profile": { "title": "الملف الشخصي" }
+    "profile": {
+      "title": "الملف الشخصي",
+      "description": "معلومات حساب المستخدم المسجل حاليًا.",
+      "loading": "جارٍ تحميل الملف الشخصي...",
+      "loadError": "تعذر تحميل الملف الشخصي.",
+      "email": "البريد الإلكتروني",
+      "phoneNumber": "رقم الهاتف",
+      "workerType": "نوع المستخدم",
+      "status": "حالة الحساب",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "notProvided": "غير متوفر"
+    }
   },
   "parties": {
     "list": { "title": "العملاء" }
