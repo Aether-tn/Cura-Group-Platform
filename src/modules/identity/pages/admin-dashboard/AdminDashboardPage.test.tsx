@@ -32,6 +32,8 @@ const {
     getUser: vi.fn(),
     listUserRoles: vi.fn(),
     listEffectivePermissions: vi.fn(),
+    assignUserRole: vi.fn(),
+    revokeUserRole: vi.fn(),
     createUser: vi.fn(),
     updateUser: vi.fn(),
     deactivateUser: vi.fn(),
@@ -400,6 +402,7 @@ describe('AdminDashboardPage', () => {
       ...user,
       email: 'updated.user@example.com',
     });
+
     identityAdminApiMocks.deactivateUser.mockResolvedValue({ ...user, isActive: false });
 
     const queryClient = new QueryClient({
@@ -453,6 +456,98 @@ describe('AdminDashboardPage', () => {
     );
     await waitFor(() =>
       expect(identityAdminApiMocks.deactivateUser).toHaveBeenCalledWith('user-id')
+    );
+  });
+
+  it('shows a user roles and effective permissions and assigns a new role', async () => {
+    identityAdminApiMocks.getUser.mockResolvedValue({
+      id: 'user-id',
+      tenantId: 'tenant-id',
+      email: 'new.user@example.com',
+      isActive: true,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    });
+    identityAdminApiMocks.listUserRoles.mockResolvedValue([
+      {
+        id: 'assignment-id',
+        assignedAt: '2026-12-01T10:00:00.000Z',
+        role: {
+          id: 'role-id',
+          code: 'PROPERTY_MANAGER',
+          label: 'Property manager',
+          isActive: true,
+          tenantId: 'tenant-id',
+        },
+      },
+    ]);
+    identityAdminApiMocks.listEffectivePermissions.mockResolvedValue([
+      {
+        id: 'permission-id',
+        resource: 'PROPERTIES',
+        action: 'READ',
+        description: 'Read properties',
+      },
+    ]);
+    identityAdminApiMocks.listRoles.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'role-id',
+          code: 'PROPERTY_MANAGER',
+          label: 'Property manager',
+          isActive: true,
+          tenantId: 'tenant-id',
+          createdAt: '2026-12-01T10:00:00.000Z',
+          updatedAt: '2026-12-01T10:00:00.000Z',
+        },
+        {
+          id: 'new-role-id',
+          code: 'SUPERVISOR',
+          label: 'Supervisor',
+          isActive: true,
+          tenantId: 'tenant-id',
+          createdAt: '2026-12-01T10:00:00.000Z',
+          updatedAt: '2026-12-01T10:00:00.000Z',
+        },
+      ],
+      meta: { pagination: { page: 1, limit: 100, total: 2, totalPages: 1 } },
+    });
+    identityAdminApiMocks.assignUserRole.mockResolvedValue({
+      id: 'new-assignment-id',
+      userId: 'user-id',
+      roleId: 'new-role-id',
+      assignedAt: '2026-12-02T10:00:00.000Z',
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <AdminDashboardPage initialSection="users" initialSelectedUserId="user-id" />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    const userDetail = await screen.findByRole('region', { name: 'new.user@example.com' });
+    expect(within(userDetail).getByText('Property manager')).toBeInTheDocument();
+    expect(within(userDetail).getByText('PROPERTIES.READ')).toBeInTheDocument();
+
+    fireEvent.change(
+      within(userDetail).getByLabelText('identity.dashboard.admin.access.selectRole'),
+      { target: { value: 'new-role-id' } }
+    );
+    fireEvent.click(
+      within(userDetail).getByRole('button', {
+        name: 'identity.dashboard.admin.access.assign',
+      })
+    );
+
+    await waitFor(() =>
+      expect(identityAdminApiMocks.assignUserRole).toHaveBeenCalledWith('user-id', 'new-role-id')
     );
   });
 

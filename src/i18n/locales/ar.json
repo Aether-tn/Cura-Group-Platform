@@ -200,6 +200,7 @@
           "assignedRoles": "الأدوار المعينة",
           "selectRole": "اختر دورًا نشطًا",
           "assign": "تعيين",
+          "assigning": "جارٍ التعيين...",
           "remove": "إزالة",
           "noAssignedRoles": "لم يتم تعيين أي دور.",
           "effectivePermissions": "الأذونات الفعلية",

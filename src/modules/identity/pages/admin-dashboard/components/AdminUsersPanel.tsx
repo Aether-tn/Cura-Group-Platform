@@ -13,39 +13,10 @@ import {
 } from './adminIdentityStyles';
 import AdminUsersCreateForm from './AdminUsersCreateForm';
 import AdminUsersList from './AdminUsersList';
+import AdminUserAccessPanel from './AdminUserAccessPanel';
 import { getUserInitials } from './adminUsersFormatting';
 
 const pageSize = 25;
-const permissionPageSize = 8;
-
-function getRoleDisplayLabel(code: string, label: string): string {
-  const normalizedCode = code.toLocaleUpperCase();
-  if (normalizedCode.includes('ADMIN')) return 'Admin';
-  if (normalizedCode.includes('MANAGER')) return 'Manager';
-  if (normalizedCode.includes('SUPERVISOR')) return 'Supervisor';
-  if (normalizedCode.includes('USER')) return 'User';
-  if (normalizedCode.includes('VISITOR')) return 'Visitor';
-  if (normalizedCode.includes('CLIENT')) return 'Client';
-  return label;
-}
-
-function getPermissionResourceLabel(resource: string): string {
-  return resource
-    .toLocaleLowerCase()
-    .split(/[_\s]+/)
-    .filter(Boolean)
-    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
-    .join(' ');
-}
-
-function getPermissionActionLabel(action: string): string {
-  return action
-    .toLocaleLowerCase()
-    .split(/[_\s]+/)
-    .filter(Boolean)
-    .map((part) => `${part.charAt(0).toLocaleUpperCase()}${part.slice(1)}`)
-    .join(' ');
-}
 
 export default function AdminUsersPanel({
   createUserRequestId,
@@ -65,8 +36,6 @@ export default function AdminUsersPanel({
   const selectedUserId = initialSelectedUserId ?? '';
   const [editingUserId, setEditingUserId] = useState('');
   const [confirmUserDeletion, setConfirmUserDeletion] = useState(false);
-  const [roleId, setRoleId] = useState('');
-  const [permissionPage, setPermissionPage] = useState(1);
   const createDetailsRef = useRef<HTMLDetailsElement>(null);
   const createFormRef = useRef<HTMLFormElement>(null);
   const updateFormRef = useRef<HTMLFormElement>(null);
@@ -95,30 +64,9 @@ export default function AdminUsersPanel({
       return response;
     },
   });
-  const rolesQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'active-roles'],
-    queryFn: () =>
-      identityAdminApi.listRoles({
-        page: 1,
-        limit: 100,
-        sort: 'code:asc',
-        isActive: true,
-      }),
-    enabled: Boolean(selectedUserId),
-  });
   const userQuery = useQuery({
     queryKey: [...adminIdentityQueryKey(tenantId), 'user', selectedUserId],
     queryFn: () => identityAdminApi.getUser(selectedUserId),
-    enabled: Boolean(selectedUserId),
-  });
-  const userRolesQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'user-roles', selectedUserId],
-    queryFn: () => identityAdminApi.listUserRoles(selectedUserId),
-    enabled: Boolean(selectedUserId),
-  });
-  const effectivePermissionsQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'effective-permissions', selectedUserId],
-    queryFn: () => identityAdminApi.listEffectivePermissions(selectedUserId),
     enabled: Boolean(selectedUserId),
   });
 
@@ -163,20 +111,6 @@ export default function AdminUsersPanel({
     mutationFn: (id: string) => identityAdminApi.activateUser(id),
     onSuccess: invalidateIdentity,
   });
-  const assignRoleMutation = useMutation({
-    mutationFn: (input: { userId: string; roleId: string }) =>
-      identityAdminApi.assignUserRole(input.userId, input.roleId),
-    onSuccess: async () => {
-      setRoleId('');
-      await invalidateIdentity();
-    },
-  });
-  const revokeRoleMutation = useMutation({
-    mutationFn: (input: { userId: string; roleId: string }) =>
-      identityAdminApi.revokeUserRole(input.userId, input.roleId),
-    onSuccess: invalidateIdentity,
-  });
-
   function submitCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -205,21 +139,6 @@ export default function AdminUsersPanel({
 
   const users = usersQuery.data?.data ?? [];
   const totalPages = usersQuery.data?.meta?.pagination?.totalPages ?? 1;
-  const assignedRoleIds = new Set(
-    (userRolesQuery.data ?? []).map((assignment) => assignment.role.id)
-  );
-  const assignableRoles = (rolesQuery.data?.data ?? []).filter(
-    (role) => !assignedRoleIds.has(role.id)
-  );
-  const effectivePermissions = effectivePermissionsQuery.data ?? [];
-  const permissionTotalPages = Math.max(
-    1,
-    Math.ceil(effectivePermissions.length / permissionPageSize)
-  );
-  const paginatedPermissions = effectivePermissions.slice(
-    (permissionPage - 1) * permissionPageSize,
-    permissionPage * permissionPageSize
-  );
 
   return (
     <div className="admin-users-panel space-y-5">
@@ -289,9 +208,7 @@ export default function AdminUsersPanel({
               {t('identity.dashboard.admin.access.close')}
             </button>
           </div>
-          <AdminError
-            error={userQuery.error ?? userRolesQuery.error ?? effectivePermissionsQuery.error}
-          />
+          <AdminError error={userQuery.error} />
           {userQuery.data && (
             <div className="admin-user-detail__mobile-profile md:hidden">
               <span aria-hidden="true">{getUserInitials(userQuery.data.email)}</span>
@@ -462,183 +379,7 @@ export default function AdminUsersPanel({
             </form>
           )}
 
-          <div className="admin-user-detail__desktop-grid grid gap-4 lg:grid-cols-2">
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold">
-                {t('identity.dashboard.admin.access.assignedRoles')}
-              </h4>
-              <form
-                className="flex flex-col gap-2 sm:flex-row"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (roleId) assignRoleMutation.mutate({ userId: selectedUserId, roleId });
-                }}
-              >
-                <select
-                  className={adminInputClass}
-                  value={roleId}
-                  onChange={(event) => setRoleId(event.target.value)}
-                  aria-label={t('identity.dashboard.admin.access.selectRole')}
-                >
-                  <option value="">{t('identity.dashboard.admin.access.selectRole')}</option>
-                  {assignableRoles.map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {role.label} ({role.code})
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className={adminButtonClass}
-                  type="submit"
-                  disabled={!roleId || assignRoleMutation.isPending}
-                >
-                  {t('identity.dashboard.admin.access.assign')}
-                </button>
-              </form>
-              {userRolesQuery.data?.length ? (
-                <ul className="divide-y divide-border rounded-md border border-border">
-                  {userRolesQuery.data.map(({ role }) => (
-                    <li
-                      key={role.id}
-                      className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
-                    >
-                      <span className="min-w-0">
-                        <strong className="block truncate">{role.label}</strong>
-                        <small className="text-muted-foreground">{role.code}</small>
-                      </span>
-                      <button
-                        className={adminSecondaryButtonClass}
-                        type="button"
-                        disabled={revokeRoleMutation.isPending}
-                        onClick={() =>
-                          revokeRoleMutation.mutate({ userId: selectedUserId, roleId: role.id })
-                        }
-                      >
-                        {t('identity.dashboard.admin.access.remove')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t('identity.dashboard.admin.access.noAssignedRoles')}
-                </p>
-              )}
-              <AdminError
-                error={assignRoleMutation.error ?? revokeRoleMutation.error ?? rolesQuery.error}
-              />
-            </div>
-            <div className="space-y-3">
-              <h4 className="text-sm font-semibold">
-                {t('identity.dashboard.admin.access.effectivePermissions')}
-              </h4>
-              {effectivePermissionsQuery.data?.length ? (
-                <ul className="flex flex-wrap gap-2">
-                  {effectivePermissionsQuery.data.map((permission) => (
-                    <li
-                      key={permission.id}
-                      className="rounded-full border border-border bg-background px-2.5 py-1 text-xs"
-                      title={permission.description}
-                    >
-                      {permission.resource}.{permission.action}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {effectivePermissionsQuery.isPending
-                    ? t('common.loading')
-                    : t('identity.dashboard.admin.access.noEffectivePermissions')}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="admin-user-detail__mobile md:hidden">
-            <section className="admin-user-detail__roles" aria-labelledby="admin-user-mobile-roles">
-              <h4 id="admin-user-mobile-roles">
-                {t('identity.dashboard.admin.access.assignedRoles')}
-              </h4>
-              <div>
-                {(rolesQuery.data?.data ?? []).map((role) => {
-                  const isAssigned = assignedRoleIds.has(role.id);
-                  return (
-                    <button
-                      key={role.id}
-                      type="button"
-                      className={isAssigned ? 'is-selected' : ''}
-                      disabled={assignRoleMutation.isPending || revokeRoleMutation.isPending}
-                      onClick={() =>
-                        (isAssigned ? revokeRoleMutation : assignRoleMutation).mutate({
-                          userId: selectedUserId,
-                          roleId: role.id,
-                        })
-                      }
-                    >
-                      {getRoleDisplayLabel(role.code, role.label)}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section
-              className="admin-user-detail__permissions"
-              aria-labelledby="admin-user-mobile-permissions"
-            >
-              <h4 id="admin-user-mobile-permissions">
-                {t('identity.dashboard.admin.access.effectivePermissions')}
-              </h4>
-              <p>{t('identity.dashboard.admin.access.effectivePermissionsDescription')}</p>
-              {effectivePermissions.length ? (
-                <ul>
-                  {paginatedPermissions.map((permission) => (
-                    <li key={permission.id}>
-                      <span>
-                        <strong>{getPermissionResourceLabel(permission.resource)}</strong>
-                        <small>{getPermissionActionLabel(permission.action)}</small>
-                      </span>
-                      <span className="admin-user-detail__switch is-on" aria-hidden="true">
-                        <span />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="admin-user-detail__empty">
-                  {effectivePermissionsQuery.isPending
-                    ? t('common.loading')
-                    : t('identity.dashboard.admin.access.noEffectivePermissions')}
-                </p>
-              )}
-              {effectivePermissions.length > permissionPageSize && (
-                <div className="admin-user-detail__permission-pagination">
-                  <button
-                    type="button"
-                    disabled={permissionPage <= 1}
-                    onClick={() => setPermissionPage((current) => Math.max(1, current - 1))}
-                  >
-                    {t('identity.dashboard.admin.access.previous')}
-                  </button>
-                  <span>
-                    {t('identity.dashboard.admin.access.page', {
-                      page: permissionPage,
-                      totalPages: permissionTotalPages,
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={permissionPage >= permissionTotalPages}
-                    onClick={() =>
-                      setPermissionPage((current) => Math.min(permissionTotalPages, current + 1))
-                    }
-                  >
-                    {t('identity.dashboard.admin.access.next')}
-                  </button>
-                </div>
-              )}
-            </section>
-          </div>
+          <AdminUserAccessPanel userId={selectedUserId} tenantId={tenantId} />
           <AdminError error={deactivateMutation.error ?? activateMutation.error} />
         </section>
       )}

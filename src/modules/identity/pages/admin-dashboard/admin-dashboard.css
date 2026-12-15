@@ -704,8 +704,7 @@
     box-shadow: none;
   }
 
-  .admin-user-detail__header,
-  .admin-user-detail__desktop-grid {
+  .admin-user-detail__header {
     display: none;
   }
 

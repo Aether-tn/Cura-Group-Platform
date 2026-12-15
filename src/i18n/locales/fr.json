@@ -200,6 +200,7 @@
           "assignedRoles": "Rôles attribués",
           "selectRole": "Sélectionner un rôle actif",
           "assign": "Attribuer",
+          "assigning": "Attribution...",
           "remove": "Retirer",
           "noAssignedRoles": "Aucun rôle attribué.",
           "effectivePermissions": "Permissions effectives",
