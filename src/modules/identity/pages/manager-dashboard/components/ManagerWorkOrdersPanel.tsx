@@ -61,6 +61,10 @@ export default function ManagerWorkOrdersPanel({
   const tenantId = useAuthStore((state) => state.tenantId);
   const orderQueryKey = ['manager-work-orders', tenantId];
   const [selectedOrder, setSelectedOrder] = useState<WorkOrder | null>(null);
+  const [editingOrder, setEditingOrder] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState('');
+  const [editingTaskTitle, setEditingTaskTitle] = useState('');
+  const [assetIds, setAssetIds] = useState('');
   const [propertyId, setPropertyId] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -106,9 +110,22 @@ export default function ManagerWorkOrdersPanel({
     queryFn: () => workOrdersApi.listAssignments(selectedOrder!.id),
     enabled: Boolean(selectedOrder),
   });
+  const orderDetailsQuery = useQuery({
+    queryKey: [...orderQueryKey, selectedOrder?.id, 'details'],
+    queryFn: () => workOrdersApi.get(selectedOrder!.id),
+    enabled: Boolean(selectedOrder),
+  });
+  const assetsQuery = useQuery({
+    queryKey: [...orderQueryKey, selectedOrder?.id, 'assets'],
+    queryFn: () => workOrdersApi.listAssets(selectedOrder!.id),
+    enabled: Boolean(selectedOrder),
+  });
 
   async function refreshOrderData() {
-    await queryClient.invalidateQueries({ queryKey: orderQueryKey });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: [...orderQueryKey, 'list'] }),
+      queryClient.invalidateQueries({ queryKey: [...orderQueryKey, 'schedule'] }),
+    ]);
   }
 
   const createMutation = useMutation({
@@ -126,12 +143,55 @@ export default function ManagerWorkOrdersPanel({
       await refreshOrderData();
     },
   });
+  const updateOrderMutation = useMutation({
+    mutationFn: (input: { title: string; description: string }) =>
+      workOrdersApi.update(selectedOrder!.id, {
+        title: input.title,
+        description: input.description || null,
+      }),
+    onSuccess: async (updatedOrder) => {
+      setSelectedOrder(updatedOrder);
+      setEditingOrder(false);
+      queryClient.setQueryData(
+        [...orderQueryKey, updatedOrder.id, 'details'],
+        updatedOrder
+      );
+      await refreshOrderData();
+    },
+  });
   const taskMutation = useMutation({
     mutationFn: () => workOrdersApi.createTask(selectedOrder!.id, { title: taskTitle.trim() }),
     onSuccess: async () => {
       setTaskTitle('');
       await queryClient.invalidateQueries({
         queryKey: [...orderQueryKey, selectedOrder?.id, 'tasks'],
+      });
+    },
+  });
+  const updateTaskMutation = useMutation({
+    mutationFn: ({ taskId, title }: { taskId: string; title: string }) =>
+      workOrdersApi.updateTask(selectedOrder!.id, taskId, { title }),
+    onSuccess: async () => {
+      setEditingTaskId('');
+      setEditingTaskTitle('');
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'tasks'],
+      });
+    },
+  });
+  const deleteTaskMutation = useMutation({
+    mutationFn: (taskId: string) => workOrdersApi.deleteTask(selectedOrder!.id, taskId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'tasks'],
+      });
+    },
+  });
+  const replaceAssetsMutation = useMutation({
+    mutationFn: (ids: string[]) => workOrdersApi.replaceAssets(selectedOrder!.id, ids),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'assets'],
       });
     },
   });
@@ -175,6 +235,10 @@ export default function ManagerWorkOrdersPanel({
       }),
     onSuccess: async (updatedOrder) => {
       setSelectedOrder(updatedOrder);
+      queryClient.setQueryData(
+        [...orderQueryKey, updatedOrder.id, 'details'],
+        updatedOrder
+      );
       await refreshOrderData();
     },
   });
@@ -188,6 +252,10 @@ export default function ManagerWorkOrdersPanel({
     }) => workOrdersApi[action](order.id),
     onSuccess: async (updatedOrder) => {
       setSelectedOrder((current) => (current?.id === updatedOrder.id ? updatedOrder : current));
+      queryClient.setQueryData(
+        [...orderQueryKey, updatedOrder.id, 'details'],
+        updatedOrder
+      );
       await refreshOrderData();
     },
   });
@@ -200,6 +268,25 @@ export default function ManagerWorkOrdersPanel({
   function submitTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     taskMutation.mutate();
+  }
+
+  function submitOrderUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    updateOrderMutation.mutate({
+      title: String(data.get('title') ?? '').trim(),
+      description: String(data.get('description') ?? '').trim(),
+    });
+  }
+
+  function submitAssetReplacement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    replaceAssetsMutation.mutate(
+      assetIds
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+    );
   }
 
   function submitAssignment(event: FormEvent<HTMLFormElement>) {
@@ -218,6 +305,8 @@ export default function ManagerWorkOrdersPanel({
   const workers = workersQuery.data?.data ?? [];
   const tasks = tasksQuery.data?.data ?? [];
   const assignments = assignmentsQuery.data ?? [];
+  const currentOrder = orderDetailsQuery.data ?? selectedOrder;
+  const assets = assetsQuery.data ?? [];
   const propertyById = new Map(properties.map((property) => [property.id, property]));
   const queryError = ordersQuery.error ?? scheduleQuery.error;
 
@@ -325,6 +414,15 @@ export default function ManagerWorkOrdersPanel({
                       </button>
                     )}
                   </div>
+                )}
+                {order.status !== 'DRAFT' && (
+                  <button
+                    className="manager-work-orders__action"
+                    type="button"
+                    onClick={() => setSelectedOrder(order)}
+                  >
+                    Voir
+                  </button>
                 )}
               </article>
             ))}
@@ -471,7 +569,11 @@ export default function ManagerWorkOrdersPanel({
             className="manager-workflow-overlay__backdrop"
             type="button"
             aria-label="Fermer la configuration"
-            onClick={() => setSelectedOrder(null)}
+            onClick={() => {
+              setSelectedOrder(null);
+              setEditingOrder(false);
+              setEditingTaskId('');
+            }}
           />
           <section
             className="manager-workflow manager-work-orders__dialog"
@@ -481,19 +583,87 @@ export default function ManagerWorkOrdersPanel({
           >
             <header className="manager-workflow__header">
               <div>
-                <span className="manager-dashboard__eyebrow">{selectedOrder.workOrderNumber}</span>
-                <h2 id="manage-work-order-title">{selectedOrder.title}</h2>
+                <span className="manager-dashboard__eyebrow">{currentOrder?.workOrderNumber}</span>
+                <h2 id="manage-work-order-title">{currentOrder?.title}</h2>
               </div>
               <button
                 className="manager-workflow__close"
                 type="button"
                 aria-label="Fermer"
-                onClick={() => setSelectedOrder(null)}
+                onClick={() => {
+                  setSelectedOrder(null);
+                  setEditingOrder(false);
+                  setEditingTaskId('');
+                }}
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </header>
             <div className="manager-workflow__body">
+              {orderDetailsQuery.isPending ? (
+                <p className="manager-work-orders__muted" role="status">
+                  Chargement de l’ordre…
+                </p>
+              ) : orderDetailsQuery.isError ? (
+                <p className="manager-work-orders__error" role="alert">
+                  {getErrorMessage(orderDetailsQuery.error)}
+                </p>
+              ) : (
+                <div className="manager-work-orders__section">
+                  <div className="manager-work-orders__section-heading">
+                    <h3>Informations de l’ordre</h3>
+                    {currentOrder?.status === 'DRAFT' && (
+                      <button
+                        className="manager-work-orders__action"
+                        type="button"
+                        onClick={() => setEditingOrder(true)}
+                      >
+                        {editingOrder ? 'Annuler' : 'Modifier'}
+                      </button>
+                    )}
+                  </div>
+                  {editingOrder ? (
+                    <form className="manager-work-orders__edit-form" onSubmit={submitOrderUpdate}>
+                      <label className="manager-work-orders__field">
+                        Titre
+                        <input
+                          name="title"
+                          required
+                          minLength={2}
+                          maxLength={150}
+                          defaultValue={currentOrder?.title}
+                        />
+                      </label>
+                      <label className="manager-work-orders__field">
+                        Description
+                        <textarea
+                          name="description"
+                          maxLength={1000}
+                          rows={3}
+                          defaultValue={currentOrder?.description ?? ''}
+                        />
+                      </label>
+                      <button
+                        className="manager-workflow__primary"
+                        type="submit"
+                        disabled={updateOrderMutation.isPending}
+                      >
+                        {updateOrderMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="manager-work-orders__muted">
+                      {currentOrder?.description || 'Aucune description.'}
+                    </p>
+                  )}
+                  {updateOrderMutation.error && (
+                    <p className="manager-work-orders__error" role="alert">
+                      {getErrorMessage(updateOrderMutation.error)}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="manager-work-orders__section">
                 <h3>Tâches</h3>
                 {tasksQuery.isPending ? (
@@ -502,25 +672,89 @@ export default function ManagerWorkOrdersPanel({
                   <ul className="manager-work-orders__task-list">
                     {tasks.map((task) => (
                       <li key={task.id}>
-                        <div className="manager-work-orders__task">
-                          <span>{task.title}</span>
-                          <small>
-                            {task.status === 'TODO'
-                              ? 'À faire'
-                              : task.status === 'IN_PROGRESS'
-                                ? 'En cours'
-                                : task.status === 'COMPLETED'
-                                  ? 'Terminée'
-                                  : 'Annulée'}
-                          </small>
-                          {(task.scheduledStartAt || task.scheduledEndAt) && (
+                        {editingTaskId === task.id ? (
+                          <form
+                            className="manager-work-orders__task-edit"
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              updateTaskMutation.mutate({
+                                taskId: task.id,
+                                title: editingTaskTitle.trim(),
+                              });
+                            }}
+                          >
+                            <label className="manager-work-orders__field">
+                              Titre de la tâche
+                              <input
+                                required
+                                minLength={2}
+                                maxLength={150}
+                                value={editingTaskTitle}
+                                onChange={(event) => setEditingTaskTitle(event.target.value)}
+                              />
+                            </label>
+                            <button
+                              className="manager-workflow__primary"
+                              type="submit"
+                              disabled={updateTaskMutation.isPending}
+                            >
+                              Enregistrer
+                            </button>
+                            <button
+                              className="manager-workflow__secondary"
+                              type="button"
+                              onClick={() => setEditingTaskId('')}
+                            >
+                              Annuler
+                            </button>
+                          </form>
+                        ) : (
+                          <div className="manager-work-orders__task">
+                            <span>{task.title}</span>
                             <small>
-                              {formatDate(task.scheduledStartAt)} —{' '}
-                              {formatDate(task.scheduledEndAt)}
+                              {task.status === 'TODO'
+                                ? 'À faire'
+                                : task.status === 'IN_PROGRESS'
+                                  ? 'En cours'
+                                  : task.status === 'COMPLETED'
+                                    ? 'Terminée'
+                                    : 'Annulée'}
                             </small>
-                          )}
-                        </div>
-                        {selectedOrder.status === 'DRAFT' && (
+                            {(task.scheduledStartAt || task.scheduledEndAt) && (
+                              <small>
+                                {formatDate(task.scheduledStartAt)} —{' '}
+                                {formatDate(task.scheduledEndAt)}
+                              </small>
+                            )}
+                          </div>
+                        )}
+                        {currentOrder?.status === 'DRAFT' && editingTaskId !== task.id && (
+                          <div className="manager-work-orders__task-actions">
+                            <button
+                              className="manager-work-orders__action"
+                              type="button"
+                              onClick={() => {
+                                setEditingTaskId(task.id);
+                                setEditingTaskTitle(task.title);
+                              }}
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              className="manager-work-orders__action manager-work-orders__action--quiet"
+                              type="button"
+                              disabled={deleteTaskMutation.isPending}
+                              onClick={() => {
+                                if (window.confirm(`Supprimer la tâche « ${task.title} » ?`)) {
+                                  deleteTaskMutation.mutate(task.id);
+                                }
+                              }}
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                        )}
+                        {currentOrder?.status === 'DRAFT' && (
                           <form
                             className="manager-work-orders__task-schedule"
                             onSubmit={(event) => {
@@ -610,7 +844,7 @@ export default function ManagerWorkOrdersPanel({
                     {getErrorMessage(tasksQuery.error)}
                   </p>
                 )}
-                {selectedOrder.status === 'DRAFT' && (
+                {currentOrder?.status === 'DRAFT' && (
                   <form className="manager-work-orders__inline-form" onSubmit={submitTask}>
                     <label className="manager-work-orders__field">
                       Ajouter une tâche
@@ -642,6 +876,11 @@ export default function ManagerWorkOrdersPanel({
                     {getErrorMessage(taskScheduleMutation.error)}
                   </p>
                 )}
+                {(updateTaskMutation.error || deleteTaskMutation.error) && (
+                  <p className="manager-work-orders__error" role="alert">
+                    {getErrorMessage(updateTaskMutation.error ?? deleteTaskMutation.error)}
+                  </p>
+                )}
               </div>
 
               <div className="manager-work-orders__section">
@@ -665,7 +904,7 @@ export default function ManagerWorkOrdersPanel({
                     {getErrorMessage(assignmentsQuery.error)}
                   </p>
                 )}
-                {selectedOrder.status === 'DRAFT' && (
+                {currentOrder?.status === 'DRAFT' && (
                   <form className="manager-work-orders__inline-form" onSubmit={submitAssignment}>
                     <label className="manager-work-orders__field">
                       Travailleur
@@ -720,13 +959,63 @@ export default function ManagerWorkOrdersPanel({
               </div>
 
               <div className="manager-work-orders__section">
+                <h3>Équipements associés</h3>
+                {assetsQuery.isPending ? (
+                  <p className="manager-work-orders__muted">Chargement des équipements…</p>
+                ) : assetsQuery.isError ? (
+                  <p className="manager-work-orders__error" role="alert">
+                    {getErrorMessage(assetsQuery.error)}
+                  </p>
+                ) : assets.length ? (
+                  <ul className="manager-work-orders__asset-list">
+                    {assets.map((asset) => (
+                      <li key={asset.id}>
+                        <strong>{asset.name ?? asset.label ?? asset.code ?? asset.id}</strong>
+                        {(asset.name || asset.label || asset.code) && <small>{asset.id}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="manager-work-orders__muted">Aucun équipement associé.</p>
+                )}
+                {currentOrder?.status === 'DRAFT' && (
+                  <form
+                    className="manager-work-orders__asset-form"
+                    onSubmit={submitAssetReplacement}
+                  >
+                    <label className="manager-work-orders__field">
+                      IDs des équipements
+                      <input
+                        value={assetIds}
+                        onChange={(event) => setAssetIds(event.target.value)}
+                        placeholder="uuid-1, uuid-2"
+                      />
+                      <small>Séparez plusieurs identifiants par des virgules.</small>
+                    </label>
+                    <button
+                      className="manager-workflow__primary"
+                      type="submit"
+                      disabled={replaceAssetsMutation.isPending}
+                    >
+                      {replaceAssetsMutation.isPending ? 'Enregistrement…' : 'Remplacer'}
+                    </button>
+                  </form>
+                )}
+                {replaceAssetsMutation.error && (
+                  <p className="manager-work-orders__error" role="alert">
+                    {getErrorMessage(replaceAssetsMutation.error)}
+                  </p>
+                )}
+              </div>
+
+              <div className="manager-work-orders__section">
                 <h3>Planification</h3>
                 <p className="manager-work-orders__muted">
-                  {selectedOrder.scheduledStartAt
-                    ? `${formatDate(selectedOrder.scheduledStartAt)} — ${formatDate(selectedOrder.scheduledEndAt)}`
+                  {currentOrder?.scheduledStartAt
+                    ? `${formatDate(currentOrder.scheduledStartAt)} — ${formatDate(currentOrder.scheduledEndAt)}`
                     : 'Aucun horaire défini.'}
                 </p>
-                {selectedOrder.status === 'DRAFT' && (
+                {currentOrder?.status === 'DRAFT' && (
                   <form className="manager-work-orders__inline-form" onSubmit={submitSchedule}>
                     <label className="manager-work-orders__field">
                       Début
@@ -775,7 +1064,7 @@ export default function ManagerWorkOrdersPanel({
                 )}
               </div>
 
-              {selectedOrder.status === 'DRAFT' && (
+              {currentOrder?.status === 'DRAFT' && (
                 <div className="manager-work-orders__open">
                   <p className="manager-work-orders__muted">
                     Pour ouvrir l’ordre, ajoutez au moins un horaire et un travailleur affecté.
@@ -785,12 +1074,12 @@ export default function ManagerWorkOrdersPanel({
                     type="button"
                     disabled={
                       transitionMutation.isPending ||
-                      !selectedOrder.scheduledStartAt ||
-                      !selectedOrder.scheduledEndAt ||
+                      !currentOrder.scheduledStartAt ||
+                      !currentOrder.scheduledEndAt ||
                       assignments.length === 0
                     }
                     onClick={() =>
-                      transitionMutation.mutate({ order: selectedOrder, action: 'open' })
+                      transitionMutation.mutate({ order: currentOrder, action: 'open' })
                     }
                   >
                     {transitionMutation.isPending ? 'Ouverture…' : 'Ouvrir l’ordre'}

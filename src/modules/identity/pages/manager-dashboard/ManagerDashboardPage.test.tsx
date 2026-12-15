@@ -6,11 +6,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const {
   mockAuthState,
   listOrdersMock,
+  getOrderMock,
+  updateOrderMock,
+  listAssetsMock,
+  replaceAssetsMock,
   createOrderMock,
   scheduleMock,
   updateScheduleMock,
   listTasksMock,
   createTaskMock,
+  updateTaskMock,
+  deleteTaskMock,
   scheduleTaskMock,
   listAssignmentsMock,
   assignWorkerMock,
@@ -27,11 +33,17 @@ const {
     logout: vi.fn(),
   },
   listOrdersMock: vi.fn(),
+  getOrderMock: vi.fn(),
+  updateOrderMock: vi.fn(),
+  listAssetsMock: vi.fn(),
+  replaceAssetsMock: vi.fn(),
   createOrderMock: vi.fn(),
   scheduleMock: vi.fn(),
   updateScheduleMock: vi.fn(),
   listTasksMock: vi.fn(),
   createTaskMock: vi.fn(),
+  updateTaskMock: vi.fn(),
+  deleteTaskMock: vi.fn(),
   scheduleTaskMock: vi.fn(),
   listAssignmentsMock: vi.fn(),
   assignWorkerMock: vi.fn(),
@@ -47,11 +59,17 @@ const {
 vi.mock('@/api/workOrders.api', () => ({
   workOrdersApi: {
     list: listOrdersMock,
+    get: getOrderMock,
+    update: updateOrderMock,
+    listAssets: listAssetsMock,
+    replaceAssets: replaceAssetsMock,
     getSchedule: scheduleMock,
     create: createOrderMock,
     listTasks: listTasksMock,
     listAssignments: listAssignmentsMock,
     createTask: createTaskMock,
+    updateTask: updateTaskMock,
+    deleteTask: deleteTaskMock,
     scheduleTask: scheduleTaskMock,
     assignWorker: assignWorkerMock,
     schedule: updateScheduleMock,
@@ -128,6 +146,10 @@ describe('ManagerDashboardPage', () => {
       data: [],
       meta: { pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } },
     });
+    getOrderMock.mockReset().mockResolvedValue(null);
+    updateOrderMock.mockReset().mockResolvedValue({});
+    listAssetsMock.mockReset().mockResolvedValue([]);
+    replaceAssetsMock.mockReset().mockResolvedValue([]);
     createOrderMock.mockReset().mockResolvedValue({
       id: 'new-order',
       workOrderNumber: 'WO-001',
@@ -143,6 +165,8 @@ describe('ManagerDashboardPage', () => {
     listTasksMock.mockReset().mockResolvedValue({ success: true, data: [] });
     listAssignmentsMock.mockReset().mockResolvedValue([]);
     createTaskMock.mockReset().mockResolvedValue({});
+    updateTaskMock.mockReset().mockResolvedValue({});
+    deleteTaskMock.mockReset().mockResolvedValue(null);
     scheduleTaskMock.mockReset().mockResolvedValue({});
     updateScheduleMock.mockReset().mockResolvedValue({});
     assignWorkerMock.mockReset().mockResolvedValue({});
@@ -345,7 +369,7 @@ describe('ManagerDashboardPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('adds tasks, assigns a worker, schedules, and opens a draft order', async () => {
+  it('manages work-order details, tasks, assets, and lifecycle', async () => {
     const draftOrder = {
       id: 'draft-id',
       workOrderNumber: 'WO-001',
@@ -395,13 +419,45 @@ describe('ManagerDashboardPage', () => {
       },
     ]);
     updateScheduleMock.mockResolvedValue(scheduledOrder);
+    getOrderMock.mockResolvedValue(draftOrder);
+    updateOrderMock.mockResolvedValue({
+      ...draftOrder,
+      title: 'Réparer la pompe principale',
+    });
     listTasksMock.mockResolvedValue({ success: true, data: [task] });
     openOrderMock.mockResolvedValue({ ...scheduledOrder, status: 'OPEN' });
 
     renderManager('/manager/dashboard/interventions');
     fireEvent.click(await screen.findByRole('button', { name: 'Configurer' }));
 
-    fireEvent.change(await screen.findByLabelText('Ajouter une tâche'), {
+    const workOrderDialog = await screen.findByRole('dialog', {
+      name: 'Réparer la pompe',
+    });
+    const orderInfo = (
+      await within(workOrderDialog).findByRole('heading', {
+        name: 'Informations de l’ordre',
+      })
+    )
+      .closest('.manager-work-orders__section');
+    if (!orderInfo) throw new Error('Order information section was not rendered');
+    const editOrderButton = orderInfo.querySelector<HTMLButtonElement>('button');
+    if (!editOrderButton) throw new Error('Order edit button was not rendered');
+    fireEvent.click(editOrderButton);
+    const titleInput = await within(workOrderDialog).findByLabelText('Titre');
+    fireEvent.change(titleInput, {
+      target: { value: 'Réparer la pompe principale' },
+    });
+    const orderEditForm = titleInput.closest('form');
+    if (!orderEditForm) throw new Error('Order edit form was not rendered');
+    fireEvent.click(within(orderEditForm).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(updateOrderMock).toHaveBeenCalledWith('draft-id', {
+        title: 'Réparer la pompe principale',
+        description: null,
+      })
+    );
+
+    fireEvent.change(await within(workOrderDialog).findByLabelText('Ajouter une tâche'), {
       target: { value: 'Contrôler la pompe' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
@@ -410,6 +466,35 @@ describe('ManagerDashboardPage', () => {
         title: 'Contrôler la pompe',
       });
     });
+
+    const taskTitle = (await screen.findAllByText('Contrôler la pompe')).find(
+      (element) => element.tagName === 'SPAN'
+    );
+    if (!taskTitle) throw new Error('Task title was not rendered');
+    const taskItem = taskTitle.closest('li');
+    if (!taskItem) throw new Error('Task row was not rendered');
+    fireEvent.click(within(taskItem).getByRole('button', { name: 'Modifier' }));
+    fireEvent.change(within(taskItem).getByLabelText('Titre de la tâche'), {
+      target: { value: 'Contrôler la pompe principale' },
+    });
+    fireEvent.click(within(taskItem).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(updateTaskMock).toHaveBeenCalledWith('draft-id', 'task-id', {
+        title: 'Contrôler la pompe principale',
+      })
+    );
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(within(taskItem).getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => expect(deleteTaskMock).toHaveBeenCalledWith('draft-id', 'task-id'));
+
+    fireEvent.change(within(workOrderDialog).getByLabelText(/IDs des équipements/), {
+      target: { value: 'asset-1, asset-2' },
+    });
+    fireEvent.click(within(workOrderDialog).getByRole('button', { name: 'Remplacer' }));
+    await waitFor(() =>
+      expect(replaceAssetsMock).toHaveBeenCalledWith('draft-id', ['asset-1', 'asset-2'])
+    );
 
     fireEvent.change(screen.getByLabelText('Début tâche'), {
       target: { value: '2030-01-01T10:00' },

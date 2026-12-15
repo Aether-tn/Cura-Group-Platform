@@ -1111,6 +1111,58 @@
   gap: 8px;
 }
 
+.manager-work-orders__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manager-work-orders__edit-form,
+.manager-work-orders__task-edit,
+.manager-work-orders__asset-form {
+  display: grid;
+  gap: 10px;
+}
+
+.manager-work-orders__task-edit {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+}
+
+.manager-work-orders__task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manager-work-orders__asset-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manager-work-orders__asset-list li {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--manager-line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.manager-work-orders__asset-list strong {
+  font-size: 11px;
+}
+
+.manager-work-orders__asset-list small {
+  color: var(--manager-muted);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
 .manager-work-orders__task-list small {
   color: var(--manager-muted);
 }
@@ -1546,7 +1598,8 @@
   }
 
   .manager-work-orders__inline-form,
-  .manager-work-orders__task-schedule {
+  .manager-work-orders__task-schedule,
+  .manager-work-orders__task-edit {
     grid-template-columns: 1fr;
   }
 
