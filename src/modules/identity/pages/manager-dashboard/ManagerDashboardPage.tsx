@@ -8,6 +8,7 @@ import ManagerDashboardBottomNav from './components/ManagerDashboardBottomNav';
 import ManagerDashboardHeader from './components/ManagerDashboardHeader';
 import ManagerDashboardWelcome from './components/ManagerDashboardWelcome';
 import ManagerWorkOrdersPanel from './components/ManagerWorkOrdersPanel';
+import ManagerUsersSection from './components/ManagerUsersSection';
 import './manager-dashboard.css';
 
 function getManagerName(email: string | undefined): string {
@@ -59,6 +60,7 @@ export default function ManagerDashboardPage() {
           isCreateOpen={isCreateOrderOpen}
           onCreateOpenChange={setIsCreateOrderOpen}
         />
+        <ManagerUsersSection />
         <ManagerAccountSection managerName={managerName} email={user.email} />
       </main>
       <ManagerDashboardBottomNav

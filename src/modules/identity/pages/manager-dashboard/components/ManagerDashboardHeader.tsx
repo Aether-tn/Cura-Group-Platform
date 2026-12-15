@@ -35,6 +35,7 @@ export default function ManagerDashboardHeader({
             Tableau de bord
           </a>
           <a href="#manager-interventions">Interventions</a>
+          <a href="#manager-users">Utilisateurs</a>
           <a href="#manager-account">Compte</a>
         </nav>
         <div className="manager-dashboard__profile">
@@ -62,6 +63,9 @@ export default function ManagerDashboardHeader({
           </a>
           <a href="#manager-interventions" onClick={onMenuToggle}>
             Interventions
+          </a>
+          <a href="#manager-users" onClick={onMenuToggle}>
+            Utilisateurs
           </a>
           <a href="#manager-account" onClick={onMenuToggle}>
             Compte

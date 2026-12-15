@@ -16,6 +16,7 @@ const {
   assignWorkerMock,
   openOrderMock,
   listWorkersMock,
+  listTenantUsersMock,
 } = vi.hoisted(() => ({
   mockAuthState: {
     user: null as { email?: string; workerType?: { code: string } } | null,
@@ -32,6 +33,7 @@ const {
   assignWorkerMock: vi.fn(),
   openOrderMock: vi.fn(),
   listWorkersMock: vi.fn(),
+  listTenantUsersMock: vi.fn(),
 }));
 
 vi.mock('@/api/workOrders.api', () => ({
@@ -61,6 +63,7 @@ vi.mock('@/api/properties.api', () => ({
 vi.mock('@/api/users.api', () => ({
   usersApi: {
     listMaintenanceWorkers: listWorkersMock,
+    listTenantUsers: listTenantUsersMock,
   },
 }));
 
@@ -137,6 +140,19 @@ describe('ManagerDashboardPage', () => {
         },
       ],
     });
+    listTenantUsersMock.mockReset().mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'tenant-user-id',
+          email: 'client@example.com',
+          isActive: true,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          workerType: { code: 'CLIENT', label: 'Client' },
+        },
+      ],
+      meta: { pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
+    });
     vi.mocked(propertiesApi.listActive)
       .mockReset()
       .mockResolvedValue({
@@ -179,9 +195,20 @@ describe('ManagerDashboardPage', () => {
     expect(bottomNav.querySelector('a[href="#manager-interventions"]')).toHaveTextContent(
       'Interv.'
     );
+    expect(bottomNav.querySelector('a[href="#manager-users"]')).toHaveTextContent('Utilisateurs');
     expect(bottomNav.querySelector('a[href="#manager-account"]')).toHaveTextContent('Compte');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('loads and displays users linked to the current tenant', async () => {
+    renderManager();
+
+    expect(await screen.findByRole('heading', { name: 'Utilisateurs' })).toBeInTheDocument();
+    expect(await screen.findByText('client@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Client')).toBeInTheDocument();
+    expect(screen.getByText('Actif')).toBeInTheDocument();
+    expect(listTenantUsersMock).toHaveBeenCalledOnce();
   });
 
   it('creates a draft work order for the selected property', async () => {

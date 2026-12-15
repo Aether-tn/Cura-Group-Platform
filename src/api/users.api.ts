@@ -4,6 +4,10 @@ import { api } from '@/lib/http';
 export type DashboardUser = Pick<User, 'id' | 'email' | 'isActive' | 'createdAt' | 'workerType'>;
 
 export const usersApi = {
+  listTenantUsers: () =>
+    api.getWithMeta<User[]>('/identity/users', {
+      params: { page: 1, limit: 100, sort: 'createdAt:desc' },
+    }),
   listRecent: () =>
     api.getWithMeta<DashboardUser[]>('/identity/users', {
       params: { page: 1, limit: 5, sort: 'createdAt:desc' },

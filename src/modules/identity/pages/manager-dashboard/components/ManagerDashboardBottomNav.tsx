@@ -1,4 +1,4 @@
-import { ClipboardList, Home, Plus, UserRound } from 'lucide-react';
+import { ClipboardList, Home, Plus, UserRound, UsersRound } from 'lucide-react';
 
 export default function ManagerDashboardBottomNav({
   onCreateOrder,
@@ -25,6 +25,10 @@ export default function ManagerDashboardBottomNav({
       >
         <Plus size={21} aria-hidden="true" />
       </button>
+      <a href="#manager-users" onClick={onNavigate}>
+        <UsersRound size={18} aria-hidden="true" />
+        <span>Utilisateurs</span>
+      </a>
       <a href="#manager-account" onClick={onNavigate}>
         <UserRound size={18} aria-hidden="true" />
         <span>Compte</span>
