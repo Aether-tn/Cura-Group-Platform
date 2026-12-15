@@ -210,6 +210,7 @@
   display: flex;
   min-height: 64px;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 11px 13px;
   border: 1px solid var(--manager-line);
@@ -262,6 +263,161 @@
 .manager-users__status--active {
   background: #eaf6ed;
   color: var(--manager-green);
+}
+
+.manager-users__actions {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--manager-line);
+}
+
+.manager-users__actions button {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid var(--manager-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--manager-green);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manager-users__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.manager-users__actions button.manager-users__deactivate {
+  border-color: #f2cbc7;
+  color: #b42318;
+}
+
+.manager-users__overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.manager-users__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(16 26 21 / 58%);
+  backdrop-filter: blur(4px);
+}
+
+.manager-users__dialog {
+  position: relative;
+  width: min(100%, 480px);
+  padding: 20px;
+  border: 1px solid var(--manager-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+}
+
+.manager-users__dialog header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.manager-users__dialog h2 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.manager-users__dialog header > button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--manager-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--manager-muted);
+  cursor: pointer;
+}
+
+.manager-users__dialog dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.manager-users__dialog dl > div {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f5f7f5;
+}
+
+.manager-users__dialog dt {
+  color: var(--manager-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.manager-users__dialog dd {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.manager-users__form {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-users__form label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.manager-users__form input {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--manager-line);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.manager-users__form > button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--manager-green);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manager-users__form > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .manager-users__error {

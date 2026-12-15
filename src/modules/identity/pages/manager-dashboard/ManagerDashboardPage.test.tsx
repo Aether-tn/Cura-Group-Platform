@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +17,10 @@ const {
   openOrderMock,
   listWorkersMock,
   listTenantUsersMock,
+  getTenantUserMock,
+  updateTenantUserMock,
+  deactivateTenantUserMock,
+  activateTenantUserMock,
 } = vi.hoisted(() => ({
   mockAuthState: {
     user: null as { email?: string; workerType?: { code: string } } | null,
@@ -34,6 +38,10 @@ const {
   openOrderMock: vi.fn(),
   listWorkersMock: vi.fn(),
   listTenantUsersMock: vi.fn(),
+  getTenantUserMock: vi.fn(),
+  updateTenantUserMock: vi.fn(),
+  deactivateTenantUserMock: vi.fn(),
+  activateTenantUserMock: vi.fn(),
 }));
 
 vi.mock('@/api/workOrders.api', () => ({
@@ -64,6 +72,15 @@ vi.mock('@/api/users.api', () => ({
   usersApi: {
     listMaintenanceWorkers: listWorkersMock,
     listTenantUsers: listTenantUsersMock,
+  },
+}));
+
+vi.mock('@/api/identityAdmin.api', () => ({
+  identityAdminApi: {
+    getUser: getTenantUserMock,
+    updateUser: updateTenantUserMock,
+    deactivateUser: deactivateTenantUserMock,
+    activateUser: activateTenantUserMock,
   },
 }));
 
@@ -153,6 +170,20 @@ describe('ManagerDashboardPage', () => {
       ],
       meta: { pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
     });
+    getTenantUserMock.mockReset().mockResolvedValue({
+      id: 'tenant-user-id',
+      tenantId: 'tenant-id',
+      email: 'client@example.com',
+      phoneNumber: '+33123456789',
+      isActive: true,
+      twoFactorEnabled: false,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+      workerType: { code: 'CLIENT', label: 'Client', isActive: true },
+    });
+    updateTenantUserMock.mockReset().mockResolvedValue({});
+    deactivateTenantUserMock.mockReset().mockResolvedValue({});
+    activateTenantUserMock.mockReset().mockResolvedValue({});
     vi.mocked(propertiesApi.listActive)
       .mockReset()
       .mockResolvedValue({
@@ -209,6 +240,37 @@ describe('ManagerDashboardPage', () => {
     expect(screen.getByText('Client')).toBeInTheDocument();
     expect(screen.getByText('Actif')).toBeInTheDocument();
     expect(listTenantUsersMock).toHaveBeenCalledOnce();
+  });
+
+  it('views, edits, and changes the status of a tenant user', async () => {
+    renderManager();
+
+    const userCard = (await screen.findByText('client@example.com')).closest('article');
+    if (!userCard) throw new Error('Tenant user card was not rendered');
+
+    fireEvent.click(within(userCard).getByRole('button', { name: 'Voir' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Informations du compte' })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('+33123456789')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    fireEvent.click(within(userCard).getByRole('button', { name: 'Modifier' }));
+    const editDialog = await screen.findByRole('dialog', { name: 'client@example.com' });
+    fireEvent.change(within(editDialog).getByLabelText('E-mail'), {
+      target: { value: 'updated@example.com' },
+    });
+    fireEvent.click(within(editDialog).getByRole('button', { name: 'Enregistrer' }));
+
+    await waitFor(() =>
+      expect(updateTenantUserMock).toHaveBeenCalledWith('tenant-user-id', {
+        email: 'updated@example.com',
+        phoneNumber: undefined,
+      })
+    );
+
+    fireEvent.click(within(userCard).getByRole('button', { name: 'Désactiver' }));
+    await waitFor(() => expect(deactivateTenantUserMock).toHaveBeenCalledWith('tenant-user-id'));
   });
 
   it('creates a draft work order for the selected property', async () => {
