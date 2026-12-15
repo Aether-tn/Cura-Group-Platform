@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockAuthState } = vi.hoisted(() => ({
+const { mockAuthState, adminDashboardPropsMock } = vi.hoisted(() => ({
   mockAuthState: {
     user: null as { email?: string; workerType?: { code: string } } | null,
     workerTypeCode: null as string | null,
     serviceCodes: [] as string[],
   },
+  adminDashboardPropsMock: vi.fn(),
 }));
 
 vi.mock('@/store/authStore', () => ({
@@ -20,7 +21,10 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('../admin-dashboard/AdminDashboardPage', () => ({
-  default: () => <h1>Admin overview dashboard</h1>,
+  default: (props: Record<string, unknown>) => {
+    adminDashboardPropsMock(props);
+    return <h1>Admin overview dashboard</h1>;
+  },
 }));
 
 import DashboardPage from './DashboardPage';
@@ -64,6 +68,36 @@ describe('DashboardPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Admin overview dashboard' })).toBeInTheDocument();
   });
+
+  it.each([
+    ['/dashboard/users', 'users', 'roles', undefined],
+    ['/dashboard/users/user-id', 'users', 'roles', 'user-id'],
+    ['/dashboard/access', 'access', 'roles', undefined],
+    ['/dashboard/access/permissions', 'access', 'permissions', undefined],
+    ['/dashboard/settings', 'settings', 'roles', undefined],
+  ])(
+    'maps %s to a dedicated admin page',
+    (path, initialSection, initialAccessTab, initialSelectedUserId) => {
+      mockAuthState.user = { workerType: { code: 'ADMINISTRATOR' } };
+
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/dashboard/users/:userId" element={<DashboardPage />} />
+            <Route path="/dashboard/*" element={<DashboardPage />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      expect(adminDashboardPropsMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          initialSection,
+          initialAccessTab,
+          initialSelectedUserId,
+        })
+      );
+    }
+  );
 
   it.each([
     ['GARDEN', 'Entretien des espaces verts', 'worker-dashboard--garden'],

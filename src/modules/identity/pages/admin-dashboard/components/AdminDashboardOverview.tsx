@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { serviceCatalogApi, type ServiceCatalogNode } from '@/api/serviceCatalog.api';
 import { usersApi } from '@/api/users.api';
 import { useAuthStore } from '@/store/authStore';
-import type { AdminAccessTab, AdminSection } from '../adminDashboard.types';
 import AdminOverviewHeader from './AdminOverviewHeader';
 import AdminOverviewMetrics from './AdminOverviewMetrics';
 import AdminOverviewShortcuts from './AdminOverviewShortcuts';
@@ -27,13 +26,9 @@ function countServices(nodes: ServiceCatalogNode[]): { active: number; inactive:
 export default function AdminDashboardOverview({
   displayName,
   initials,
-  onSectionChange,
-  onAccessTabChange,
 }: {
   displayName: string;
   initials: string;
-  onSectionChange: (section: AdminSection) => void;
-  onAccessTabChange: (tab: AdminAccessTab) => void;
 }) {
   const { t } = useTranslation();
   const tenantId = useAuthStore((state) => state.tenantId);
@@ -65,10 +60,7 @@ export default function AdminDashboardOverview({
         usersLoading={usersQuery.isPending}
         servicesLoading={servicesQuery.isPending}
       />
-      <AdminOverviewShortcuts
-        onSectionChange={onSectionChange}
-        onAccessTabChange={onAccessTabChange}
-      />
+      <AdminOverviewShortcuts />
       {(usersQuery.isError || servicesQuery.isError) && (
         <div
           className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"

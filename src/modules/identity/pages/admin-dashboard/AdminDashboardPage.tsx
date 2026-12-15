@@ -24,9 +24,11 @@ function getDisplayName(email: string | undefined): string {
 
 export default function AdminDashboardPage({
   initialSection = 'overview',
+  initialAccessTab = 'roles',
   initialSelectedUserId,
 }: {
   initialSection?: AdminSection;
+  initialAccessTab?: AdminAccessTab;
   initialSelectedUserId?: string;
 }) {
   const { t } = useTranslation();
@@ -34,7 +36,7 @@ export default function AdminDashboardPage({
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const [activeSection, setActiveSection] = useState<AdminSection>(initialSection);
-  const [activeAccessTab, setActiveAccessTab] = useState<AdminAccessTab>('roles');
+  const [activeAccessTab, setActiveAccessTab] = useState<AdminAccessTab>(initialAccessTab);
   const [createUserRequestId, setCreateUserRequestId] = useState(0);
   const displayName = getDisplayName(user?.email);
   const initials = displayName
@@ -44,14 +46,27 @@ export default function AdminDashboardPage({
     .slice(0, 2)
     .toLocaleUpperCase('fr-FR');
 
+  function navigateToSection(section: AdminSection) {
+    setActiveSection(section);
+    const routes: Record<AdminSection, string> = {
+      overview: '/dashboard',
+      users: '/dashboard/users',
+      access: '/dashboard/access',
+      settings: '/dashboard/settings',
+    };
+    navigate(routes[section]);
+  }
+
   function openAccessTab(tab: AdminAccessTab) {
     setActiveAccessTab(tab);
     setActiveSection('access');
+    navigate(tab === 'roles' ? '/dashboard/access' : '/dashboard/access/permissions');
   }
 
   function requestCreateUser() {
     setActiveSection('users');
     setCreateUserRequestId((current) => current + 1);
+    navigate('/dashboard/users');
   }
 
   async function handleLogout() {
@@ -67,14 +82,7 @@ export default function AdminDashboardPage({
   let sectionContent: ReactNode;
   switch (activeSection) {
     case 'overview':
-      sectionContent = (
-        <AdminDashboardOverview
-          displayName={displayName}
-          initials={initials}
-          onSectionChange={setActiveSection}
-          onAccessTabChange={openAccessTab}
-        />
-      );
+      sectionContent = <AdminDashboardOverview displayName={displayName} initials={initials} />;
       break;
     case 'users':
       sectionContent = (
@@ -86,7 +94,7 @@ export default function AdminDashboardPage({
       break;
     case 'access':
       sectionContent = (
-        <AdminIdentityConsole activeTab={activeAccessTab} onActiveTabChange={setActiveAccessTab} />
+        <AdminIdentityConsole activeTab={activeAccessTab} onActiveTabChange={openAccessTab} />
       );
       break;
     case 'settings':
@@ -100,7 +108,7 @@ export default function AdminDashboardPage({
       displayName={displayName}
       initials={initials}
       userEmail={user?.email}
-      onSectionChange={setActiveSection}
+      onSectionChange={navigateToSection}
       onAccessTabChange={openAccessTab}
       onCreateUser={requestCreateUser}
       onLogout={() => void handleLogout()}

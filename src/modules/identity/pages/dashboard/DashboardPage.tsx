@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AdminDashboardPage from '../admin-dashboard/AdminDashboardPage';
 import WorkerDashboard from './components/WorkerDashboard';
@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore';
 export default function DashboardPage() {
   const { t } = useTranslation();
   const { userId } = useParams();
+  const { pathname } = useLocation();
   const user = useAuthStore((state) => state.user);
   const workerTypeCode = useAuthStore((state) => state.workerTypeCode);
   const serviceCodes = useAuthStore((state) => state.serviceCodes);
@@ -18,9 +19,19 @@ export default function DashboardPage() {
   }
 
   if (workerType === 'ADMINISTRATOR') {
+    const initialSection = pathname.startsWith('/dashboard/users')
+      ? 'users'
+      : pathname.startsWith('/dashboard/access')
+        ? 'access'
+        : pathname.startsWith('/dashboard/settings')
+          ? 'settings'
+          : 'overview';
+
     return (
       <AdminDashboardPage
-        initialSection={userId ? 'users' : 'overview'}
+        key={pathname}
+        initialSection={initialSection}
+        initialAccessTab={pathname.endsWith('/permissions') ? 'permissions' : 'roles'}
         initialSelectedUserId={userId}
       />
     );
