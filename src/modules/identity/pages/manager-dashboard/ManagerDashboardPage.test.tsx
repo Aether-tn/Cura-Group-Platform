@@ -100,15 +100,17 @@ function CurrentPath() {
   return <span data-testid="current-path">{location.pathname}</span>;
 }
 
-function renderManager() {
+function renderManager(path = '/manager/dashboard') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
 
   return render(
-    <MemoryRouter initialEntries={['/manager/dashboard']}>
+    <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={queryClient}>
-        <ManagerDashboardPage />
+        <Routes>
+          <Route path="/manager/dashboard/*" element={<ManagerDashboardPage />} />
+        </Routes>
       </QueryClientProvider>
     </MemoryRouter>
   );
@@ -203,7 +205,11 @@ describe('ManagerDashboardPage', () => {
     renderManager();
 
     expect(screen.getByRole('heading', { name: 'Bonjour, Manager' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ordres de travail' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Derniers ordres de travail' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voir les interventions' })).toHaveAttribute(
+      'href',
+      '/manager/dashboard/interventions'
+    );
     expect(screen.queryByText('CURA')).not.toBeInTheDocument();
 
     const menuButton = document.querySelector('.manager-dashboard__menu-button');
@@ -212,8 +218,45 @@ describe('ManagerDashboardPage', () => {
     fireEvent.click(menuButton);
     expect(menuButton).toHaveAttribute('aria-expanded', 'true');
     expect(
-      document.querySelector('#manager-mobile-menu a[href="#manager-interventions"]')
+      document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/interventions"]')
     ).toHaveTextContent('Interventions');
+  });
+
+  it('shows the latest work orders on the accueil page', async () => {
+    listOrdersMock.mockImplementation(({ status }: { status?: string }) =>
+      Promise.resolve({
+        success: true,
+        data: !status
+          ? [
+              {
+                id: 'latest-order',
+                workOrderNumber: 'WO-102',
+                propertyId: 'property-id',
+                title: 'Réparer la porte',
+                description: null,
+                status: 'OPEN',
+                scheduledStartAt: null,
+                scheduledEndAt: null,
+                createdAt: '2026-12-15T10:00:00.000Z',
+              },
+            ]
+          : [],
+        meta: {
+          pagination: {
+            page: 1,
+            limit: status ? 1 : 5,
+            total: !status ? 1 : 0,
+            totalPages: 1,
+          },
+        },
+      })
+    );
+
+    renderManager();
+
+    expect(await screen.findByText('Réparer la porte')).toBeInTheDocument();
+    expect(screen.getByText(/WO-102/)).toBeInTheDocument();
+    expect(screen.getByText('À réaliser')).toBeInTheDocument();
   });
 
   it('renders the manager mobile navigation without worker intervention actions', () => {
@@ -222,18 +265,22 @@ describe('ManagerDashboardPage', () => {
     const bottomNav = document.querySelector('.manager-dashboard__bottom-nav');
     expect(bottomNav).not.toBeNull();
     if (!bottomNav) throw new Error('Manager bottom navigation was not rendered');
-    expect(bottomNav.querySelector('a[href="#manager-dashboard"]')).toHaveTextContent('Accueil');
-    expect(bottomNav.querySelector('a[href="#manager-interventions"]')).toHaveTextContent(
+    expect(bottomNav.querySelector('a[href="/manager/dashboard"]')).toHaveTextContent('Accueil');
+    expect(bottomNav.querySelector('a[href="/manager/dashboard/interventions"]')).toHaveTextContent(
       'Interv.'
     );
-    expect(bottomNav.querySelector('a[href="#manager-users"]')).toHaveTextContent('Utilisateurs');
-    expect(bottomNav.querySelector('a[href="#manager-account"]')).toHaveTextContent('Compte');
+    expect(bottomNav.querySelector('a[href="/manager/dashboard/users"]')).toHaveTextContent(
+      'Utilisateurs'
+    );
+    expect(bottomNav.querySelector('a[href="/manager/dashboard/account"]')).toHaveTextContent(
+      'Compte'
+    );
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('loads and displays users linked to the current tenant', async () => {
-    renderManager();
+    renderManager('/manager/dashboard/users');
 
     expect(await screen.findByRole('heading', { name: 'Utilisateurs' })).toBeInTheDocument();
     expect(await screen.findByText('client@example.com')).toBeInTheDocument();
@@ -243,7 +290,7 @@ describe('ManagerDashboardPage', () => {
   });
 
   it('views, edits, and changes the status of a tenant user', async () => {
-    renderManager();
+    renderManager('/manager/dashboard/users');
 
     const userCard = (await screen.findByText('client@example.com')).closest('article');
     if (!userCard) throw new Error('Tenant user card was not rendered');
@@ -274,7 +321,7 @@ describe('ManagerDashboardPage', () => {
   });
 
   it('creates a draft work order for the selected property', async () => {
-    renderManager();
+    renderManager('/manager/dashboard/interventions');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Créer un ordre' }));
     await screen.findByRole('option', { name: /Villa des Oliviers/ });
@@ -292,7 +339,7 @@ describe('ManagerDashboardPage', () => {
         title: 'Réparer la pompe',
       });
     });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('adds tasks, assigns a worker, schedules, and opens a draft order', async () => {
@@ -348,7 +395,7 @@ describe('ManagerDashboardPage', () => {
     listTasksMock.mockResolvedValue({ success: true, data: [task] });
     openOrderMock.mockResolvedValue({ ...scheduledOrder, status: 'OPEN' });
 
-    renderManager();
+    renderManager('/manager/dashboard/interventions');
     fireEvent.click(await screen.findByRole('button', { name: 'Configurer' }));
 
     fireEvent.change(await screen.findByLabelText('Ajouter une tâche'), {
@@ -399,7 +446,7 @@ describe('ManagerDashboardPage', () => {
   });
 
   it('opens work-order creation from the mobile add button', async () => {
-    renderManager();
+    renderManager('/manager/dashboard');
 
     const addButton = document.querySelector('.manager-dashboard__bottom-add');
     expect(addButton).not.toBeNull();
@@ -408,6 +455,21 @@ describe('ManagerDashboardPage', () => {
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Créer un ordre de travail' })).toBeInTheDocument();
+  });
+
+  it('navigates to dedicated manager pages with their functionality', async () => {
+    renderManager('/manager/dashboard');
+
+    const bottomNav = document.querySelector<HTMLElement>('.manager-dashboard__bottom-nav');
+    if (!bottomNav) throw new Error('Manager bottom navigation was not rendered');
+    const usersLink = bottomNav.querySelector<HTMLAnchorElement>(
+      'a[href="/manager/dashboard/users"]'
+    );
+    if (!usersLink) throw new Error('Manager users link was not rendered');
+    fireEvent.click(usersLink);
+
+    expect(await screen.findByRole('heading', { name: 'Utilisateurs' })).toBeInTheDocument();
+    expect(await screen.findByText('client@example.com')).toBeInTheDocument();
   });
 
   it('redirects non-managers to the standard dashboard', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
@@ -7,6 +7,7 @@ import ManagerAccountSection from './components/ManagerAccountSection';
 import ManagerDashboardBottomNav from './components/ManagerDashboardBottomNav';
 import ManagerDashboardHeader from './components/ManagerDashboardHeader';
 import ManagerDashboardWelcome from './components/ManagerDashboardWelcome';
+import ManagerOverviewSection from './components/ManagerOverviewSection';
 import ManagerWorkOrdersPanel from './components/ManagerWorkOrdersPanel';
 import ManagerUsersSection from './components/ManagerUsersSection';
 import './manager-dashboard.css';
@@ -28,14 +29,33 @@ export default function ManagerDashboardPage() {
   const logout = useAuthStore((state) => state.logout);
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isCreateOrderOpen, setIsCreateOrderOpen] = useState(false);
 
   if (!user || (user.workerType?.code ?? workerTypeCode) !== 'PROPERTY_MANAGER') {
     return <Navigate to="/dashboard" replace />;
   }
 
   const managerName = getManagerName(user.email);
+  const activeSection = pathname.endsWith('/interventions')
+    ? 'interventions'
+    : pathname.endsWith('/users')
+      ? 'users'
+      : pathname.endsWith('/account')
+        ? 'account'
+        : 'overview';
+  const isCreateOrderOpen = searchParams.get('create') === '1';
+
+  function setCreateOrderOpen(isOpen: boolean) {
+    const nextParams = new URLSearchParams(searchParams);
+    if (isOpen) {
+      nextParams.set('create', '1');
+    } else {
+      nextParams.delete('create');
+    }
+    setSearchParams(nextParams, { replace: true });
+  }
 
   async function handleLogout() {
     try {
@@ -51,20 +71,31 @@ export default function ManagerDashboardPage() {
       <ManagerDashboardHeader
         managerName={managerName}
         isMenuOpen={isMenuOpen}
+        activeSection={activeSection}
         onMenuToggle={() => setIsMenuOpen((open) => !open)}
         onLogout={() => void handleLogout()}
       />
       <main className="manager-dashboard__content" id="manager-dashboard">
-        <ManagerDashboardWelcome managerName={managerName} />
-        <ManagerWorkOrdersPanel
-          isCreateOpen={isCreateOrderOpen}
-          onCreateOpenChange={setIsCreateOrderOpen}
-        />
-        <ManagerUsersSection />
-        <ManagerAccountSection managerName={managerName} email={user.email} />
+        {activeSection === 'overview' && (
+          <>
+            <ManagerDashboardWelcome managerName={managerName} />
+            <ManagerOverviewSection />
+          </>
+        )}
+        {activeSection === 'interventions' && (
+          <ManagerWorkOrdersPanel
+            isCreateOpen={isCreateOrderOpen}
+            onCreateOpenChange={setCreateOrderOpen}
+          />
+        )}
+        {activeSection === 'users' && <ManagerUsersSection />}
+        {activeSection === 'account' && (
+          <ManagerAccountSection managerName={managerName} email={user.email} />
+        )}
       </main>
       <ManagerDashboardBottomNav
-        onCreateOrder={() => setIsCreateOrderOpen(true)}
+        activeSection={activeSection}
+        onCreateOrder={() => navigate('/manager/dashboard/interventions?create=1')}
         onNavigate={() => setIsMenuOpen(false)}
       />
     </div>

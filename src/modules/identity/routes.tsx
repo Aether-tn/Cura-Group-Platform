@@ -29,4 +29,7 @@ export const identityProtectedRoutes: RouteObject[] = [
 /** Protected identity pages that render their own shell outside the app layout. */
 export const identityStandaloneProtectedRoutes: RouteObject[] = [
   { path: '/manager/dashboard', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/interventions', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/users', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/account', element: <ManagerDashboardPage /> },
 ];

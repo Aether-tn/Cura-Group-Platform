@@ -1,13 +1,16 @@
 import { LogOut, Menu, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function ManagerDashboardHeader({
   managerName,
   isMenuOpen,
+  activeSection,
   onMenuToggle,
   onLogout,
 }: {
   managerName: string;
   isMenuOpen: boolean;
+  activeSection: 'overview' | 'interventions' | 'users' | 'account';
   onMenuToggle: () => void;
   onLogout: () => void;
 }) {
@@ -31,12 +34,27 @@ export default function ManagerDashboardHeader({
           </button>
         </div>
         <nav className="manager-dashboard__nav" aria-label="Navigation principale">
-          <a className="is-active" href="#manager-dashboard">
+          <Link className={activeSection === 'overview' ? 'is-active' : ''} to="/manager/dashboard">
             Tableau de bord
-          </a>
-          <a href="#manager-interventions">Interventions</a>
-          <a href="#manager-users">Utilisateurs</a>
-          <a href="#manager-account">Compte</a>
+          </Link>
+          <Link
+            className={activeSection === 'interventions' ? 'is-active' : ''}
+            to="/manager/dashboard/interventions"
+          >
+            Interventions
+          </Link>
+          <Link
+            className={activeSection === 'users' ? 'is-active' : ''}
+            to="/manager/dashboard/users"
+          >
+            Utilisateurs
+          </Link>
+          <Link
+            className={activeSection === 'account' ? 'is-active' : ''}
+            to="/manager/dashboard/account"
+          >
+            Compte
+          </Link>
         </nav>
         <div className="manager-dashboard__profile">
           <span className="manager-dashboard__avatar" aria-hidden="true">
@@ -58,18 +76,18 @@ export default function ManagerDashboardHeader({
           id="manager-mobile-menu"
           aria-label="Menu de navigation"
         >
-          <a href="#manager-dashboard" onClick={onMenuToggle}>
+          <Link to="/manager/dashboard" onClick={onMenuToggle}>
             Tableau de bord
-          </a>
-          <a href="#manager-interventions" onClick={onMenuToggle}>
+          </Link>
+          <Link to="/manager/dashboard/interventions" onClick={onMenuToggle}>
             Interventions
-          </a>
-          <a href="#manager-users" onClick={onMenuToggle}>
+          </Link>
+          <Link to="/manager/dashboard/users" onClick={onMenuToggle}>
             Utilisateurs
-          </a>
-          <a href="#manager-account" onClick={onMenuToggle}>
+          </Link>
+          <Link to="/manager/dashboard/account" onClick={onMenuToggle}>
             Compte
-          </a>
+          </Link>
           <button type="button" onClick={onLogout}>
             Déconnexion
           </button>

@@ -1260,6 +1260,40 @@
   text-decoration: none;
 }
 
+.manager-overview__list {
+  display: grid;
+  gap: 10px;
+}
+
+.manager-overview__list article {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--manager-line);
+  border-radius: 12px;
+}
+
+.manager-overview__list article > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.manager-overview__list strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-overview__list small {
+  color: var(--manager-muted);
+  font-size: 10px;
+}
+
 .manager-dashboard__interventions,
 .manager-dashboard__services {
   display: grid;
@@ -1485,6 +1519,18 @@
 
   .manager-work-orders__item {
     flex-wrap: wrap;
+  }
+
+  .manager-overview__list article {
+    flex-wrap: wrap;
+  }
+
+  .manager-overview__list article > span:nth-child(2) {
+    flex-basis: calc(100% - 28px);
+  }
+
+  .manager-overview__list .manager-work-orders__status {
+    margin-left: 21px;
   }
 
   .manager-work-orders__copy {
