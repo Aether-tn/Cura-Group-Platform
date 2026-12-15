@@ -22,13 +22,12 @@ export default function AdminUserAccessPanel({
   const [roleId, setRoleId] = useState('');
 
   const rolesQuery = useQuery({
-    queryKey: [...adminIdentityQueryKey(tenantId), 'active-roles'],
+    queryKey: [...adminIdentityQueryKey(tenantId), 'roles'],
     queryFn: () =>
       identityAdminApi.listRoles({
         page: 1,
         limit: 100,
         sort: 'code:asc',
-        isActive: true,
       }),
   });
   const userRolesQuery = useQuery({
@@ -65,8 +64,11 @@ export default function AdminUserAccessPanel({
   const effectivePermissions = effectivePermissionsQuery.data ?? [];
 
   return (
-    <div className="admin-user-detail__desktop-grid grid gap-4 lg:grid-cols-2">
-      <section className="space-y-3" aria-labelledby="admin-user-roles-title">
+    <div className="admin-user-access grid gap-4 lg:grid-cols-2">
+      <section
+        className="admin-user-access__section space-y-3"
+        aria-labelledby="admin-user-roles-title"
+      >
         <h4 id="admin-user-roles-title" className="text-sm font-semibold">
           {t('identity.dashboard.admin.access.assignedRoles')}
         </h4>
@@ -88,6 +90,7 @@ export default function AdminUserAccessPanel({
             {assignableRoles.map((role) => (
               <option key={role.id} value={role.id}>
                 {role.label} ({role.code})
+                {!role.isActive ? ` — ${t('identity.dashboard.admin.inactive')}` : ''}
               </option>
             ))}
           </select>
@@ -143,10 +146,22 @@ export default function AdminUserAccessPanel({
         />
       </section>
 
-      <section className="space-y-3" aria-labelledby="admin-user-permissions-title">
-        <h4 id="admin-user-permissions-title" className="text-sm font-semibold">
-          {t('identity.dashboard.admin.access.effectivePermissions')}
-        </h4>
+      <section
+        className="admin-user-access__section admin-user-access__permissions space-y-3"
+        aria-labelledby="admin-user-permissions-title"
+      >
+        <div className="admin-user-access__section-header">
+          <h4 id="admin-user-permissions-title" className="text-sm font-semibold">
+            {t('identity.dashboard.admin.access.effectivePermissions')}
+          </h4>
+          {effectivePermissions.length > 0 && (
+            <span className="admin-user-access__count">
+              {t('identity.dashboard.admin.access.permissionCount', {
+                count: effectivePermissions.length,
+              })}
+            </span>
+          )}
+        </div>
         <p className="text-sm text-muted-foreground">
           {t('identity.dashboard.admin.access.effectivePermissionsDescription')}
         </p>
@@ -155,17 +170,27 @@ export default function AdminUserAccessPanel({
             {t('common.loading')}
           </p>
         ) : effectivePermissions.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {effectivePermissions.map((permission) => (
-              <li
-                key={permission.id}
-                className="rounded-full border border-border bg-background px-2.5 py-1 text-xs"
-                title={permission.description}
-              >
-                {permission.resource}.{permission.action}
-              </li>
-            ))}
-          </ul>
+          <>
+            {effectivePermissions.length > 4 && (
+              <p className="admin-user-access__scroll-hint" role="note">
+                {t('identity.dashboard.admin.access.scrollPermissions')}
+              </p>
+            )}
+            <ul
+              className="admin-user-access__permission-list"
+              aria-label={t('identity.dashboard.admin.access.effectivePermissions')}
+            >
+              {effectivePermissions.map((permission) => (
+                <li key={permission.id}>
+                  <span className="admin-user-access__permission-name">
+                    <strong>{permission.resource}</strong>
+                    <span>{permission.action}</span>
+                  </span>
+                  <p>{permission.description}</p>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="text-sm text-muted-foreground">
             {t('identity.dashboard.admin.access.noEffectivePermissions')}

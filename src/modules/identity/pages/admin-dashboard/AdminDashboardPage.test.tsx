@@ -488,6 +488,30 @@ describe('AdminDashboardPage', () => {
         action: 'READ',
         description: 'Read properties',
       },
+      {
+        id: 'permission-id-2',
+        resource: 'PROPERTIES',
+        action: 'CREATE',
+        description: 'Create properties',
+      },
+      {
+        id: 'permission-id-3',
+        resource: 'WORK_ORDERS',
+        action: 'READ',
+        description: 'Read work orders',
+      },
+      {
+        id: 'permission-id-4',
+        resource: 'WORK_ORDERS',
+        action: 'UPDATE',
+        description: 'Update work orders',
+      },
+      {
+        id: 'permission-id-5',
+        resource: 'USERS',
+        action: 'READ',
+        description: 'Read users',
+      },
     ]);
     identityAdminApiMocks.listRoles.mockResolvedValue({
       success: true,
@@ -510,8 +534,17 @@ describe('AdminDashboardPage', () => {
           createdAt: '2026-12-01T10:00:00.000Z',
           updatedAt: '2026-12-01T10:00:00.000Z',
         },
+        {
+          id: 'manager-role-id',
+          code: 'MANAGER',
+          label: 'Manager',
+          isActive: false,
+          tenantId: 'tenant-id',
+          createdAt: '2026-12-01T10:00:00.000Z',
+          updatedAt: '2026-12-15T08:53:40.000Z',
+        },
       ],
-      meta: { pagination: { page: 1, limit: 100, total: 2, totalPages: 1 } },
+      meta: { pagination: { page: 1, limit: 100, total: 3, totalPages: 1 } },
     });
     identityAdminApiMocks.assignUserRole.mockResolvedValue({
       id: 'new-assignment-id',
@@ -534,7 +567,19 @@ describe('AdminDashboardPage', () => {
 
     const userDetail = await screen.findByRole('region', { name: 'new.user@example.com' });
     expect(within(userDetail).getByText('Property manager')).toBeInTheDocument();
-    expect(within(userDetail).getByText('PROPERTIES.READ')).toBeInTheDocument();
+    expect(
+      within(userDetail).getByRole('list', {
+        name: 'identity.dashboard.admin.access.effectivePermissions',
+      })
+    ).toHaveTextContent('PROPERTIES');
+    expect(within(userDetail).getByRole('note')).toHaveTextContent(
+      'identity.dashboard.admin.access.scrollPermissions'
+    );
+    expect(
+      within(userDetail).getByRole('option', {
+        name: 'Manager (MANAGER) — identity.dashboard.admin.inactive',
+      })
+    ).toBeInTheDocument();
 
     fireEvent.change(
       within(userDetail).getByLabelText('identity.dashboard.admin.access.selectRole'),

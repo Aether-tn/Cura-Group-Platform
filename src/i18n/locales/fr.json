@@ -205,6 +205,8 @@
           "noAssignedRoles": "Aucun rôle attribué.",
           "effectivePermissions": "Permissions effectives",
           "effectivePermissionsDescription": "Permissions accordées par les rôles assignés.",
+          "permissionCount": "{{count}} permission(s)",
+          "scrollPermissions": "Faites défiler pour voir toutes les permissions",
           "noEffectivePermissions": "Aucune permission effective.",
           "createRole": "Créer un rôle",
           "roleCode": "Code du rôle",

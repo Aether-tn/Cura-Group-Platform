@@ -779,144 +779,113 @@
     color: #16814b;
   }
 
-  .admin-user-detail__mobile {
+  .admin-user-access {
     display: grid;
     gap: 12px;
   }
 
-  .admin-user-detail__roles,
-  .admin-user-detail__permissions {
-    display: block;
+  .admin-user-access__section {
     overflow: hidden;
     border: 1px solid #e5e9e4;
     border-radius: 16px;
     background: #fff;
+    padding: 13px;
   }
 
-  .admin-user-detail__roles h4,
-  .admin-user-detail__permissions h4 {
+  .admin-user-access__section h4 {
     margin: 0;
-    padding: 12px 13px 0;
-    font-size: 12px;
+    font-size: 13px;
   }
 
-  .admin-user-detail__roles > div {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px 13px 13px;
-  }
-
-  .admin-user-detail__roles button {
-    min-height: 34px;
-    border: 1px solid #dfe6e1;
-    border-radius: 999px;
-    background: #fff;
-    color: #47574f;
-    font: inherit;
-    font-size: 10px;
-    font-weight: 650;
-  }
-
-  .admin-user-detail__roles button.is-selected {
-    border-color: #126b57;
-    background: #126b57;
-    color: #fff;
-  }
-
-  .admin-user-detail__permissions > p {
-    margin: 3px 0 0;
-    padding: 0 13px 10px;
-    color: #74817a;
-    font-size: 9px;
-  }
-
-  .admin-user-detail__permissions ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .admin-user-detail__permissions li {
+  .admin-user-access__section-header {
     display: flex;
-    min-height: 48px;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 13px;
-    border-top: 1px solid #edf0ed;
+    gap: 8px;
   }
 
-  .admin-user-detail__permissions li > span:first-child {
-    display: grid;
-    min-width: 0;
-    gap: 2px;
+  .admin-user-access__count {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e2f4e9;
+    color: #126b57;
+    font-size: 9px;
+    font-weight: 700;
   }
 
-  .admin-user-detail__permissions strong {
-    overflow: hidden;
+  .admin-user-access__permissions > p {
+    margin: 0;
     font-size: 10px;
+  }
+
+  .admin-user-access__permissions > p.admin-user-access__scroll-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #126b57;
+    font-weight: 700;
+  }
+
+  .admin-user-access__permissions > p.admin-user-access__scroll-hint::before {
+    content: '↓';
+    font-size: 14px;
+  }
+
+  .admin-user-access__permission-list {
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid #edf0ed;
+    border-radius: 12px;
+    background: #fafbfa;
+    list-style: none;
+    overscroll-behavior: contain;
+    scrollbar-color: #9eb9af transparent;
+  }
+
+  .admin-user-access__permission-list li {
+    display: grid;
+    gap: 5px;
+    padding: 11px 12px;
+    border-bottom: 1px solid #edf0ed;
+  }
+
+  .admin-user-access__permission-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-user-access__permission-name {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .admin-user-access__permission-name strong {
+    overflow: hidden;
+    color: #1f3029;
+    font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .admin-user-detail__permissions small {
-    color: #74817a;
-    font-size: 9px;
-  }
-
-  .admin-user-detail__switch {
-    position: relative;
-    width: 38px;
-    height: 21px;
+  .admin-user-access__permission-name span {
     flex: 0 0 auto;
+    padding: 2px 7px;
     border-radius: 999px;
-    background: #126b57;
-  }
-
-  .admin-user-detail__switch > span {
-    position: absolute;
-    top: 3px;
-    left: 20px;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
-  }
-
-  .admin-user-detail__permission-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 13px;
-    border-top: 1px solid #edf0ed;
-  }
-
-  .admin-user-detail__permission-pagination button {
-    min-height: 30px;
-    padding: 4px 9px;
-    border: 1px solid #dfe6e1;
-    border-radius: 999px;
-    background: #fff;
-    color: #47574f;
-    font: inherit;
+    background: #e7f1ed;
+    color: #126b57;
     font-size: 9px;
-    font-weight: 650;
+    font-weight: 700;
   }
 
-  .admin-user-detail__permission-pagination button:disabled {
-    opacity: 0.45;
-  }
-
-  .admin-user-detail__permission-pagination span {
+  .admin-user-access__permission-list li > p {
+    margin: 0;
     color: #74817a;
-    font-size: 9px;
-  }
-
-  .admin-user-detail__permissions > p.admin-user-detail__empty {
-    padding: 12px 13px;
+    font-size: 10px;
+    line-height: 1.45;
   }
 
   .admin-user-detail__mobile-actions {

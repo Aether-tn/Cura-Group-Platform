@@ -205,6 +205,8 @@
           "noAssignedRoles": "لم يتم تعيين أي دور.",
           "effectivePermissions": "الأذونات الفعلية",
           "effectivePermissionsDescription": "الأذونات الممنوحة بواسطة الأدوار المعينة.",
+          "permissionCount": "{{count}} إذن/أذونات",
+          "scrollPermissions": "مرّر لرؤية جميع الأذونات",
           "noEffectivePermissions": "لا توجد أذونات فعلية.",
           "createRole": "إنشاء دور",
           "roleCode": "رمز الدور",
