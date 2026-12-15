@@ -323,6 +323,9 @@ describe('ManagerDashboardPage', () => {
   it('creates a draft work order for the selected property', async () => {
     renderManager('/manager/dashboard/interventions');
 
+    expect(
+      screen.queryByRole('region', { name: 'Statistiques des ordres de travail' })
+    ).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Créer un ordre' }));
     await screen.findByRole('option', { name: /Villa des Oliviers/ });
     fireEvent.change(screen.getByLabelText('Bien immobilier'), {

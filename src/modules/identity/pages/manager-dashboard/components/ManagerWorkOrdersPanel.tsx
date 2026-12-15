@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, Check, ClipboardList, Plus, Users, X } from 'lucide-react';
+import { CalendarDays, Plus, X } from 'lucide-react';
 import { propertiesApi } from '@/api/properties.api';
 import {
   type WorkOrder,
@@ -82,14 +82,6 @@ export default function ManagerWorkOrdersPanel({
   const ordersQuery = useQuery({
     queryKey: [...orderQueryKey, 'list'],
     queryFn: () => workOrdersApi.list({ page: 1, limit: 100, sort: 'createdAt:desc' }),
-  });
-  const draftsQuery = useQuery({
-    queryKey: [...orderQueryKey, 'count', 'DRAFT'],
-    queryFn: () => workOrdersApi.list({ page: 1, limit: 1, status: 'DRAFT' }),
-  });
-  const inProgressQuery = useQuery({
-    queryKey: [...orderQueryKey, 'count', 'IN_PROGRESS'],
-    queryFn: () => workOrdersApi.list({ page: 1, limit: 1, status: 'IN_PROGRESS' }),
   });
   const scheduleQuery = useQuery({
     queryKey: [...orderQueryKey, 'schedule', dateRange.from],
@@ -227,50 +219,10 @@ export default function ManagerWorkOrdersPanel({
   const tasks = tasksQuery.data?.data ?? [];
   const assignments = assignmentsQuery.data ?? [];
   const propertyById = new Map(properties.map((property) => [property.id, property]));
-  const queryError =
-    ordersQuery.error ?? draftsQuery.error ?? inProgressQuery.error ?? scheduleQuery.error;
+  const queryError = ordersQuery.error ?? scheduleQuery.error;
 
   return (
     <>
-      <section className="manager-dashboard__stats" aria-label="Statistiques des ordres de travail">
-        <article>
-          <span className="manager-dashboard__stat-icon manager-dashboard__stat-icon--green">
-            <ClipboardList size={18} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{ordersQuery.data?.meta?.pagination?.total ?? '—'}</strong>
-            <small>Ordres de travail</small>
-          </span>
-        </article>
-        <article>
-          <span className="manager-dashboard__stat-icon manager-dashboard__stat-icon--orange">
-            <CalendarDays size={18} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{draftsQuery.data?.meta?.pagination?.total ?? '—'}</strong>
-            <small>Brouillons à planifier</small>
-          </span>
-        </article>
-        <article>
-          <span className="manager-dashboard__stat-icon manager-dashboard__stat-icon--blue">
-            <Users size={18} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{inProgressQuery.data?.meta?.pagination?.total ?? '—'}</strong>
-            <small>Interventions en cours</small>
-          </span>
-        </article>
-        <article>
-          <span className="manager-dashboard__stat-icon manager-dashboard__stat-icon--purple">
-            <Check size={18} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{scheduleQuery.data?.length ?? '—'}</strong>
-            <small>Éléments planifiés cette semaine</small>
-          </span>
-        </article>
-      </section>
-
       <section className="manager-dashboard__panel manager-work-orders" id="manager-interventions">
         <div className="manager-dashboard__section-heading">
           <div>
