@@ -6,10 +6,9 @@
    its technical role. A new "properties" feature gets a folder, not a
    file scattered across `hooks/`, `services/`, `types/`.
 2. **Single responsibility per folder.** `lib/` is infrastructure,
-   `utils/` is pure functions, `api/` is HTTP clients. Each has one job.
-3. **Explicit boundaries.** Cross-module imports go through the target
-   module's `index.ts`. Never reach into `modules/x/pages/Foo` from
-   `modules/y`.
+   `utils/` is pure functions, `services/` is HTTP clients. Each has one job.
+3. **Explicit boundaries.** Cross-feature imports go through the target
+   feature's `index.ts`. Never reach into another feature's internals.
 4. **Server state ≠ client state.** API data lives in TanStack Query's
    cache. Zustand holds auth and tenant only.
 5. **Wire format matches the backend.** Types in `src/types/` mirror
@@ -19,46 +18,38 @@
 
 | Folder                  | Purpose                                               |
 | ----------------------- | ----------------------------------------------------- |
-| `src/modules/*`         | Domain code — one folder per bounded context          |
+| `src/app`               | App setup, router, providers, global store, i18n      |
+| `src/pages`             | Thin route-level components that compose features     |
+| `src/features/*`        | Self-contained business features and dashboards       |
 | `src/components/ui`     | Design-system primitives (no domain knowledge)        |
 | `src/components/common` | Reusable widgets (may use `ui/`)                      |
-| `src/components/layout` | App shell (Header, Sidebar, Layout)                   |
-| `src/api`               | **Cross-module** HTTP clients (auth, shared lookups)  |
+| `src/hooks`             | Shared hooks                                          |
 | `src/lib`               | Infrastructure: `http.ts`, `env.ts`, `queryClient.ts` |
-| `src/hooks`             | Global hooks used by 3+ modules                       |
-| `src/store`             | Global Zustand stores (auth today)                    |
-| `src/routes`            | Route tree composition                                |
-| `src/i18n`              | i18next setup + locale files                          |
+| `src/services`          | API clients and endpoint functions                    |
 | `src/utils`             | Pure functions (`cn`, `formatDate`, `statusStyles`)   |
-| `src/types`             | Types used by 3+ modules                              |
-| `src/pages/`            | App-level pages such as landing and not-found         |
+| `src/types`             | Shared TypeScript types                               |
+| `src/constants`         | App-wide constants                                    |
+| `src/assets`            | Images, fonts, and icons                              |
+| `src/styles`            | Global styles, themes, and variables                  |
 
-## Module shape
+## Feature shape
 
-Every module follows this layout. Folders that don't apply are omitted.
+Every feature follows this layout. Folders that don't apply are omitted.
 
 ```
-modules/<domain>/
-├── components/      # Domain-specific components
-├── pages/           # One folder per route-level page
-│   └── <page>/
-│       ├── components/  # Components used only by this page
-│       ├── hooks/       # Page-specific hooks, when needed
-│       ├── services/    # Page-specific orchestration, when needed
-│       ├── types/       # Page-specific types, when needed
-│       └── *.tsx        # Page entry point and colocated tests/styles
-├── hooks/           # Module hooks (TanStack Query + UI)
-├── api/             # Module HTTP clients
-├── store.ts         # Module Zustand slice (only if needed)
-├── types.ts         # Domain types
+features/<feature>/
+├── components/      # Feature-specific components
+├── hooks/           # Feature-specific hooks
+├── api.ts           # Feature API re-exports, when needed
+├── types.ts         # Feature types
 ├── routes.tsx       # RouteObject[] exports
-├── index.ts         # Public barrel — the module's only surface
+├── index.ts         # Public barrel — the feature's only surface
 └── README.md        # One-paragraph scope description
 ```
 
 ## Route composition
 
-`src/routes/index.tsx` composes route arrays exported by each module.
+`src/app/router.tsx` composes route arrays exported by each feature.
 Most protected routes are nested under `<Layout />`; standalone protected
 routes that render their own shell are guarded separately. Public routes
 live outside the protected groups. To add a module, create the folder
@@ -76,7 +67,7 @@ the backend exposes authoritative permissions.
 ## API and security boundaries
 
 - Use the shared `api` client from `src/lib/http.ts`; do not create feature-level Axios instances.
-- Keep endpoint functions in their domain module's `api/` folder and use typed request/response payloads that match the backend contract.
+- Keep endpoint functions in `src/services/` and use typed request/response payloads that match the backend contract.
 - The client adds bearer and tenant headers only to URLs under the configured API base path; it normalizes errors to `ApiError`, times requests out, and retries a `401` once after a shared refresh.
 - Use TanStack Query for server data and clear its cache when sessions change or end to prevent cross-user/tenant data reuse.
 - Do not treat client-side guards, hidden controls, or tenant headers as authorization. The backend must verify the session, permissions, tenant membership, and ownership on every request.
@@ -89,7 +80,7 @@ the backend exposes authoritative permissions.
 | Kind                | Lives in             | Example               |
 | ------------------- | -------------------- | --------------------- |
 | Server state        | TanStack Query       | list of properties    |
-| Global client state | `src/store/`         | auth token, tenant    |
+| Global client state | `src/app/store.ts`   | auth token, tenant    |
 | Module client state | `modules/x/store.ts` | filters, selected tab |
 | Component state     | `useState`           | modal open            |
 

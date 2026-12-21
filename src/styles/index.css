@@ -1,0 +1,252 @@
+@import 'tailwindcss';
+@import './brands/curagroupe.css';
+@import './legacy/manager-dashboard.css';
+@import './legacy/admin-dashboard.css';
+@import './legacy/worker-dashboard.css';
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-ExtraLight.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-Light.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-Medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-SemiBold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-ExtraLightItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 200;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-LightItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-Italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-MediumItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-SemiBoldItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-BoldItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/static/PlusJakartaSans-ExtraBoldItalic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-primary-900: var(--cg-primary-900);
+  --color-primary-700: var(--cg-primary-700);
+  --color-primary-600: var(--cg-primary-600);
+  --color-primary-650: var(--cg-primary-650);
+  --color-primary-100: var(--cg-primary-100);
+  --color-primary-50: var(--cg-primary-50);
+  --color-accent: var(--cg-accent);
+  --color-on-accent: var(--cg-on-accent);
+  --color-logo-cream: var(--cg-logo-cream);
+  --color-bg-page: var(--cg-bg-page);
+  --color-bg-login: var(--cg-bg-login);
+  --color-bg-subtle: var(--cg-bg-subtle);
+  --color-border-strong: var(--cg-border-strong);
+  --color-text: var(--cg-text);
+  --color-text-muted: var(--cg-text-muted);
+  --color-text-subtle: var(--cg-text-subtle);
+  --color-text-disabled: var(--cg-text-disabled);
+  --color-success: var(--cg-success);
+  --color-success-bg: var(--cg-success-bg);
+  --color-info: var(--cg-info);
+  --color-info-bg: var(--cg-info-bg);
+  --color-warning: var(--cg-warning);
+  --color-warning-bg: var(--cg-warning-bg);
+  --color-danger: var(--cg-danger);
+  --color-danger-bg: var(--cg-danger-bg);
+  --color-dot-urgent: var(--cg-dot-urgent);
+  --color-dot-done: var(--cg-dot-done);
+  --color-dot-progress: var(--cg-dot-progress);
+  --color-dot-todo: var(--cg-dot-todo);
+  --color-role-admin-bg: var(--cg-role-admin-bg);
+  --color-role-admin-fg: var(--cg-role-admin-fg);
+  --color-role-manager-bg: var(--cg-role-manager-bg);
+  --color-role-manager-fg: var(--cg-role-manager-fg);
+  --color-role-supervisor-bg: var(--cg-role-supervisor-bg);
+  --color-role-supervisor-fg: var(--cg-role-supervisor-fg);
+  --color-role-worker-bg: var(--cg-role-worker-bg);
+  --color-role-worker-fg: var(--cg-role-worker-fg);
+  --color-role-client-bg: var(--cg-role-client-bg);
+  --color-role-client-fg: var(--cg-role-client-fg);
+  --radius-card: var(--cg-radius-card);
+  --radius-input: var(--cg-radius-input);
+  --radius-sm: var(--cg-radius-sm);
+  --shadow-card: var(--cg-shadow-card);
+  --shadow-nav: var(--cg-shadow-nav);
+  --shadow-cta: var(--cg-shadow-cta);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: var(--cg-white);
+  --color-card-foreground: var(--cg-text);
+  --color-popover: var(--cg-white);
+  --color-popover-foreground: var(--cg-text);
+  --color-primary: var(--cg-primary-700);
+  --color-primary-foreground: var(--cg-white);
+  --color-secondary: var(--cg-bg-subtle);
+  --color-secondary-foreground: var(--cg-text);
+  --color-muted: var(--cg-bg-subtle);
+  --color-muted-foreground: var(--cg-text-muted);
+  --color-accent-foreground: var(--cg-on-accent);
+  --color-destructive: var(--cg-danger);
+  --color-destructive-foreground: var(--cg-white);
+  --color-border: var(--cg-border);
+  --color-input: var(--cg-border-strong);
+  --color-ring: var(--cg-primary-700);
+}
+
+@layer base {
+  :root {
+    --background: 42 29% 97%;
+    --foreground: 160 21% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 21% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 21% 13%;
+    --primary: 166 39% 25%;
+    --primary-foreground: 42 29% 97%;
+    --secondary: 42 24% 92%;
+    --secondary-foreground: 160 21% 18%;
+    --muted: 42 20% 94%;
+    --muted-foreground: 160 9% 42%;
+    --accent: 83 46% 83%;
+    --accent-foreground: 160 21% 18%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 38 16% 84%;
+    --input: 38 16% 84%;
+    --ring: 166 39% 25%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 164 23% 10%;
+    --foreground: 42 29% 95%;
+    --card: 164 22% 13%;
+    --card-foreground: 42 29% 95%;
+    --popover: 164 22% 13%;
+    --popover-foreground: 42 29% 95%;
+    --primary: 160 34% 57%;
+    --primary-foreground: 164 28% 10%;
+    --secondary: 164 20% 18%;
+    --secondary-foreground: 42 29% 95%;
+    --muted: 164 20% 18%;
+    --muted-foreground: 160 12% 68%;
+    --accent: 80 24% 28%;
+    --accent-foreground: 42 29% 95%;
+    --destructive: 0 62.8% 35%;
+    --destructive-foreground: 42 29% 95%;
+    --border: 164 15% 24%;
+    --input: 164 15% 24%;
+    --ring: 160 34% 57%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+@keyframes cura-arrive {
+  from {
+    opacity: 0.65;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

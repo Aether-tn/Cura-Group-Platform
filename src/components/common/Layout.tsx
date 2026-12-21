@@ -13,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/app/store';
 import { getWorkerDashboardCode } from '@/utils/workerDashboard';
 import { LanguageSwitcher } from './LanguageSwitcher';
 

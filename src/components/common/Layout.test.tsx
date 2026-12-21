@@ -11,7 +11,7 @@ const { mockAuthState } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/store/authStore', () => ({
+vi.mock('@/app/store', () => ({
   useAuthStore: (selector: (state: typeof mockAuthState) => unknown) => selector(mockAuthState),
 }));
 

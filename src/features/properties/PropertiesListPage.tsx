@@ -1,0 +1,444 @@
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Building2, MapPin, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  propertiesApi,
+  type ActiveProperty,
+  type CreatePropertyInput,
+  type UpdatePropertyInput,
+} from '@/services/properties.api';
+import { ApiError } from '@/lib/http';
+import PropertyLocationsSection from './components/PropertyLocationsSection';
+import FormField from '@/components/ui/FormField';
+import { formControlClass, formTextareaClass, listSearchClass } from '@/components/ui/formStyles';
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof ApiError || error instanceof Error) return error.message;
+  return 'Une erreur est survenue. Veuillez réessayer.';
+}
+
+export default function PropertiesListPage() {
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<ActiveProperty | 'create' | null>(null);
+
+  function openPropertyLocations(property: ActiveProperty) {
+    setEditingProperty(property);
+    requestAnimationFrame(() => {
+      document
+        .getElementById('property-locations')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  const propertiesQuery = useQuery({
+    queryKey: ['properties', page, search, includeArchived],
+    queryFn: () =>
+      propertiesApi.list({
+        page,
+        limit: 20,
+        sort: 'reference:asc',
+        search: search.trim() || undefined,
+        includeArchived,
+      }),
+  });
+  const typesQuery = useQuery({
+    queryKey: ['property-types'],
+    queryFn: () => propertiesApi.listTypes({ page: 1, limit: 100, isActive: true }),
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: (input: CreatePropertyInput | UpdatePropertyInput) =>
+      editingProperty && editingProperty !== 'create'
+        ? propertiesApi.update(editingProperty.id, input)
+        : propertiesApi.create(input as CreatePropertyInput),
+    onSuccess: async () => {
+      toast.success(editingProperty === 'create' ? 'Bien créé.' : 'Bien mis à jour.');
+      setEditingProperty(null);
+      await queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+  const archiveMutation = useMutation({
+    mutationFn: propertiesApi.archive,
+    onSuccess: async () => {
+      toast.success('Bien archivé.');
+      await queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+  const activateMutation = useMutation({
+    mutationFn: propertiesApi.activate,
+    onSuccess: async () => {
+      toast.success('Bien restauré.');
+      await queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+  const geocodePropertyMutation = useMutation({
+    mutationFn: propertiesApi.geocodeProperty,
+    onSuccess: async (geocodedProperty) => {
+      toast.success(`Bien géocodé : ${geocodedProperty.latitude}, ${geocodedProperty.longitude}`);
+      await queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+
+  function submitProperty(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get('name') ?? '').trim();
+    const propertyTypeId = String(form.get('propertyTypeId') ?? '');
+
+    if (editingProperty === 'create') {
+      const input: CreatePropertyInput = {
+        reference: String(form.get('reference') ?? '')
+          .trim()
+          .toUpperCase(),
+        name,
+        propertyTypeId,
+        description: String(form.get('description') ?? '').trim() || undefined,
+        address: String(form.get('address') ?? '').trim() || undefined,
+        isActive: true,
+      };
+      const latitude = String(form.get('latitude') ?? '').trim();
+      const longitude = String(form.get('longitude') ?? '').trim();
+      if (latitude) input.latitude = Number(latitude);
+      if (longitude) input.longitude = Number(longitude);
+      saveMutation.mutate(input);
+      return;
+    }
+
+    if (editingProperty) {
+      const input: UpdatePropertyInput = {
+        name,
+        propertyTypeId,
+        description: String(form.get('description') ?? '').trim() || null,
+        address: String(form.get('address') ?? '').trim() || null,
+        latitude: String(form.get('latitude') ?? '').trim() ? Number(form.get('latitude')) : null,
+        longitude: String(form.get('longitude') ?? '').trim()
+          ? Number(form.get('longitude'))
+          : null,
+      };
+      saveMutation.mutate(input);
+    }
+  }
+
+  const properties = propertiesQuery.data?.data ?? [];
+  const propertyTypes = typesQuery.data?.data ?? [];
+  const pagination = propertiesQuery.data?.meta?.pagination;
+  const mutationError =
+    saveMutation.error ??
+    archiveMutation.error ??
+    activateMutation.error ??
+    geocodePropertyMutation.error;
+
+  return (
+    <section className="mx-auto w-full max-w-5xl">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Gestion immobilière
+          </span>
+          <h1 className="mt-1 text-2xl font-semibold">Biens</h1>
+        </div>
+        <button
+          type="button"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          onClick={() => setEditingProperty('create')}
+        >
+          <Plus size={16} aria-hidden="true" />
+          Ajouter un bien
+        </button>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <input
+          className={listSearchClass}
+          type="search"
+          value={search}
+          placeholder="Rechercher un bien"
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+        />
+        <label className="inline-flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={includeArchived}
+            onChange={(event) => {
+              setIncludeArchived(event.target.checked);
+              setPage(1);
+            }}
+          />
+          Afficher les biens archivés
+        </label>
+      </div>
+
+      {mutationError && (
+        <p className="mb-3 text-sm text-destructive" role="alert">
+          {getErrorMessage(mutationError)}
+        </p>
+      )}
+      {propertiesQuery.isPending ? (
+        <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+          Chargement des biens…
+        </p>
+      ) : propertiesQuery.isError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {getErrorMessage(propertiesQuery.error)}
+        </p>
+      ) : properties.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+          Aucun bien trouvé.
+        </p>
+      ) : (
+        <div className="grid gap-3">
+          {properties.map((property) => (
+            <article
+              key={property.id}
+              className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary sm:row-start-1">
+                <Building2 size={18} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <strong className="block truncate text-sm">{property.name}</strong>
+                <small className="block break-words text-muted-foreground">
+                  {property.reference}
+                </small>
+                {property.address && (
+                  <small className="block break-words text-muted-foreground">
+                    {property.address}
+                  </small>
+                )}
+                {property.archivedAt && (
+                  <small className="block text-muted-foreground">Archivé</small>
+                )}
+              </span>
+              <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
+                <button
+                  type="button"
+                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  onClick={() => setEditingProperty(property)}
+                >
+                  <Pencil size={14} aria-hidden="true" />
+                  Modifier
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  onClick={() => openPropertyLocations(property)}
+                >
+                  <Building2 size={14} aria-hidden="true" />
+                  Localisations
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  disabled={geocodePropertyMutation.isPending}
+                  onClick={() => geocodePropertyMutation.mutate(property.id)}
+                >
+                  <MapPin size={14} aria-hidden="true" />
+                  Géocoder
+                </button>
+                {property.archivedAt ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                    disabled={activateMutation.isPending}
+                    onClick={() => activateMutation.mutate(property.id)}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    Restaurer
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold text-destructive"
+                    disabled={archiveMutation.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Archiver le bien « ${property.name} » ?`)) {
+                        archiveMutation.mutate(property.id);
+                      }
+                    }}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                    Archiver
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between">
+          <button
+            type="button"
+            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            Précédent
+          </button>
+          <span className="text-sm text-muted-foreground">
+            Page {page} sur {pagination.totalPages}
+          </span>
+          <button
+            type="button"
+            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            disabled={page >= pagination.totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Suivant
+          </button>
+        </div>
+      )}
+
+      {editingProperty && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-2 sm:p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="property-form-title"
+            className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-xl border border-border bg-card p-3 sm:max-h-[90vh] sm:p-5"
+          >
+            <header className="mb-4 flex items-center justify-between">
+              <h2 id="property-form-title" className="text-lg font-semibold">
+                {editingProperty === 'create' ? 'Ajouter un bien' : 'Modifier le bien'}
+              </h2>
+              <button
+                type="button"
+                aria-label="Fermer"
+                className="grid h-9 w-9 place-items-center rounded-md border border-border"
+                onClick={() => setEditingProperty(null)}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            </header>
+            <form className="grid gap-3" onSubmit={submitProperty}>
+              {editingProperty === 'create' && (
+                <FormField className="grid gap-1 text-sm font-medium" label="Référence">
+                  <input
+                    name="reference"
+                    required
+                    minLength={2}
+                    maxLength={50}
+                    className={formControlClass}
+                  />
+                </FormField>
+              )}
+              <FormField className="grid gap-1 text-sm font-medium" label="Nom">
+                <input
+                  name="name"
+                  required
+                  minLength={2}
+                  maxLength={150}
+                  defaultValue={editingProperty === 'create' ? '' : editingProperty.name}
+                  className={formControlClass}
+                />
+              </FormField>
+              <FormField className="grid gap-1 text-sm font-medium" label="Type de bien">
+                <select
+                  name="propertyTypeId"
+                  required
+                  defaultValue={editingProperty === 'create' ? '' : editingProperty.propertyTypeId}
+                  className={formControlClass}
+                  disabled={typesQuery.isPending}
+                >
+                  <option value="">Sélectionner un type</option>
+                  {propertyTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField className="grid gap-1 text-sm font-medium" label="Adresse">
+                <input
+                  name="address"
+                  maxLength={500}
+                  defaultValue={editingProperty === 'create' ? '' : (editingProperty.address ?? '')}
+                  className={formControlClass}
+                />
+              </FormField>
+              <FormField className="grid gap-1 text-sm font-medium" label="Description">
+                <textarea
+                  name="description"
+                  maxLength={500}
+                  rows={3}
+                  defaultValue={
+                    editingProperty === 'create' ? '' : (editingProperty.description ?? '')
+                  }
+                  className={formTextareaClass}
+                />
+              </FormField>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField className="grid gap-1 text-sm font-medium" label="Latitude">
+                  <input
+                    name="latitude"
+                    type="number"
+                    step="any"
+                    min="-90"
+                    max="90"
+                    defaultValue={
+                      editingProperty === 'create' ? '' : (editingProperty.latitude ?? '')
+                    }
+                    className={formControlClass}
+                  />
+                </FormField>
+                <FormField className="grid gap-1 text-sm font-medium" label="Longitude">
+                  <input
+                    name="longitude"
+                    type="number"
+                    step="any"
+                    min="-180"
+                    max="180"
+                    defaultValue={
+                      editingProperty === 'create' ? '' : (editingProperty.longitude ?? '')
+                    }
+                    className={formControlClass}
+                  />
+                </FormField>
+              </div>
+              <footer className="mt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  className="min-h-10 rounded-md border border-border px-4 text-sm"
+                  onClick={() => setEditingProperty(null)}
+                >
+                  Annuler
+                </button>
+                {editingProperty !== 'create' && (
+                  <button
+                    type="button"
+                    disabled={geocodePropertyMutation.isPending}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-4 text-sm"
+                    onClick={() => geocodePropertyMutation.mutate(editingProperty.id)}
+                  >
+                    <MapPin size={15} aria-hidden="true" />
+                    Géocoder le bien
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={saveMutation.isPending}
+                  className="min-h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
+                </button>
+              </footer>
+            </form>
+            {editingProperty !== 'create' && (
+              <div id="property-locations" className="mt-4">
+                <PropertyLocationsSection propertyId={editingProperty.id} />
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}

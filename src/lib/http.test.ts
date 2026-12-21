@@ -1,8 +1,8 @@
 import axios, { type AxiosAdapter, type AxiosResponse } from 'axios';
 import { afterEach, describe, expect, it } from 'vitest';
-import { authApi } from '@/api/auth.api';
-import { serviceCatalogApi } from '@/api/serviceCatalog.api';
-import { usersApi } from '@/api/users.api';
+import { authApi } from '@/services/auth.api';
+import { serviceCatalogApi } from '@/services/serviceCatalog.api';
+import { usersApi } from '@/services/users.api';
 import { api, ApiError, axiosInstance, setAuthGetter, setSessionRecoveryHandler } from '@/lib/http';
 
 describe('auth API transport', () => {

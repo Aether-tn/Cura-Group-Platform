@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/app/store';
 import RouteLoadingSkeleton from './RouteLoadingSkeleton';
 
 const PublicOnlyRoute = () => {

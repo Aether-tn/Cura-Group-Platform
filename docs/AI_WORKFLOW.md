@@ -50,34 +50,20 @@ Three phases per ticket:
 
 ```
 src/
-├── modules/                    # Domain modules — one folder per bounded context
-│   ├── identity/               # Login, Register, Dashboard, Home, Profile (stubs)
-│   ├── parties/                # Clients, owners, suppliers
-│   ├── properties/             # Buildings, units
-│   ├── services/               # Service catalogue
-│   ├── commercial/             # Sales, contracts, quotes
-│   ├── work-management/        # Interventions, scheduling
-│   ├── financial/              # Invoices, payments
-│   └── assets/                 # Equipment
-├── components/
-│   ├── ui/                     # Design-system primitives (Button, Input, Card, Label)
-│   ├── common/                 # Reusable widgets (Layout, LoadingSpinner, ProtectedRoute, LanguageSwitcher)
-│   └── layout/                 # App shell (future)
-├── api/                        # Cross-module HTTP clients (auth.api.ts today)
-├── lib/                        # Infrastructure
-│   ├── http.ts                 # axios instance + ApiError + auth getter
-│   ├── env.ts                  # Zod-validated Vite env
-│   ├── queryClient.ts          # TanStack Query client
-│   └── __tests__/env.test.ts
-├── store/                      # Global Zustand stores (auth)
-├── routes/                     # Route tree composition
-├── i18n/                       # react-i18next setup + locales/
-├── utils/                      # Pure helpers (cn, formatDate, statusStyles)
-├── types/                      # Types used by 3+ modules
-├── test/                       # Test setup (setup.ts, renderWithProviders)
-├── assets/
-├── App.tsx, main.tsx, index.css, vite-env.d.ts
-└── ...
+├── app/                        # App.tsx, router, providers, store, i18n
+├── pages/                      # Thin route-level pages
+├── features/                   # auth, admin/manager/client/worker dashboards, parties, properties, services
+├── components/                 # Shared reusable UI
+├── hooks/                      # Shared hooks
+├── lib/                        # http.ts, env.ts, queryClient.ts
+├── services/                   # API clients
+├── utils/                      # Pure helpers
+├── types/                      # Shared TypeScript types
+├── constants/                  # App-wide constants
+├── assets/                     # Images, fonts, icons
+├── styles/                     # Global styles and brand themes
+├── test/                       # Test setup
+└── main.tsx, vite-env.d.ts
 
 docs/
 ├── CONFIG.md
@@ -111,8 +97,8 @@ vercel.json                     # build + SPA rewrites + headers
 | Kind                | Where                            |
 | ------------------- | -------------------------------- |
 | Server state        | TanStack Query cache             |
-| Global client state | `src/store/` (auth today)        |
-| Module client state | `modules/<x>/store.ts` if needed |
+| Global client state | `src/app/store.ts` (auth today)  |
+| Feature client state | local feature state if needed   |
 | Component state     | `useState` / `useReducer`        |
 
 **Rule:** never put server data in Zustand. Never put local component
@@ -252,7 +238,7 @@ error states.
 ## 7. i18n
 
 - `fr` (default) + `ar` (placeholder, no RTL wiring yet)
-- Locale files in `src/i18n/locales/<lang>.json`
+- Locale files in `src/app/i18n/locales/<lang>.json`
 - **No literal French in `.tsx`** — everything through `t()`
 - **Code stays in English**
 - Key naming: `<module>.<section>.<purpose>`

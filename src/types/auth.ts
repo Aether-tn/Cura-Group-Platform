@@ -10,6 +10,14 @@ export interface WorkerTypeSummary {
   isActive: boolean;
 }
 
+export interface WorkerServiceSummary {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+}
+
 export interface User {
   id: string;
   tenantId: string;
@@ -19,6 +27,7 @@ export interface User {
   twoFactorEnabled: boolean;
   workerTypeId?: string | null;
   workerType?: WorkerTypeSummary | null;
+  services?: WorkerServiceSummary[];
   createdAt: string;
   updatedAt: string;
 }

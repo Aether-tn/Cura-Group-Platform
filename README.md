@@ -59,29 +59,27 @@ local mock database or API is bundled with the frontend.
 
 ```
 src/
-├── modules/                  # Domain modules — one folder per bounded context
-│   ├── identity/             # Tenant-scoped sign-in, dashboard, home, profile
-│   ├── parties/              # Clients, owners, suppliers
-│   ├── properties/           # Buildings, units
-│   ├── services/             # Service catalogue
-│   ├── commercial/           # Sales, contracts, quotes
-│   ├── work-management/      # Interventions, scheduling
-│   ├── financial/            # Invoices, payments
-│   └── assets/               # Equipment
-│       └── <each>: pages/, routes.tsx, index.ts, README.md
-├── components/
-│   ├── ui/                   # Design-system primitives
-│   ├── common/               # Layout, ProtectedRoute, LoadingSpinner, LanguageSwitcher
-│   └── layout/               # (reserved for the app shell once mockups land)
-├── api/                      # Cross-module HTTP clients (auth)
+├── app/                      # App setup: App, router, providers, store, i18n
+├── pages/                    # Thin route-level pages
+├── features/                 # Business features, including the four dashboards
+│   ├── auth/
+│   ├── admin-dashboard/
+│   ├── manager-dashboard/
+│   ├── client-dashboard/
+│   ├── worker-dashboard/
+│   ├── parties/
+│   ├── properties/
+│   └── services/
+├── components/               # Shared reusable UI
+├── hooks/                    # Shared hooks
 ├── lib/                      # http.ts, env.ts, queryClient.ts
-├── store/                    # Global Zustand stores (auth)
-├── routes/                   # Route tree composition
-├── i18n/                     # react-i18next setup + locales/
-├── utils/                    # cn, formatDate, statusStyles
-├── types/                    # Shared types (3+ modules)
-├── test/                     # Test setup
-└── ...
+├── services/                 # API clients
+├── utils/                    # Pure helpers
+├── types/                    # Shared TypeScript types
+├── constants/                # App-wide constants
+├── assets/                   # Images, fonts, icons
+├── styles/                   # Global styles and brand themes
+└── test/                     # Test setup
 
 docs/
 ├── AI_WORKFLOW.md
@@ -133,20 +131,19 @@ The only variable typically needing configuration:
 
 ## Architecture
 
-The app is **feature-first**. Each domain owns its own slice of the
-codebase. Cross-module imports go through the module's `index.ts` — the
-public barrel. A single `shared/` folder doesn't exist by design;
-instead, purpose-named folders (`lib/`, `utils/`, `hooks/`, `types/`,
-`api/`, `store/`) each have one job.
+The app is **feature-first**. Route pages stay thin and compose
+`features/`. Shared UI lives in `components/`. API clients live in
+`services/`, with infrastructure in `lib/` and global auth state in
+`app/store.ts`.
 
 State has four tiers:
 
-| Kind                | Where                              |
-| ------------------- | ---------------------------------- |
-| Server state        | TanStack Query cache               |
-| Global client state | `src/store/`                       |
-| Module client state | `modules/<x>/store.ts` (if needed) |
-| Component state     | `useState` / `useReducer`          |
+| Kind                | Where                         |
+| ------------------- | ----------------------------- |
+| Server state        | TanStack Query cache          |
+| Global client state | `src/app/store.ts`            |
+| Feature client state | local feature state if needed |
+| Component state     | `useState` / `useReducer`     |
 
 Full conventions in [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md) §3.
 

@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './index.css';
-import './i18n';
-import App from './App';
+import './styles/index.css';
+import './app/i18n';
+import App from './app/App';
 import { setAuthGetter, setSessionRecoveryHandler } from '@/lib/http';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/app/store';
 
 // Register the auth getter once, before any API call can happen.
 // This is what breaks the http.ts ⇄ authStore cycle.

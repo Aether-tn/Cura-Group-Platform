@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/app/store';
 import RouteLoadingSkeleton from './RouteLoadingSkeleton';
 
 interface ProtectedRouteProps {
