@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { serviceCatalogApi, type ServiceCatalogNode } from '@/services/serviceCatalog.api';
@@ -51,7 +52,10 @@ export default function AdminDashboardOverview({
   const serviceCounts = servicesQuery.data ? countServices(servicesQuery.data) : undefined;
 
   return (
-    <section className="admin-dashboard mx-auto w-full max-w-7xl space-y-7" id="admin-dashboard">
+    <section
+      className="admin-dashboard mx-auto w-full max-w-7xl space-y-7 max-md:grid max-md:min-h-svh max-md:gap-4 max-md:space-y-0 max-md:bg-[#f5f5f5] max-md:px-3.5 max-md:pt-[max(14px,env(safe-area-inset-top))] max-md:pb-[calc(92px+env(safe-area-inset-bottom))] max-md:text-[#171717] dark:max-md:bg-[#111111] dark:max-md:text-[#f4f4f4]"
+      id="admin-dashboard"
+    >
       <AdminOverviewHeader displayName={displayName} initials={initials} />
       <AdminOverviewMetrics
         totalUsers={usersQuery.data?.meta?.pagination?.total}
@@ -62,14 +66,11 @@ export default function AdminDashboardOverview({
       />
       <AdminOverviewShortcuts />
       {(usersQuery.isError || servicesQuery.isError) && (
-        <div
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-          role="alert"
-        >
+        <Card as="div" className="border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
           <p className="font-medium">{t('identity.dashboard.admin.loadError')}</p>
           {usersQuery.isError && <p className="mt-1">{usersQuery.error.message}</p>}
           {servicesQuery.isError && <p className="mt-1">{servicesQuery.error.message}</p>}
-        </div>
+        </Card>
       )}
       <AdminRecentUsers
         users={usersQuery.data?.data ?? []}

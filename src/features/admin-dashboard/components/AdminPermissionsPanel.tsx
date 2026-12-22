@@ -6,13 +6,10 @@ import { identityAdminApi } from '@/services/identityAdmin.api';
 import { useAuthStore } from '@/app/store';
 import { AdminError, AdminPagination } from './AdminIdentityConsole.shared';
 import FormField from '@/components/ui/FormField';
-
-import {
-  adminButtonClass,
-  adminIdentityQueryKey,
-  adminInputClass,
-  adminSecondaryButtonClass,
-} from './adminIdentityStyles';
+import { Button } from '@/components/ui/button';
+import { adminIdentityQueryKey } from './adminIdentityStyles';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 
 const pageSize = 5;
 
@@ -154,9 +151,7 @@ export default function AdminPermissionsPanel() {
             label={t('identity.dashboard.admin.access.resource')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
-              name="resource"
+            <Input name="resource"
               required
               minLength={2}
               maxLength={50}
@@ -169,9 +164,7 @@ export default function AdminPermissionsPanel() {
             label={t('identity.dashboard.admin.access.action')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
-              name="action"
+            <Input name="action"
               required
               minLength={2}
               maxLength={50}
@@ -184,9 +177,7 @@ export default function AdminPermissionsPanel() {
             label={t('identity.dashboard.admin.access.descriptionField')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
-              name="description"
+            <Input name="description"
               required
               minLength={2}
               maxLength={255}
@@ -196,11 +187,11 @@ export default function AdminPermissionsPanel() {
             {t('identity.dashboard.admin.access.permissionIsGlobal')}
           </p>
           <div className="sm:col-span-2">
-            <button className={adminButtonClass} type="submit" disabled={createMutation.isPending}>
+            <Button variant="primary" type="submit" disabled={createMutation.isPending}>
               {createMutation.isPending
                 ? t('identity.dashboard.admin.access.saving')
                 : t('identity.dashboard.admin.access.create')}
-            </button>
+            </Button>
           </div>
           <div className="sm:col-span-2">
             <AdminError error={createMutation.error} />
@@ -214,8 +205,8 @@ export default function AdminPermissionsPanel() {
           label={t('identity.dashboard.admin.access.filterResource')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
+          <Input
+            
             value={resourceFilter}
             onChange={(event) => {
               setResourceFilter(event.target.value);
@@ -229,8 +220,8 @@ export default function AdminPermissionsPanel() {
           label={t('identity.dashboard.admin.access.filterAction')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
+          <Input
+            
             value={actionFilter}
             onChange={(event) => {
               setActionFilter(event.target.value);
@@ -251,8 +242,8 @@ export default function AdminPermissionsPanel() {
           <ul className="divide-y divide-border md:hidden">
             {permissions.map((permission) => (
               <li key={permission.id}>
-                <button
-                  className="group flex min-h-11 w-full flex-col gap-3 p-4 text-left transition hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+                <Button
+                  variant="plain" className="group flex min-h-11 w-full flex-col gap-3 p-4 text-left hover:bg-muted/30"
                   type="button"
                   aria-expanded={selectedPermissionId === permission.id}
                   aria-label={`${permission.resource}.${permission.action}`}
@@ -289,7 +280,7 @@ export default function AdminPermissionsPanel() {
                     {t('identity.dashboard.admin.access.details')}
                     <ArrowRight aria-hidden="true" size={15} />
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -318,8 +309,8 @@ export default function AdminPermissionsPanel() {
                     <td className="px-4 py-3 font-mono text-xs">{permission.action}</td>
                     <td className="px-4 py-3">{permission.description}</td>
                     <td className="px-4 py-3">
-                      <button
-                        className={adminSecondaryButtonClass}
+                      <Button
+                        variant="secondary"
                         type="button"
                         aria-expanded={selectedPermissionId === permission.id}
                         onClick={(event) => {
@@ -331,7 +322,7 @@ export default function AdminPermissionsPanel() {
                         }}
                       >
                         {t('identity.dashboard.admin.access.details')}
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -348,7 +339,8 @@ export default function AdminPermissionsPanel() {
 
       {selectedPermissionId && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
-          <button
+          <Button
+            variant="plain"
             className="absolute inset-0 cursor-default"
             type="button"
             aria-label={t('identity.dashboard.admin.access.close')}
@@ -357,12 +349,7 @@ export default function AdminPermissionsPanel() {
               setSelectedPermissionId('');
             }}
           />
-          <section
-            className="relative max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-2xl border border-border bg-background p-4 shadow-xl sm:rounded-2xl sm:p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="admin-permission-detail-title"
-          >
+          <Card as="section" className="relative max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-2xl bg-background p-4 shadow-xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="admin-permission-detail-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">
@@ -374,9 +361,9 @@ export default function AdminPermissionsPanel() {
                     : t('common.loading')}
                 </h3>
               </div>
-              <button
+              <Button
                 ref={closeButtonRef}
-                className={adminSecondaryButtonClass}
+                variant="secondary"
                 type="button"
                 onClick={() => {
                   setConfirmDelete(false);
@@ -385,7 +372,7 @@ export default function AdminPermissionsPanel() {
               >
                 <X aria-hidden="true" className="mr-1" size={16} />
                 {t('identity.dashboard.admin.access.close')}
-              </button>
+              </Button>
             </div>
             <AdminError error={permissionQuery.error ?? permissionRolesQuery.error} />
             {permissionQuery.data && (
@@ -399,8 +386,8 @@ export default function AdminPermissionsPanel() {
                   label={t('identity.dashboard.admin.access.resource')}
                   labelAsSpan
                 >
-                  <input
-                    className={`${adminInputClass} bg-muted`}
+                  <Input
+                    className="bg-muted"
                     value={permissionQuery.data.resource}
                     readOnly
                     aria-readonly="true"
@@ -411,8 +398,8 @@ export default function AdminPermissionsPanel() {
                   label={t('identity.dashboard.admin.access.action')}
                   labelAsSpan
                 >
-                  <input
-                    className={`${adminInputClass} bg-muted`}
+                  <Input
+                    className="bg-muted"
                     value={permissionQuery.data.action}
                     readOnly
                     aria-readonly="true"
@@ -423,9 +410,7 @@ export default function AdminPermissionsPanel() {
                   label={t('identity.dashboard.admin.access.descriptionField')}
                   labelAsSpan
                 >
-                  <input
-                    className={adminInputClass}
-                    name="description"
+                  <Input name="description"
                     required
                     minLength={2}
                     maxLength={255}
@@ -433,15 +418,15 @@ export default function AdminPermissionsPanel() {
                   />
                 </FormField>
                 <div className="sm:col-span-2">
-                  <button
-                    className={adminButtonClass}
+                  <Button
+                    variant="primary"
                     type="submit"
                     disabled={updateMutation.isPending}
                   >
                     {updateMutation.isPending
                       ? t('identity.dashboard.admin.access.saving')
                       : t('identity.dashboard.admin.access.updatePermission')}
-                  </button>
+                  </Button>
                 </div>
                 <div className="sm:col-span-2">
                   <AdminError error={updateMutation.error} />
@@ -483,21 +468,16 @@ export default function AdminPermissionsPanel() {
             </div>
 
             {!confirmDelete ? (
-              <button
-                className="inline-flex min-h-9 items-center justify-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              <Button
+                variant="danger" size="sm"
                 type="button"
                 disabled={!permissionQuery.data || deleteMutation.isPending}
                 onClick={() => setConfirmDelete(true)}
               >
                 {t('identity.dashboard.admin.access.deletePermission')}
-              </button>
+              </Button>
             ) : (
-              <div
-                className="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-3"
-                role="alertdialog"
-                aria-labelledby="permission-delete-title"
-                aria-describedby="permission-delete-description"
-              >
+              <Card as="div" className="space-y-3 border-destructive/30 bg-destructive/5 p-3" role="alertdialog" aria-labelledby="permission-delete-title" aria-describedby="permission-delete-description">
                 <div>
                   <h4
                     id="permission-delete-title"
@@ -513,15 +493,15 @@ export default function AdminPermissionsPanel() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    className={adminSecondaryButtonClass}
+                  <Button
+                    variant="secondary"
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                   >
                     {t('identity.dashboard.admin.access.cancel')}
-                  </button>
-                  <button
-                    className="inline-flex min-h-9 items-center justify-center rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                  </Button>
+                  <Button
+                    variant="danger" size="sm"
                     type="button"
                     disabled={deleteMutation.isPending}
                     onClick={() => deleteMutation.mutate(selectedPermissionId)}
@@ -529,12 +509,12 @@ export default function AdminPermissionsPanel() {
                     {deleteMutation.isPending
                       ? t('identity.dashboard.admin.access.deleting')
                       : t('identity.dashboard.admin.access.confirmDelete')}
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             )}
             <AdminError error={deleteMutation.error} />
-          </section>
+          </Card>
         </div>
       )}
     </div>

@@ -11,11 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/app/store';
 import { getWorkerDashboardCode } from '@/utils/workerDashboard';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle } from './ThemeToggle';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 const navItems = [
   { labelKey: 'identity.dashboard.title', icon: Home, href: '/dashboard' },
@@ -42,12 +44,18 @@ const Layout = () => {
     ({ href }) => location.pathname === href || location.pathname.startsWith(`${href}/`)
   );
   const isAdminDashboardRoute =
-    location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/users/');
+    location.pathname === '/dashboard' ||
+    location.pathname.startsWith('/dashboard/users') ||
+    location.pathname.startsWith('/dashboard/access') ||
+    location.pathname.startsWith('/dashboard/settings');
   const isAdminDashboard =
     isAdminDashboardRoute && (user?.workerType?.code ?? workerTypeCode) === 'ADMINISTRATOR';
   const isFieldWorkerDashboard =
     location.pathname === '/dashboard' &&
     Boolean(getWorkerDashboardCode(user?.workerType?.code ?? workerTypeCode, serviceCodes));
+  const roleCode = user?.workerType?.code ?? workerTypeCode;
+  const isManager = roleCode === 'PROPERTY_MANAGER';
+  const isAdmin = roleCode === 'ADMINISTRATOR';
 
   useEffect(() => {
     if (isMobileNavOpen) {
@@ -59,7 +67,21 @@ const Layout = () => {
     }
   }, [isMobileNavOpen]);
 
+  if (isManager) {
+    if (location.pathname === '/properties' || location.pathname.startsWith('/properties/')) {
+      return <Navigate to="/manager/dashboard/properties" replace />;
+    }
+    if (location.pathname === '/parties' || location.pathname.startsWith('/parties/')) {
+      return <Navigate to="/manager/dashboard/parties" replace />;
+    }
+    return <Outlet />;
+  }
+
   if (isFieldWorkerDashboard || isAdminDashboard) {
+    return <Outlet />;
+  }
+
+  if (!isAdmin) {
     return <Outlet />;
   }
 
@@ -101,7 +123,8 @@ const Layout = () => {
   return (
     <div className="theme-jardin min-h-screen bg-background text-foreground md:flex">
       {isMobileNavOpen && (
-        <button
+        <Button
+          variant="plain"
           className="fixed inset-0 z-30 cursor-default bg-foreground/30 md:hidden"
           type="button"
           aria-label={t('common.closeNavigation')}
@@ -136,17 +159,17 @@ const Layout = () => {
               </span>
             </span>
           </Link>
-          <button
+          <Button
             ref={mobileCloseButtonRef}
-            className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:hidden"
+            variant="icon" className="md:hidden"
             type="button"
             aria-label={t('common.closeNavigation')}
             onClick={() => setIsMobileNavOpen(false)}
           >
             <X aria-hidden="true" size={19} />
-          </button>
-          <button
-            className="hidden h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:grid"
+          </Button>
+          <Button
+            variant="icon" className="hidden md:grid"
             type="button"
             aria-label={t(
               isDesktopNavCollapsed ? 'common.expandSidebar' : 'common.collapseSidebar'
@@ -159,7 +182,7 @@ const Layout = () => {
             ) : (
               <PanelLeftClose aria-hidden="true" size={19} />
             )}
-          </button>
+          </Button>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label={t('common.navigation')}>
@@ -170,15 +193,10 @@ const Layout = () => {
               end={item.href === '/dashboard'}
               title={isDesktopNavCollapsed ? t(item.labelKey) : undefined}
               onClick={() => setIsMobileNavOpen(false)}
-              className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                  isDesktopNavCollapsed ? 'md:justify-center md:px-0' : ''
-                } ${
-                  isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                }`
-              }
+              className={buttonVariants({
+                variant: 'nav',
+                className: `no-underline ${isDesktopNavCollapsed ? 'md:justify-center md:px-0' : ''}`,
+              })}
             >
               <item.icon aria-hidden="true" size={18} />
               <span className={isDesktopNavCollapsed ? 'md:sr-only' : ''}>{t(item.labelKey)}</span>
@@ -188,9 +206,10 @@ const Layout = () => {
 
         <div className="border-t border-border p-4">
           <Link
-            className={`mb-2 flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-              isDesktopNavCollapsed ? 'md:justify-center md:px-0' : ''
-            }`}
+            className={buttonVariants({
+              variant: 'nav',
+              className: `mb-2 no-underline ${isDesktopNavCollapsed ? 'md:justify-center md:px-0' : ''}`,
+            })}
             title={isDesktopNavCollapsed ? user?.email : undefined}
             to="/profile"
             onClick={() => setIsMobileNavOpen(false)}
@@ -202,8 +221,9 @@ const Layout = () => {
               {user?.email}
             </span>
           </Link>
-          <button
-            className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+          <Button
+            variant="nav"
+            className={`text-destructive ${
               isDesktopNavCollapsed ? 'md:justify-center md:px-0' : ''
             }`}
             title={isDesktopNavCollapsed ? t('common.logout') : undefined}
@@ -212,16 +232,16 @@ const Layout = () => {
           >
             <LogOut aria-hidden="true" size={18} />
             <span className={isDesktopNavCollapsed ? 'md:sr-only' : ''}>{t('common.logout')}</span>
-          </button>
+          </Button>
         </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button
+            <Button
               ref={mobileMenuButtonRef}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:hidden"
+              variant="icon" className="md:hidden"
               type="button"
               aria-label={t('common.openNavigation')}
               aria-controls="app-navigation"
@@ -229,12 +249,15 @@ const Layout = () => {
               onClick={() => setIsMobileNavOpen(true)}
             >
               <Menu aria-hidden="true" size={20} />
-            </button>
+            </Button>
             <h1 className="truncate text-base font-semibold sm:text-lg">
               {t(currentNavItem?.labelKey ?? 'common.appName')}
             </h1>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <LanguageSwitcher />
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">

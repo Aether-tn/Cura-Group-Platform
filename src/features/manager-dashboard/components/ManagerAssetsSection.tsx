@@ -26,6 +26,11 @@ import { propertiesApi } from '@/services/properties.api';
 import { ApiError } from '@/lib/http';
 import { useAuthStore } from '@/app/store';
 import FormField from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
 
 type AssetTab = 'equipment' | 'types';
 type ConfigurationFieldType = 'text' | 'number' | 'boolean' | 'json';
@@ -48,6 +53,35 @@ const ASSET_STATUS_LABELS: Record<AssetStatus, string> = {
   OUT_OF_SERVICE: 'Hors service',
   RETIRED: 'Retiré',
 };
+
+const ASSET_STATUS_CLASS: Record<AssetStatus, string> = {
+  IN_SERVICE: 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]',
+  UNDER_MAINTENANCE: 'bg-[#fff3df] text-[#9b6200]',
+  OUT_OF_SERVICE: 'bg-[#fcebea] text-[#b42318]',
+  RETIRED: 'bg-[#fcebea] text-[#b42318]',
+};
+
+const emptyStateClass =
+  'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
+const errorClass = 'm-0 text-[11px] text-[#b42318]';
+const fieldClass = 'grid flex-1 gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4]';
+const actionRowClass =
+  'flex min-w-0 flex-wrap items-center gap-1.5 max-[760px]:w-full';
+const overlayClass = 'fixed inset-0 z-40 grid place-items-center p-5';
+const backdropClass = 'absolute inset-0 border-0 bg-[rgb(17_17_17_/_42%)]';
+const dialogClass =
+  'relative grid w-[min(100%,680px)] max-h-[min(90dvh,820px)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden shadow-[0_20px_70px_rgb(17_17_17_/_22%)]';
+const compactDialogClass = `${dialogClass} w-[min(100%,520px)]`;
+const dialogHeaderClass =
+  'flex items-center justify-between gap-3 border-b border-[#e5e5e5] px-[22px] py-[18px] dark:border-[#2e2e2e] max-[760px]:p-[15px]';
+const eyebrowClass =
+  'mb-1.5 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]';
+const formClass =
+  'grid grid-cols-2 gap-3 overflow-y-auto px-[22px] py-[18px] max-[760px]:grid-cols-1 max-[760px]:p-[15px]';
+const wideClass = 'col-span-full max-[760px]:col-auto';
+const footerClass =
+  'col-span-full flex flex-wrap justify-end gap-2 pt-1.5 max-[760px]:col-auto max-[760px]:grid max-[760px]:grid-cols-2';
+const pillClass = 'rounded-full px-2 py-[5px] text-[9px] font-bold';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) return error.message;
@@ -402,57 +436,65 @@ export default function ManagerAssetsSection() {
   }
 
   return (
-    <section className="manager-dashboard__panel manager-assets" id="manager-assets">
-      <div className="manager-dashboard__section-heading">
+    <Card as="section" className="grid gap-[18px] p-[22px]" id="manager-assets">
+      <div className="mb-[17px] flex items-center justify-between gap-5">
         <div>
-          <span className="manager-dashboard__eyebrow">Inventaire du tenant</span>
-          <h2>Équipements</h2>
+          <span className={eyebrowClass}>Inventaire du tenant</span>
+          <h2 className="m-0 text-lg tracking-[-0.04em]">Équipements</h2>
         </div>
         <Boxes size={20} aria-hidden="true" />
       </div>
 
-      <div className="manager-assets__tabs" role="tablist" aria-label="Gestion des équipements">
-        <button
+      <div
+        className="flex flex-wrap gap-2 border-b border-[#e5e5e5] dark:border-[#2e2e2e]"
+        role="tablist"
+        aria-label="Gestion des équipements"
+      >
+        <Button
+          variant="tab"
           type="button"
           role="tab"
           aria-selected={activeTab === 'equipment'}
           onClick={() => setActiveTab('equipment')}
         >
           Équipements
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="tab"
           type="button"
           role="tab"
           aria-selected={activeTab === 'types'}
           onClick={() => setActiveTab('types')}
         >
           Types d’équipement
-        </button>
+        </Button>
       </div>
 
       {actionError && (
-        <p className="manager-assets__error" role="alert">
+        <p className={errorClass} role="alert">
           {getErrorMessage(actionError)}
         </p>
       )}
 
       {activeTab === 'equipment' ? (
-        <div role="tabpanel" className="manager-assets__panel">
-          <div className="manager-assets__toolbar">
-            <form className="manager-assets__search" onSubmit={submitSearch}>
-              <FormField label="Rechercher un équipement">
-                <input
+        <div role="tabpanel" className="grid gap-3.5">
+          <div className="flex flex-wrap items-end gap-2.5">
+            <form className="flex min-w-0 flex-[1_1_250px] flex-wrap items-end gap-[7px]" onSubmit={submitSearch}>
+              <FormField className={`${fieldClass} min-w-0`} label="Rechercher un équipement">
+                <Input
+                  
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Nom, référence ou numéro de série"
                 />
               </FormField>
-              <button type="submit" aria-label="Rechercher">
+              <Button variant="secondary" size="sm" type="submit" aria-label="Rechercher">
                 <Search size={16} aria-hidden="true" />
-              </button>
+              </Button>
             </form>
-            <label className="manager-assets__archived">
-              <input
+            <label className="inline-flex min-h-[38px] items-center gap-[7px] text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+              <Input
+                className="accent-[#111111] dark:accent-[#f4f4f4]"
                 type="checkbox"
                 checked={includeArchived}
                 onChange={(event) => {
@@ -463,77 +505,92 @@ export default function ManagerAssetsSection() {
               />
               Afficher les éléments archivés
             </label>
-            <button className="manager-work-orders__create" type="button" onClick={openCreateAsset}>
+            <Button variant="primary" className="max-[760px]:w-full" type="button" onClick={openCreateAsset}>
               <Plus size={16} aria-hidden="true" />
               Ajouter un équipement
-            </button>
+            </Button>
           </div>
 
-          <form className="manager-assets__lookup" onSubmit={submitAssetLookup}>
-            <FormField label="Lire par référence">
-              <input
+          <Card as="form" className="flex flex-wrap items-end gap-2.5 bg-[#fafafa] p-3" onSubmit={submitAssetLookup}>
+            <FormField className={`${fieldClass} min-w-0 max-w-[360px] flex-[1_1_220px]`} label="Lire par référence">
+              <Input
+                
                 value={lookupReference}
                 onChange={(event) => setLookupReference(event.target.value)}
                 placeholder="Ex. POMPE-001"
               />
             </FormField>
-            <button type="submit" disabled={assetLookupMutation.isPending}>
+            <Button
+              variant="secondary" size="sm" className="max-[760px]:w-full"
+              type="submit"
+              disabled={assetLookupMutation.isPending}
+            >
               Rechercher
-            </button>
-          </form>
+            </Button>
+          </Card>
 
           {assetsQuery.isPending ? (
-            <p className="manager-dashboard__empty-state" role="status">
+            <p className={emptyStateClass} role="status">
               Chargement des équipements…
             </p>
           ) : assetsQuery.isError ? (
-            <p className="manager-assets__error" role="alert">
+            <p className={errorClass} role="alert">
               {getErrorMessage(assetsQuery.error)}
             </p>
           ) : assets.length === 0 ? (
-            <p className="manager-dashboard__empty-state">
+            <p className={emptyStateClass}>
               Aucun équipement à afficher. Ajoutez votre premier équipement.
             </p>
           ) : (
-            <div className="manager-assets__list">
+            <div className="grid gap-[9px]">
               {assets.map((asset) => (
-                <article className="manager-assets__item" key={asset.id}>
-                  <div className="manager-assets__identity">
-                    <strong>{asset.name}</strong>
-                    <small>
+                <Card as="article" className="flex min-w-0 flex-wrap items-center gap-2.5 p-[13px] max-[760px]:items-start" key={asset.id}>
+                  <div className="grid min-w-[180px] flex-1 gap-1 max-[760px]:min-w-0">
+                    <strong className="text-xs">{asset.name}</strong>
+                    <small className="text-[10px] text-[#737373] [overflow-wrap:anywhere] dark:text-[#a3a3a3]">
                       {asset.reference} · {getTypeName(assetTypeById.get(asset.assetTypeId))}
                     </small>
-                    <small>
+                    <small className="text-[10px] text-[#737373] [overflow-wrap:anywhere] dark:text-[#a3a3a3]">
                       {properties.find((property) => property.id === asset.propertyId)?.name ??
                         `Bien ${asset.propertyId.slice(0, 8)}`}
                       {asset.locationId ? ` · ${asset.locationId}` : ''}
                     </small>
                   </div>
-                  <span
-                    className={`manager-assets__status manager-assets__status--${asset.status.toLowerCase()}`}
-                  >
+                  <span className={`${pillClass} ${ASSET_STATUS_CLASS[asset.status]}`}>
                     {ASSET_STATUS_LABELS[asset.status]}
                   </span>
-                  <span className={`manager-assets__active ${asset.isActive ? 'is-active' : ''}`}>
+                  <span
+                    className={`${pillClass} ${
+                      asset.isActive
+                        ? 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]'
+                        : 'bg-[#f2f2f2] text-[#737373] dark:text-[#a3a3a3]'
+                    }`}
+                  >
                     {asset.isActive ? 'Actif' : 'Inactif'}
                     {asset.archivedAt ? ' · Archivé' : ''}
                   </span>
-                  <div className="manager-assets__actions">
-                    <button
+                  <div className={actionRowClass}>
+                    <Button
+                      variant="secondary" size="sm"
                       type="button"
                       onClick={() => assetDetailsMutation.mutate(asset)}
                       disabled={assetDetailsMutation.isPending}
                     >
                       <Eye size={14} aria-hidden="true" />
                       Voir
-                    </button>
+                    </Button>
                     {!asset.archivedAt && (
                       <>
-                        <button type="button" onClick={() => openEditAsset(asset)}>
+                        <Button
+                          variant="secondary" size="sm"
+                          type="button"
+                          onClick={() => openEditAsset(asset)}
+                        >
                           <Pencil size={14} aria-hidden="true" />
                           Modifier
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary" size="sm"
                           type="button"
                           onClick={() => {
                             setMovingAsset(asset);
@@ -542,8 +599,9 @@ export default function ManagerAssetsSection() {
                         >
                           <MapPin size={14} aria-hidden="true" />
                           Déplacer
-                        </button>
-                        <select
+                        </Button>
+                        <Select
+                          inputSize="sm" className="w-auto min-w-[132px] max-w-full shrink-0 max-[760px]:w-full max-[760px]:min-w-0"
                           aria-label={`Statut de ${asset.name}`}
                           value={statusSelections[asset.id] ?? asset.status}
                           onChange={(event) =>
@@ -561,8 +619,9 @@ export default function ManagerAssetsSection() {
                               {label}
                             </option>
                           ))}
-                        </select>
-                        <button
+                        </Select>
+                        <Button
+                          variant="secondary" size="sm"
                           type="button"
                           disabled={
                             assetStatusMutation.isPending ||
@@ -577,8 +636,9 @@ export default function ManagerAssetsSection() {
                           }
                         >
                           Changer le statut
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary" size="sm"
                           type="button"
                           disabled={assetActiveMutation.isPending}
                           onClick={() =>
@@ -589,50 +649,56 @@ export default function ManagerAssetsSection() {
                           }
                         >
                           {asset.isActive ? 'Désactiver' : 'Activer'}
-                        </button>
-                        <button
-                          className="manager-assets__danger"
+                        </Button>
+                        <Button
+                          variant="danger" size="sm"
                           type="button"
                           disabled={archiveAssetMutation.isPending}
                           onClick={() => archiveAsset(asset)}
                         >
                           <Archive size={14} aria-hidden="true" />
                           Archiver
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
-                </article>
+                </Card>
               ))}
             </div>
           )}
           {assetPagination && assetPagination.totalPages > 1 && (
-            <div className="manager-assets__pagination" aria-label="Pagination des équipements">
-              <button
+            <div
+              className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#737373] dark:text-[#a3a3a3]"
+              aria-label="Pagination des équipements"
+            >
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 disabled={assetPage <= 1}
                 onClick={() => setAssetPage((page) => page - 1)}
               >
                 Précédent
-              </button>
+              </Button>
               <span>
                 Page {assetPagination.page} sur {assetPagination.totalPages}
               </span>
-              <button
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 disabled={assetPage >= assetPagination.totalPages}
                 onClick={() => setAssetPage((page) => page + 1)}
               >
                 Suivant
-              </button>
+              </Button>
             </div>
           )}
         </div>
       ) : (
-        <div role="tabpanel" className="manager-assets__panel">
-          <div className="manager-assets__toolbar">
-            <label className="manager-assets__archived">
-              <input
+        <div role="tabpanel" className="grid gap-3.5">
+          <div className="flex flex-wrap items-end gap-2.5">
+            <label className="inline-flex min-h-[38px] items-center gap-[7px] text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+              <Input
+                className="accent-[#111111] dark:accent-[#f4f4f4]"
                 type="checkbox"
                 checked={includeArchived}
                 onChange={(event) => {
@@ -643,62 +709,83 @@ export default function ManagerAssetsSection() {
               />
               Afficher les éléments archivés
             </label>
-            <button className="manager-work-orders__create" type="button" onClick={openCreateType}>
+            <Button variant="primary" className="max-[760px]:w-full" type="button" onClick={openCreateType}>
               <Plus size={16} aria-hidden="true" />
               Créer un type
-            </button>
+            </Button>
           </div>
-          <form className="manager-assets__lookup" onSubmit={submitTypeLookup}>
-            <FormField label="Lire par code">
-              <input
+          <Card as="form" className="flex flex-wrap items-end gap-2.5 bg-[#fafafa] p-3" onSubmit={submitTypeLookup}>
+            <FormField className={`${fieldClass} min-w-0 max-w-[360px] flex-[1_1_220px]`} label="Lire par code">
+              <Input
+                
                 value={lookupCode}
                 onChange={(event) => setLookupCode(event.target.value.toUpperCase())}
                 placeholder="Ex. PUMP"
               />
             </FormField>
-            <button type="submit" disabled={typeLookupMutation.isPending}>
+            <Button
+              variant="secondary" size="sm" className="max-[760px]:w-full"
+              type="submit"
+              disabled={typeLookupMutation.isPending}
+            >
               Rechercher
-            </button>
-          </form>
+            </Button>
+          </Card>
           {typesQuery.isPending ? (
-            <p className="manager-dashboard__empty-state" role="status">
+            <p className={emptyStateClass} role="status">
               Chargement des types…
             </p>
           ) : typesQuery.isError ? (
-            <p className="manager-assets__error" role="alert">
+            <p className={errorClass} role="alert">
               {getErrorMessage(typesQuery.error)}
             </p>
           ) : assetTypes.length === 0 ? (
-            <p className="manager-dashboard__empty-state">Aucun type d’équipement à afficher.</p>
+            <p className={emptyStateClass}>Aucun type d’équipement à afficher.</p>
           ) : (
-            <div className="manager-assets__list">
+            <div className="grid gap-[9px]">
               {assetTypes.map((type) => (
-                <article className="manager-assets__item" key={type.id}>
-                  <div className="manager-assets__identity">
-                    <strong>{type.label}</strong>
-                    <small>{type.code}</small>
-                    <small>{type.description || 'Aucune description'}</small>
+                <Card as="article" className="flex min-w-0 flex-wrap items-center gap-2.5 p-[13px] max-[760px]:items-start" key={type.id}>
+                  <div className="grid min-w-[180px] flex-1 gap-1 max-[760px]:min-w-0">
+                    <strong className="text-xs">{type.label}</strong>
+                    <small className="text-[10px] text-[#737373] [overflow-wrap:anywhere] dark:text-[#a3a3a3]">
+                      {type.code}
+                    </small>
+                    <small className="text-[10px] text-[#737373] [overflow-wrap:anywhere] dark:text-[#a3a3a3]">
+                      {type.description || 'Aucune description'}
+                    </small>
                   </div>
-                  <span className={`manager-assets__active ${type.isActive ? 'is-active' : ''}`}>
+                  <span
+                    className={`${pillClass} ${
+                      type.isActive
+                        ? 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]'
+                        : 'bg-[#f2f2f2] text-[#737373] dark:text-[#a3a3a3]'
+                    }`}
+                  >
                     {type.isActive ? 'Actif' : 'Inactif'}
                     {type.archivedAt ? ' · Archivé' : ''}
                   </span>
-                  <div className="manager-assets__actions">
-                    <button
+                  <div className={actionRowClass}>
+                    <Button
+                      variant="secondary" size="sm"
                       type="button"
                       onClick={() => typeDetailsMutation.mutate(type)}
                       disabled={typeDetailsMutation.isPending}
                     >
                       <Eye size={14} aria-hidden="true" />
                       Voir
-                    </button>
+                    </Button>
                     {!type.archivedAt && type.tenantId === tenantId && (
                       <>
-                        <button type="button" onClick={() => openEditType(type)}>
+                        <Button
+                          variant="secondary" size="sm"
+                          type="button"
+                          onClick={() => openEditType(type)}
+                        >
                           <Pencil size={14} aria-hidden="true" />
                           Modifier
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary" size="sm"
                           type="button"
                           disabled={typeActiveMutation.isPending}
                           onClick={() =>
@@ -709,75 +796,88 @@ export default function ManagerAssetsSection() {
                           }
                         >
                           {type.isActive ? 'Désactiver' : 'Activer'}
-                        </button>
-                        <button
-                          className="manager-assets__danger"
+                        </Button>
+                        <Button
+                          variant="danger" size="sm"
                           type="button"
                           disabled={archiveTypeMutation.isPending}
                           onClick={() => archiveType(type)}
                         >
                           <Archive size={14} aria-hidden="true" />
                           Archiver
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
-                </article>
+                </Card>
               ))}
             </div>
           )}
           {typePagination && typePagination.totalPages > 1 && (
-            <div className="manager-assets__pagination" aria-label="Pagination des types">
-              <button
+            <div
+              className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#737373] dark:text-[#a3a3a3]"
+              aria-label="Pagination des types"
+            >
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 disabled={typePage <= 1}
                 onClick={() => setTypePage((page) => page - 1)}
               >
                 Précédent
-              </button>
+              </Button>
               <span>
                 Page {typePagination.page} sur {typePagination.totalPages}
               </span>
-              <button
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 disabled={typePage >= typePagination.totalPages}
                 onClick={() => setTypePage((page) => page + 1)}
               >
                 Suivant
-              </button>
+              </Button>
             </div>
           )}
         </div>
       )}
 
       {editingAsset !== undefined && (
-        <div className="manager-assets__overlay">
-          <button
-            className="manager-assets__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer le formulaire équipement"
             onClick={() => setEditingAsset(undefined)}
           />
-          <section
-            className="manager-assets__dialog"
+          <Card
+            as="section"
+            className={dialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-asset-form-title"
           >
-            <header>
+            <header className={dialogHeaderClass}>
               <div>
-                <span className="manager-dashboard__eyebrow">Inventaire</span>
-                <h2 id="manager-asset-form-title">
+                <span className={eyebrowClass}>Inventaire</span>
+                <h2 id="manager-asset-form-title" className="m-0 text-[17px]">
                   {editingAsset ? 'Modifier un équipement' : 'Ajouter un équipement'}
                 </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setEditingAsset(undefined)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setEditingAsset(undefined)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <form className="manager-assets__form" onSubmit={submitAsset}>
-              <FormField label="Bien immobilier">
-                <select
+            <form className={formClass} onSubmit={submitAsset}>
+              <FormField className={fieldClass} label="Bien immobilier">
+                <Select
+                  
                   required
                   value={formPropertyId}
                   onChange={(event) => {
@@ -792,10 +892,13 @@ export default function ManagerAssetsSection() {
                       {property.reference} — {property.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
-              <FormField label="Type d’équipement">
-                <select name="assetTypeId" required defaultValue={editingAsset?.assetTypeId ?? ''}>
+              <FormField className={fieldClass} label="Type d’équipement">
+                <Select name="assetTypeId"
+                  required
+                  defaultValue={editingAsset?.assetTypeId ?? ''}
+                >
                   <option value="">Sélectionner un type</option>
                   {assetTypes
                     .filter((type) => type.isActive && !type.archivedAt)
@@ -804,15 +907,14 @@ export default function ManagerAssetsSection() {
                         {type.label} ({type.code})
                       </option>
                     ))}
-                </select>
+                </Select>
                 {typesQuery.isError && (
-                  <small className="manager-assets__error">
-                    {getErrorMessage(typesQuery.error)}
-                  </small>
+                  <small className={errorClass}>{getErrorMessage(typesQuery.error)}</small>
                 )}
               </FormField>
-              <FormField label="Localisation (facultative)">
-                <select
+              <FormField className={fieldClass} label="Localisation (facultative)">
+                <Select
+                  
                   value={formLocationId}
                   onChange={(event) => setFormLocationId(event.target.value)}
                   disabled={!formPropertyId || locationsQuery.isPending}
@@ -825,16 +927,13 @@ export default function ManagerAssetsSection() {
                         {location.name}
                       </option>
                     ))}
-                </select>
+                </Select>
                 {locationsQuery.isError && (
-                  <small className="manager-assets__error">
-                    {getErrorMessage(locationsQuery.error)}
-                  </small>
+                  <small className={errorClass}>{getErrorMessage(locationsQuery.error)}</small>
                 )}
               </FormField>
-              <FormField label="Référence">
-                <input
-                  name="reference"
+              <FormField className={fieldClass} label="Référence">
+                <Input name="reference"
                   required
                   minLength={2}
                   maxLength={50}
@@ -846,48 +945,47 @@ export default function ManagerAssetsSection() {
                   }}
                 />
               </FormField>
-              <FormField label="Nom">
-                <input
-                  name="name"
+              <FormField className={fieldClass} label="Nom">
+                <Input name="name"
                   required
                   minLength={2}
                   maxLength={150}
                   defaultValue={editingAsset?.name ?? ''}
                 />
               </FormField>
-              <FormField label="Numéro de série">
-                <input
-                  name="serialNumber"
+              <FormField className={fieldClass} label="Numéro de série">
+                <Input name="serialNumber"
                   maxLength={100}
                   defaultValue={editingAsset?.serialNumber ?? ''}
                 />
               </FormField>
-              <FormField label="Fabricant">
-                <input
-                  name="manufacturer"
+              <FormField className={fieldClass} label="Fabricant">
+                <Input name="manufacturer"
                   maxLength={150}
                   defaultValue={editingAsset?.manufacturer ?? ''}
                 />
               </FormField>
-              <FormField label="Modèle">
-                <input name="model" maxLength={150} defaultValue={editingAsset?.model ?? ''} />
+              <FormField className={fieldClass} label="Modèle">
+                <Input name="model"
+                  maxLength={150}
+                  defaultValue={editingAsset?.model ?? ''}
+                />
               </FormField>
-              <FormField label="Date d’achat">
-                <input
-                  name="purchaseDate"
+              <FormField className={fieldClass} label="Date d’achat">
+                <Input name="purchaseDate"
                   type="date"
                   defaultValue={editingAsset?.purchaseDate?.slice(0, 10) ?? ''}
                 />
               </FormField>
-              <FormField label="Fin de garantie">
-                <input
-                  name="warrantyEndDate"
+              <FormField className={fieldClass} label="Fin de garantie">
+                <Input name="warrantyEndDate"
                   type="date"
                   defaultValue={editingAsset?.warrantyEndDate?.slice(0, 10) ?? ''}
                 />
               </FormField>
-              <FormField className="manager-assets__wide" label="Description">
-                <textarea
+              <FormField className={`${fieldClass} ${wideClass}`} label="Description">
+                <Textarea
+                  className="resize-y"
                   name="description"
                   maxLength={1000}
                   rows={3}
@@ -895,30 +993,30 @@ export default function ManagerAssetsSection() {
                 />
               </FormField>
               {formError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {formError}
                 </p>
               )}
               {saveAssetMutation.isError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {getErrorMessage(saveAssetMutation.error)}
                 </p>
               )}
               {propertiesQuery.isError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {getErrorMessage(propertiesQuery.error)}
                 </p>
               )}
-              <footer>
-                <button
-                  className="manager-workflow__secondary"
+              <footer className={footerClass}>
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => setEditingAsset(undefined)}
                 >
                   Annuler
-                </button>
-                <button
-                  className="manager-workflow__primary"
+                </Button>
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={
                     saveAssetMutation.isPending ||
@@ -931,42 +1029,48 @@ export default function ManagerAssetsSection() {
                     : editingAsset
                       ? 'Enregistrer'
                       : 'Créer l’équipement'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 
       {editingType !== undefined && (
-        <div className="manager-assets__overlay">
-          <button
-            className="manager-assets__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer le formulaire type"
             onClick={() => setEditingType(undefined)}
           />
-          <section
-            className="manager-assets__dialog"
+          <Card
+            as="section"
+            className={dialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-asset-type-form-title"
           >
-            <header>
+            <header className={dialogHeaderClass}>
               <div>
-                <span className="manager-dashboard__eyebrow">Référentiel</span>
-                <h2 id="manager-asset-type-form-title">
+                <span className={eyebrowClass}>Référentiel</span>
+                <h2 id="manager-asset-type-form-title" className="m-0 text-[17px]">
                   {editingType ? 'Modifier un type' : 'Créer un type d’équipement'}
                 </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setEditingType(undefined)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setEditingType(undefined)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <form className="manager-assets__form" onSubmit={submitType}>
-              <FormField label="Code">
-                <input
-                  name="code"
+            <form className={formClass} onSubmit={submitType}>
+              <FormField className={fieldClass} label="Code">
+                <Input name="code"
                   required
                   minLength={2}
                   maxLength={50}
@@ -978,33 +1082,41 @@ export default function ManagerAssetsSection() {
                   }}
                 />
               </FormField>
-              <FormField label="Libellé">
-                <input
-                  name="label"
+              <FormField className={fieldClass} label="Libellé">
+                <Input name="label"
                   required
                   minLength={2}
                   maxLength={100}
                   defaultValue={editingType?.label ?? ''}
                 />
               </FormField>
-              <FormField className="manager-assets__wide" label="Description">
-                <textarea
+              <FormField className={`${fieldClass} ${wideClass}`} label="Description">
+                <Textarea
+                  className="resize-y"
                   name="description"
                   maxLength={500}
                   rows={3}
                   defaultValue={editingType?.description ?? ''}
                 />
               </FormField>
-              <fieldset className="manager-assets__config manager-assets__wide">
-                <legend>Configuration</legend>
-                <p>
+              <fieldset
+                className={`${wideClass} m-0 grid min-w-0 gap-3 rounded-[11px] border border-[#e5e5e5] p-3.5 dark:border-[#2e2e2e]`}
+              >
+                <legend className="px-[5px] text-xs font-bold text-[#171717] dark:text-[#f4f4f4]">
+                  Configuration
+                </legend>
+                <p className="m-0 text-[10px] text-[#737373] dark:text-[#a3a3a3]">
                   Ajoutez les propriétés utiles à ce type. Choisissez « Oui / non » pour afficher
                   une case à cocher.
                 </p>
                 {configurationFields.map((field, index) => (
-                  <div className="manager-assets__config-row" key={`${index}-${field.key}`}>
-                    <FormField label="Nom de la propriété">
-                      <input
+                  <div
+                    className="grid grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)_auto] items-end gap-2.5 border-b border-[#e5e5e5] pb-2.5 dark:border-[#2e2e2e] max-[760px]:grid-cols-1"
+                    key={`${index}-${field.key}`}
+                  >
+                    <FormField className={fieldClass} label="Nom de la propriété">
+                      <Input
+                        
                         aria-label={`Nom de propriété ${index + 1}`}
                         required
                         value={field.key}
@@ -1017,8 +1129,9 @@ export default function ManagerAssetsSection() {
                         }
                       />
                     </FormField>
-                    <FormField label="Type">
-                      <select
+                    <FormField className={fieldClass} label="Type">
+                      <Select
+                        
                         aria-label={`Type de propriété ${index + 1}`}
                         value={field.type}
                         onChange={(event) => {
@@ -1043,12 +1156,13 @@ export default function ManagerAssetsSection() {
                         <option value="number">Nombre</option>
                         <option value="boolean">Oui / non</option>
                         <option value="json">JSON avancé</option>
-                      </select>
+                      </Select>
                     </FormField>
-                    <FormField label="Valeur">
+                    <FormField className={fieldClass} label="Valeur">
                       {field.type === 'boolean' ? (
-                        <span className="manager-assets__boolean">
-                          <input
+                        <span className="flex min-h-[38px] items-center gap-[9px] text-xs font-medium text-[#737373] dark:text-[#a3a3a3]">
+                          <Input
+                            className="m-0 h-[18px] w-[18px] min-h-0 accent-[#111111] dark:accent-[#f4f4f4]"
                             aria-label={`Valeur booléenne ${index + 1}`}
                             type="checkbox"
                             checked={field.value === true}
@@ -1065,7 +1179,8 @@ export default function ManagerAssetsSection() {
                           {field.value === true ? 'Oui' : 'Non'}
                         </span>
                       ) : field.type === 'json' ? (
-                        <textarea
+                        <Textarea
+                          className="resize-y"
                           aria-label={`Valeur JSON ${index + 1}`}
                           rows={3}
                           value={String(field.value)}
@@ -1078,7 +1193,8 @@ export default function ManagerAssetsSection() {
                           }
                         />
                       ) : (
-                        <input
+                        <Input
+                          
                           aria-label={`Valeur ${index + 1}`}
                           type={field.type === 'number' ? 'number' : 'text'}
                           step={field.type === 'number' ? 'any' : undefined}
@@ -1093,8 +1209,8 @@ export default function ManagerAssetsSection() {
                         />
                       )}
                     </FormField>
-                    <button
-                      className="manager-assets__remove-config"
+                    <Button
+                      variant="ghost" size="sm" className="max-[760px]:w-full"
                       type="button"
                       aria-label={`Supprimer la propriété ${field.key || index + 1}`}
                       onClick={() =>
@@ -1104,11 +1220,11 @@ export default function ManagerAssetsSection() {
                       }
                     >
                       <X size={15} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                 ))}
-                <button
-                  className="manager-assets__add-config"
+                <Button
+                  variant="secondary" size="sm" className="justify-self-start max-[760px]:w-full max-[760px]:justify-self-stretch"
                   type="button"
                   onClick={() =>
                     setConfigurationFields((current) => [
@@ -1119,28 +1235,28 @@ export default function ManagerAssetsSection() {
                 >
                   <Plus size={14} aria-hidden="true" />
                   Ajouter une propriété
-                </button>
+                </Button>
               </fieldset>
               {typeFormError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {typeFormError}
                 </p>
               )}
               {saveTypeMutation.isError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {getErrorMessage(saveTypeMutation.error)}
                 </p>
               )}
-              <footer>
-                <button
-                  className="manager-workflow__secondary"
+              <footer className={footerClass}>
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => setEditingType(undefined)}
                 >
                   Annuler
-                </button>
-                <button
-                  className="manager-workflow__primary"
+                </Button>
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={saveTypeMutation.isPending}
                 >
@@ -1149,38 +1265,47 @@ export default function ManagerAssetsSection() {
                     : editingType
                       ? 'Enregistrer'
                       : 'Créer le type'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 
       {movingAsset && (
-        <div className="manager-assets__overlay">
-          <button
-            className="manager-assets__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer le déplacement"
             onClick={() => setMovingAsset(null)}
           />
-          <section
-            className="manager-assets__dialog manager-assets__dialog--compact"
+          <Card
+            as="section"
+            className={compactDialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-asset-location-title"
           >
-            <header>
+            <header className={dialogHeaderClass}>
               <div>
-                <span className="manager-dashboard__eyebrow">{movingAsset.reference}</span>
-                <h2 id="manager-asset-location-title">Déplacer l’équipement</h2>
+                <span className={eyebrowClass}>{movingAsset.reference}</span>
+                <h2 id="manager-asset-location-title" className="m-0 text-[17px]">
+                  Déplacer l’équipement
+                </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setMovingAsset(null)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setMovingAsset(null)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
             <form
-              className="manager-assets__form"
+              className={formClass}
               onSubmit={(event) => {
                 event.preventDefault();
                 assetLocationMutation.mutate({
@@ -1189,8 +1314,9 @@ export default function ManagerAssetsSection() {
                 });
               }}
             >
-              <FormField className="manager-assets__wide" label="Localisation">
-                <select
+              <FormField className={`${fieldClass} ${wideClass}`} label="Localisation">
+                <Select
+                  
                   value={moveLocationId}
                   onChange={(event) => setMoveLocationId(event.target.value)}
                   disabled={moveLocationsQuery.isPending}
@@ -1203,177 +1329,198 @@ export default function ManagerAssetsSection() {
                         {location.name}
                       </option>
                     ))}
-                </select>
+                </Select>
                 {moveLocationsQuery.error && (
-                  <small className="manager-assets__error">
-                    {getErrorMessage(moveLocationsQuery.error)}
-                  </small>
+                  <small className={errorClass}>{getErrorMessage(moveLocationsQuery.error)}</small>
                 )}
               </FormField>
               {assetLocationMutation.isError && (
-                <p className="manager-assets__error manager-assets__wide" role="alert">
+                <p className={`${errorClass} ${wideClass}`} role="alert">
                   {getErrorMessage(assetLocationMutation.error)}
                 </p>
               )}
-              <footer>
-                <button
-                  className="manager-workflow__secondary"
+              <footer className={footerClass}>
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => setMovingAsset(null)}
                 >
                   Annuler
-                </button>
-                <button
-                  className="manager-workflow__primary"
+                </Button>
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={assetLocationMutation.isPending || moveLocationsQuery.isPending}
                 >
                   {assetLocationMutation.isPending ? 'Déplacement…' : 'Enregistrer'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 
       {selectedAsset && (
-        <div className="manager-assets__overlay">
-          <button
-            className="manager-assets__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer les détails de l’équipement"
             onClick={() => setSelectedAsset(null)}
           />
-          <section
-            className="manager-assets__dialog manager-assets__dialog--compact"
+          <Card
+            as="section"
+            className={compactDialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-asset-details-title"
           >
-            <header>
+            <header className={dialogHeaderClass}>
               <div>
-                <span className="manager-dashboard__eyebrow">{selectedAsset.reference}</span>
-                <h2 id="manager-asset-details-title">{selectedAsset.name}</h2>
+                <span className={eyebrowClass}>{selectedAsset.reference}</span>
+                <h2 id="manager-asset-details-title" className="m-0 text-[17px]">
+                  {selectedAsset.name}
+                </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setSelectedAsset(null)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setSelectedAsset(null)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <dl className="manager-assets__details">
-              <div>
-                <dt>Type</dt>
-                <dd>{getTypeName(assetTypeById.get(selectedAsset.assetTypeId))}</dd>
-              </div>
-              <div>
-                <dt>Bien</dt>
-                <dd>{selectedAsset.propertyId}</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>{selectedAsset.locationId ?? 'Aucune'}</dd>
-              </div>
-              <div>
-                <dt>Statut</dt>
-                <dd>{ASSET_STATUS_LABELS[selectedAsset.status]}</dd>
-              </div>
-              <div>
-                <dt>Numéro de série</dt>
-                <dd>{selectedAsset.serialNumber ?? 'Non renseigné'}</dd>
-              </div>
-              <div>
-                <dt>Fabricant / modèle</dt>
-                <dd>
-                  {[selectedAsset.manufacturer, selectedAsset.model].filter(Boolean).join(' · ') ||
-                    'Non renseigné'}
-                </dd>
-              </div>
-              <div>
-                <dt>Description</dt>
-                <dd>{selectedAsset.description ?? 'Aucune description'}</dd>
-              </div>
-              <div>
-                <dt>Garantie jusqu’au</dt>
-                <dd>{selectedAsset.warrantyEndDate?.slice(0, 10) ?? 'Non renseignée'}</dd>
-              </div>
+            <dl className="m-0 grid gap-3 overflow-y-auto px-[22px] py-5">
+              {[
+                ['Type', getTypeName(assetTypeById.get(selectedAsset.assetTypeId))],
+                ['Bien', selectedAsset.propertyId],
+                ['Localisation', selectedAsset.locationId ?? 'Aucune'],
+                ['Statut', ASSET_STATUS_LABELS[selectedAsset.status]],
+                ['Numéro de série', selectedAsset.serialNumber ?? 'Non renseigné'],
+                [
+                  'Fabricant / modèle',
+                  [selectedAsset.manufacturer, selectedAsset.model].filter(Boolean).join(' · ') ||
+                    'Non renseigné',
+                ],
+                ['Description', selectedAsset.description ?? 'Aucune description'],
+                [
+                  'Garantie jusqu’au',
+                  selectedAsset.warrantyEndDate?.slice(0, 10) ?? 'Non renseignée',
+                ],
+              ].map(([label, value]) => (
+                <div
+                  className="grid grid-cols-[minmax(110px,0.7fr)_1.3fr] gap-2.5 border-b border-[#e5e5e5] pb-2.5 text-xs dark:border-[#2e2e2e]"
+                  key={label}
+                >
+                  <dt className="text-[#737373] dark:text-[#a3a3a3]">{label}</dt>
+                  <dd className="m-0 [overflow-wrap:anywhere]">{value}</dd>
+                </div>
+              ))}
             </dl>
-          </section>
+          </Card>
         </div>
       )}
 
       {selectedType && (
-        <div className="manager-assets__overlay">
-          <button
-            className="manager-assets__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer les détails du type"
             onClick={() => setSelectedType(null)}
           />
-          <section
-            className="manager-assets__dialog manager-assets__dialog--compact"
+          <Card
+            as="section"
+            className={compactDialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-asset-type-details-title"
           >
-            <header>
+            <header className={dialogHeaderClass}>
               <div>
-                <span className="manager-dashboard__eyebrow">{selectedType.code}</span>
-                <h2 id="manager-asset-type-details-title">{selectedType.label}</h2>
+                <span className={eyebrowClass}>{selectedType.code}</span>
+                <h2 id="manager-asset-type-details-title" className="m-0 text-[17px]">
+                  {selectedType.label}
+                </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setSelectedType(null)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setSelectedType(null)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <div className="manager-assets__type-details">
-              <div className="manager-assets__type-overview">
+            <div className="grid content-start gap-4 overflow-y-auto p-5 max-[760px]:p-3.5">
+              <Card as="div" className="flex items-start justify-between gap-4 bg-[linear-gradient(135deg,#f4f4f4,#fff_75%)] p-4 max-[760px]:flex-col">
                 <div>
-                  <span className="manager-assets__detail-label">Description</span>
-                  <p>{selectedType.description || 'Aucune description renseignée.'}</p>
+                  <span className="text-[10px] font-[750] tracking-[0.08em] text-[#737373] uppercase dark:text-[#a3a3a3]">
+                    Description
+                  </span>
+                  <p className="mt-1.5 mb-0 text-[13px] leading-[1.6] text-[#435249] dark:text-[#a3a3a3]">
+                    {selectedType.description || 'Aucune description renseignée.'}
+                  </p>
                 </div>
                 <span
-                  className={`manager-assets__type-status ${
-                    selectedType.isActive ? 'is-active' : ''
+                  className={`inline-flex shrink-0 items-center gap-[7px] rounded-full px-2.5 py-[7px] text-[11px] font-[750] ${
+                    selectedType.isActive
+                      ? 'bg-[#eeeeee] text-[#207346]'
+                      : 'bg-[#f0f0f0] text-[#737373]'
                   }`}
                 >
-                  <span aria-hidden="true" />
+                  <span className="h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />
                   {selectedType.isActive ? 'Actif' : 'Inactif'}
                 </span>
-              </div>
+              </Card>
 
-              <section
-                className="manager-assets__configuration"
-                aria-labelledby="type-config-title"
-              >
-                <header>
-                  <span className="manager-assets__configuration-icon">
+              <Card as="section" className="grid gap-3.5 p-[17px] max-[760px]:p-[13px]" aria-labelledby="type-config-title">
+                <header className="flex items-center gap-[11px]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]">
                     <Settings2 size={17} aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 id="type-config-title">Configuration</h3>
-                    <small>
+                    <h3
+                      id="type-config-title"
+                      className="m-0 text-sm text-[#171717] dark:text-[#f4f4f4]"
+                    >
+                      Configuration
+                    </h3>
+                    <small className="mt-[3px] block text-[10px] text-[#737373] dark:text-[#a3a3a3]">
                       {Object.keys(selectedType.configuration).length} propriété(s) définie(s)
                     </small>
                   </div>
                 </header>
                 {Object.entries(selectedType.configuration).length ? (
-                  <div className="manager-assets__configuration-list">
+                  <div className="grid gap-2">
                     {Object.entries(selectedType.configuration).map(([key, value]) => (
-                      <div className="manager-assets__configuration-item" key={key}>
-                        <span className="manager-assets__configuration-item-icon">
+                      <Card as="div" className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 bg-[#fafafa] p-2.5 max-[760px]:grid-cols-[30px_minmax(0,1fr)]" key={key}>
+                        <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]">
                           {typeof value === 'boolean' ? (
                             <Check size={15} aria-hidden="true" />
                           ) : (
                             <Settings2 size={15} aria-hidden="true" />
                           )}
                         </span>
-                        <div className="manager-assets__configuration-copy">
-                          <strong>{getConfigurationLabel(key)}</strong>
-                          <small>{key}</small>
+                        <div className="grid min-w-0 gap-[3px]">
+                          <strong className="text-xs text-[#171717] dark:text-[#f4f4f4]">
+                            {getConfigurationLabel(key)}
+                          </strong>
+                          <small className="overflow-hidden text-[10px] text-ellipsis text-[#737373] dark:text-[#a3a3a3]">
+                            {key}
+                          </small>
                         </div>
                         {typeof value === 'boolean' ? (
                           <span
-                            className={`manager-assets__boolean-value ${value ? 'is-true' : ''}`}
+                            className={`inline-flex items-center gap-[7px] text-[11px] font-[750] max-[760px]:col-start-2 ${
+                              value ? 'text-[#207346]' : 'text-[#737373] dark:text-[#a3a3a3]'
+                            }`}
                           >
-                            <input
+                            <Input
+                              className="m-0 h-[17px] w-[17px] accent-[#111111] dark:accent-[#f4f4f4]"
                               type="checkbox"
                               checked={value}
                               disabled
@@ -1382,23 +1529,23 @@ export default function ManagerAssetsSection() {
                             {value ? 'Oui' : 'Non'}
                           </span>
                         ) : (
-                          <span className="manager-assets__configuration-value">
+                          <span className="max-w-[180px] rounded-lg bg-[#f2f2f2] px-[9px] py-1.5 text-right text-[11px] font-bold text-[#34463a] [overflow-wrap:anywhere] dark:bg-[#2a2a2a] dark:text-[#f4f4f4] max-[760px]:col-start-2">
                             {getConfigurationValue(key, value)}
                           </span>
                         )}
-                      </div>
+                      </Card>
                     ))}
                   </div>
                 ) : (
-                  <p className="manager-assets__configuration-empty">
+                  <p className="m-0 rounded-[10px] bg-[#f7f7f7] p-[13px] text-center text-xs text-[#737373] dark:bg-[#111111] dark:text-[#a3a3a3]">
                     Aucune propriété de configuration définie.
                   </p>
                 )}
-              </section>
+              </Card>
             </div>
-          </section>
+          </Card>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

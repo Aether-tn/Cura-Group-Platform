@@ -11,7 +11,8 @@
     "closeNavigation": "Fermer la navigation",
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "darkMode": "Mode sombre"
   },
   "identity": {
     "home": { "title": "Accueil" },

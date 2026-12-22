@@ -10,13 +10,11 @@ import {
 import { useAuthStore } from '@/app/store';
 import { AdminError } from './AdminIdentityConsole.shared';
 import FormField from '@/components/ui/FormField';
-
-import {
-  adminButtonClass,
-  adminIdentityQueryKey,
-  adminInputClass,
-  adminSecondaryButtonClass,
-} from './adminIdentityStyles';
+import { Button } from '@/components/ui/button';
+import { adminIdentityQueryKey } from './adminIdentityStyles';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 
 const matrixPageSize = 100;
 const matrixRowsPerPage = 15;
@@ -337,56 +335,61 @@ export default function AdminRolesPanel({
 
   return (
     <div className="space-y-5">
-      <section
-        className="admin-role-matrix rounded-xl border border-border bg-card p-4 shadow-sm"
-        aria-labelledby="admin-role-matrix-title"
-      >
-        <header className="admin-role-matrix__header">
-          <div className="admin-role-matrix__heading">
-            <span className="admin-role-matrix__icon" aria-hidden="true">
+      <Card as="section" className="admin-role-matrix p-4 max-md:p-2.5 max-md:shadow-none dark:max-md:bg-[#1a1a1a]" aria-labelledby="admin-role-matrix-title">
+        <header className="admin-role-matrix__header flex items-center justify-between gap-3 max-md:items-start">
+          <div className="admin-role-matrix__heading flex min-w-0 items-center gap-2.5 max-md:gap-2">
+            <span
+              className="admin-role-matrix__icon grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-[#f0f0f0] text-[#111111] max-md:h-8 max-md:w-8 dark:bg-[#2a2a2a] dark:text-[#f4f4f4]"
+              aria-hidden="true"
+            >
               <ShieldCheck size={18} />
             </span>
-            <div>
-              <h3 id="admin-role-matrix-title">
+            <div className="min-w-0">
+              <h3
+                id="admin-role-matrix-title"
+                className="m-0 text-[15px] font-bold max-md:text-[13px] max-md:leading-[1.2]"
+              >
                 {t('identity.dashboard.admin.access.matrixTitle')}
               </h3>
-              <p>{t('identity.dashboard.admin.access.matrixDescription')}</p>
+              <p className="mt-0.5 mb-0 text-[11px] text-[#737373] max-md:text-[9px] dark:text-[#a3a3a3]">
+                {t('identity.dashboard.admin.access.matrixDescription')}
+              </p>
             </div>
           </div>
           {!isMatrixEditing ? (
-            <div className="admin-role-matrix__actions">
+            <div className="admin-role-matrix__actions flex items-center gap-1.5 max-md:flex-wrap max-md:justify-end">
               {onManagePermissions && (
-                <button
-                  className={adminSecondaryButtonClass}
+                <Button
+                  variant="secondary" size="sm"
                   type="button"
                   onClick={onManagePermissions}
                 >
                   {t('identity.dashboard.admin.access.managePermissions')}
-                </button>
+                </Button>
               )}
-              <button
-                className={adminSecondaryButtonClass}
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 onClick={() => setIsMatrixEditing(true)}
                 disabled={matrixIsLoading || matrixRoles.length === 0}
               >
                 <Pencil aria-hidden="true" size={14} />
                 {t('identity.dashboard.admin.access.matrixEdit')}
-              </button>
+              </Button>
             </div>
           ) : (
-            <div className="admin-role-matrix__actions">
-              <button
-                className={adminSecondaryButtonClass}
+            <div className="admin-role-matrix__actions flex items-center gap-1.5 max-md:flex-wrap max-md:justify-end">
+              <Button
+                variant="secondary" size="sm"
                 type="button"
                 onClick={cancelMatrixEditing}
                 disabled={saveMatrixMutation.isPending}
               >
                 <X aria-hidden="true" size={14} />
                 {t('identity.dashboard.admin.access.cancel')}
-              </button>
-              <button
-                className={adminButtonClass}
+              </Button>
+              <Button
+                variant="primary" size="sm"
                 type="button"
                 disabled={
                   Object.keys(matrixDraft).length === 0 ||
@@ -399,24 +402,24 @@ export default function AdminRolesPanel({
                 {saveMatrixMutation.isPending
                   ? t('identity.dashboard.admin.access.saving')
                   : t('identity.dashboard.admin.access.matrixSave')}
-              </button>
+              </Button>
             </div>
           )}
         </header>
 
         <div
-          className="admin-role-matrix__legend"
+          className="admin-role-matrix__legend my-3 flex flex-wrap gap-1.5 max-md:my-2.5 max-md:gap-[5px]"
           aria-label={t('identity.dashboard.admin.access.matrixLegend')}
         >
-          <span className="admin-role-matrix__legend-full">
+          <span className="admin-role-matrix__legend-full inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#e2f4e9] px-2 py-[3px] text-[10px] font-semibold text-[#16814b] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-emerald-500/15 dark:text-emerald-300">
             <Check aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixFullLegend')}
           </span>
-          <span className="admin-role-matrix__legend-read">
+          <span className="admin-role-matrix__legend-read inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#fff1d2] px-2 py-[3px] text-[10px] font-semibold text-[#a56a00] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-amber-500/15 dark:text-amber-300">
             <Eye aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixReadLegend')}
           </span>
-          <span className="admin-role-matrix__legend-none">
+          <span className="admin-role-matrix__legend-none inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#f0f0f0] px-2 py-[3px] text-[10px] font-semibold text-[#737373] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-[#2a2a2a] dark:text-[#a3a3a3]">
             <Minus aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixNoneLegend')}
           </span>
@@ -428,8 +431,8 @@ export default function AdminRolesPanel({
             label={t('identity.dashboard.admin.access.filterResource')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
+            <Input
+              
               value={resourceFilter}
               onChange={(event) => {
                 setResourceFilter(event.target.value);
@@ -443,8 +446,8 @@ export default function AdminRolesPanel({
             label={t('identity.dashboard.admin.access.filterAction')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
+            <Input
+              
               value={actionFilter}
               onChange={(event) => {
                 setActionFilter(event.target.value);
@@ -456,14 +459,14 @@ export default function AdminRolesPanel({
         </div>
 
         {!matrixIsLoading && matrixRoles.length > 0 && (
-          <div className="mb-3 flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 sm:flex-row sm:items-end">
+          <Card as="div" className="mb-3 flex flex-col gap-2 bg-muted/20 p-3 sm:flex-row sm:items-end">
             <FormField
               className="flex-1 space-y-1 text-xs"
               label={t('identity.dashboard.admin.access.manageRole')}
               labelAsSpan
             >
-              <select
-                className={adminInputClass}
+              <Select
+                
                 value={roleActionId}
                 onChange={(event) => setRoleActionId(event.target.value)}
               >
@@ -475,19 +478,19 @@ export default function AdminRolesPanel({
                     {role.label} ({role.code})
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
-            <button
-              className={adminSecondaryButtonClass}
+            <Button
+              variant="secondary"
               type="button"
               disabled={!roleForAction}
               onClick={() => setSelectedRoleId(roleActionId)}
             >
               <Pencil aria-hidden="true" size={14} />
               {t('identity.dashboard.admin.access.editRole')}
-            </button>
-            <button
-              className={adminSecondaryButtonClass}
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               disabled={
                 !roleForAction ||
@@ -506,8 +509,8 @@ export default function AdminRolesPanel({
                   ? 'identity.dashboard.admin.access.deactivate'
                   : 'identity.dashboard.admin.access.activate'
               )}
-            </button>
-          </div>
+            </Button>
+          </Card>
         )}
 
         {!matrixIsLoading && matrixRoles.length === 0 && (
@@ -521,15 +524,27 @@ export default function AdminRolesPanel({
             {t('common.loading')}
           </p>
         ) : paginatedMatrixRows.length ? (
-          <div className="admin-role-matrix__table-wrap overflow-x-auto rounded-xl border border-border">
-            <table className="admin-role-matrix__table w-full text-left text-xs">
+          <Card as="div" className="admin-role-matrix__table-wrap overflow-x-auto">
+            <table className="admin-role-matrix__table w-full border-collapse text-left text-xs max-md:min-w-[270px] max-md:table-fixed">
               <thead>
                 <tr>
-                  <th scope="col">{t('identity.dashboard.admin.access.matrixPermission')}</th>
+                  <th
+                    className="border-b border-[#e5e5e5] px-[7px] py-2 text-start text-[10px] font-bold text-[#5f5f5f] max-md:w-24 max-md:px-[3px] max-md:py-[7px] max-md:text-[9px] dark:border-[#2e2e2e] dark:text-[#a3a3a3]"
+                    scope="col"
+                  >
+                    {t('identity.dashboard.admin.access.matrixPermission')}
+                  </th>
                   {matrixRoles.map((role) => (
-                    <th key={role.id} scope="col" title={`${role.label} (${role.code})`}>
-                      <strong>{getRoleShortLabel(role.code)}</strong>
-                      <small>{role.label}</small>
+                    <th
+                      key={role.id}
+                      className="border-b border-[#e5e5e5] px-[7px] py-2 text-center text-[10px] font-bold text-[#5f5f5f] max-md:px-[3px] max-md:py-[7px] max-md:text-[9px] dark:border-[#2e2e2e] dark:text-[#a3a3a3]"
+                      scope="col"
+                      title={`${role.label} (${role.code})`}
+                    >
+                      <strong className="block">{getRoleShortLabel(role.code)}</strong>
+                      <small className="mt-0.5 block max-w-24 overflow-hidden text-[8px] font-medium text-ellipsis whitespace-nowrap text-[#737373] max-md:max-w-[62px] max-md:text-[7px] dark:text-[#a3a3a3]">
+                        {role.label}
+                      </small>
                     </th>
                   ))}
                 </tr>
@@ -537,9 +552,17 @@ export default function AdminRolesPanel({
               <tbody>
                 {paginatedMatrixRows.map((permission) => (
                   <tr key={permission.id}>
-                    <th scope="row" title={permission.description}>
-                      <strong>{getResourceLabel(permission.resource)}</strong>
-                      <small>{getActionLabel(permission.action)}</small>
+                    <th
+                      className="border-b border-[#e5e5e5] px-[7px] py-[5px] text-start text-[11px] font-medium text-[#262626] max-md:overflow-hidden max-md:px-[3px] max-md:py-1 max-md:text-[9px] max-md:text-ellipsis max-md:whitespace-nowrap dark:border-[#2e2e2e] dark:text-[#f4f4f4]"
+                      scope="row"
+                      title={permission.description}
+                    >
+                      <strong className="max-md:block max-md:overflow-hidden max-md:text-ellipsis max-md:whitespace-nowrap">
+                        {getResourceLabel(permission.resource)}
+                      </strong>
+                      <small className="max-md:mt-0.5 max-md:block max-md:overflow-hidden max-md:text-[8px] max-md:font-normal max-md:text-ellipsis max-md:whitespace-nowrap max-md:text-[#737373] dark:max-md:text-[#a3a3a3]">
+                        {getActionLabel(permission.action)}
+                      </small>
                     </th>
                     {matrixRoles.map((role) => {
                       const granted = isPermissionGranted(role.id, permission.id);
@@ -554,9 +577,19 @@ export default function AdminRolesPanel({
                       );
 
                       return (
-                        <td key={role.id}>
-                          <button
-                            className={`admin-role-matrix__cell admin-role-matrix__cell--${accessLevel}`}
+                        <td
+                          key={role.id}
+                          className="border-b border-[#e5e5e5] px-[7px] py-[5px] text-center max-md:px-[3px] max-md:py-1 dark:border-[#2e2e2e]"
+                        >
+                          <Button
+                            variant="plain"
+                            className={`admin-role-matrix__cell admin-role-matrix__cell--${accessLevel} inline-grid h-[23px] w-[23px] cursor-pointer place-items-center rounded-[7px] max-md:h-[22px] max-md:w-[22px] max-md:rounded-md ${
+                              accessLevel === 'full'
+                                ? 'bg-[#e2f4e9] text-[#16814b] dark:bg-emerald-500/15 dark:text-emerald-300'
+                                : accessLevel === 'read'
+                                  ? 'bg-[#fff1d2] text-[#a56a00] dark:bg-amber-500/15 dark:text-amber-300'
+                                  : 'bg-[#f0f0f0] text-[#737373] dark:bg-[#2a2a2a] dark:text-[#a3a3a3]'
+                            }`}
                             type="button"
                             aria-label={`${role.label} — ${getResourceLabel(permission.resource)} · ${getActionLabel(permission.action)}: ${accessLabel}`}
                             title={permission.description}
@@ -573,7 +606,7 @@ export default function AdminRolesPanel({
                             ) : (
                               <Minus aria-hidden="true" size={13} />
                             )}
-                          </button>
+                          </Button>
                         </td>
                       );
                     })}
@@ -581,55 +614,55 @@ export default function AdminRolesPanel({
                 ))}
               </tbody>
             </table>
-            <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
-              <button
-                className={adminSecondaryButtonClass}
+            <div className="flex items-center justify-between gap-3 border-t border-[#e5e5e5] px-3 py-2 dark:border-[#2e2e2e]">
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={matrixPage <= 1}
                 onClick={() => setMatrixPage((page) => Math.max(1, page - 1))}
               >
                 {t('identity.dashboard.admin.access.previous')}
-              </button>
+              </Button>
               <span className="text-xs text-muted-foreground">
                 {t('identity.dashboard.admin.access.page', {
                   page: matrixPage,
                   totalPages: matrixTotalPages,
                 })}
               </span>
-              <button
-                className={adminSecondaryButtonClass}
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={matrixPage >= matrixTotalPages}
                 onClick={() => setMatrixPage((page) => Math.min(matrixTotalPages, page + 1))}
               >
                 {t('identity.dashboard.admin.access.next')}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         ) : (
           <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center">
             <p className="text-sm text-muted-foreground">
               {t('identity.dashboard.admin.access.noAvailablePermissions')}
             </p>
             {onManagePermissions && (
-              <button
-                className={`${adminSecondaryButtonClass} mt-3`}
+              <Button
+                variant="secondary" className="mt-3"
                 type="button"
                 onClick={onManagePermissions}
               >
                 {t('identity.dashboard.admin.access.managePermissions')}
-              </button>
+              </Button>
             )}
           </div>
         )}
 
         <AdminError error={matrixError} />
         {isMatrixEditing && (
-          <p className="admin-role-matrix__hint">
+          <p className="admin-role-matrix__hint mt-[9px] mb-0 text-[11px] text-[#737373] max-md:text-[9px] dark:text-[#a3a3a3]">
             {t('identity.dashboard.admin.access.matrixEditHelp')}
           </p>
         )}
-      </section>
+      </Card>
 
       <details className="rounded-lg border border-border">
         <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
@@ -645,9 +678,7 @@ export default function AdminRolesPanel({
             label={t('identity.dashboard.admin.access.roleCode')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
-              name="code"
+            <Input name="code"
               required
               minLength={2}
               maxLength={50}
@@ -660,9 +691,7 @@ export default function AdminRolesPanel({
             label={t('identity.dashboard.admin.access.roleName')}
             labelAsSpan
           >
-            <input
-              className={adminInputClass}
-              name="label"
+            <Input name="label"
               required
               minLength={2}
               maxLength={100}
@@ -673,14 +702,14 @@ export default function AdminRolesPanel({
             label={t('identity.dashboard.admin.access.descriptionField')}
             labelAsSpan
           >
-            <input className={adminInputClass} name="description" maxLength={255} />
+            <Input name="description" maxLength={255} />
           </FormField>
           <div className="sm:col-span-2">
-            <button className={adminButtonClass} type="submit" disabled={createMutation.isPending}>
+            <Button variant="primary" type="submit" disabled={createMutation.isPending}>
               {createMutation.isPending
                 ? t('identity.dashboard.admin.access.saving')
                 : t('identity.dashboard.admin.access.create')}
-            </button>
+            </Button>
           </div>
           <div className="sm:col-span-2">
             <AdminError error={createMutation.error} />
@@ -700,21 +729,21 @@ export default function AdminRolesPanel({
           label={t('identity.dashboard.admin.access.lookupRoleCode')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
+          <Input
+            
             value={roleCodeSearch}
             onChange={(event) => setRoleCodeSearch(event.target.value)}
             placeholder="SYSTEM_ADMINISTRATOR"
             autoCapitalize="characters"
           />
         </FormField>
-        <button
-          className={`${adminSecondaryButtonClass} self-end`}
+        <Button
+          variant="secondary" className="self-end"
           type="submit"
           disabled={!roleCodeSearch.trim()}
         >
           {t('identity.dashboard.admin.access.lookup')}
-        </button>
+        </Button>
       </form>
       {lookupCode && (
         <div className="rounded-md border border-border p-3 text-sm">
@@ -725,13 +754,13 @@ export default function AdminRolesPanel({
               <span>
                 <strong>{roleByCodeQuery.data.label}</strong> · {roleByCodeQuery.data.code}
               </span>
-              <button
-                className={adminSecondaryButtonClass}
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => setSelectedRoleId(roleByCodeQuery.data.id)}
               >
                 {t('identity.dashboard.admin.access.details')}
-              </button>
+              </Button>
             </div>
           ) : (
             <AdminError error={roleByCodeQuery.error} />
@@ -740,10 +769,7 @@ export default function AdminRolesPanel({
       )}
 
       {selectedRoleId && (
-        <section
-          className="space-y-4 rounded-lg border border-border bg-muted/20 p-4"
-          aria-labelledby="admin-role-detail-title"
-        >
+        <Card as="section" className="space-y-4 bg-muted/20 p-4" aria-labelledby="admin-role-detail-title">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-primary">
@@ -753,13 +779,13 @@ export default function AdminRolesPanel({
                 {roleQuery.data?.label ?? t('common.loading')}
               </h3>
             </div>
-            <button
-              className={adminSecondaryButtonClass}
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setSelectedRoleId('')}
             >
               {t('identity.dashboard.admin.access.close')}
-            </button>
+            </Button>
           </div>
           <AdminError
             error={roleQuery.error ?? rolePermissionsQuery.error ?? roleUsersQuery.error}
@@ -776,8 +802,8 @@ export default function AdminRolesPanel({
                 label={t('identity.dashboard.admin.access.roleCode')}
                 labelAsSpan
               >
-                <input
-                  className={`${adminInputClass} bg-muted`}
+                <Input
+                  className="bg-muted"
                   value={roleQuery.data.code}
                   readOnly
                   aria-readonly="true"
@@ -788,9 +814,7 @@ export default function AdminRolesPanel({
                 label={t('identity.dashboard.admin.access.roleName')}
                 labelAsSpan
               >
-                <input
-                  className={adminInputClass}
-                  name="label"
+                <Input name="label"
                   required
                   minLength={2}
                   maxLength={100}
@@ -803,9 +827,7 @@ export default function AdminRolesPanel({
                 label={t('identity.dashboard.admin.access.descriptionField')}
                 labelAsSpan
               >
-                <input
-                  className={adminInputClass}
-                  name="description"
+                <Input name="description"
                   maxLength={255}
                   defaultValue={roleQuery.data.description ?? ''}
                   readOnly={isSystemRole}
@@ -813,15 +835,15 @@ export default function AdminRolesPanel({
               </FormField>
               {!isSystemRole && (
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    className={adminButtonClass}
+                  <Button
+                    variant="primary"
                     type="submit"
                     disabled={updateMutation.isPending}
                   >
                     {t('identity.dashboard.admin.access.save')}
-                  </button>
-                  <button
-                    className={adminSecondaryButtonClass}
+                  </Button>
+                  <Button
+                    variant="secondary"
                     type="button"
                     disabled={
                       deactivateMutation.isPending || activateMutation.isPending || !roleQuery.data
@@ -837,7 +859,7 @@ export default function AdminRolesPanel({
                         ? 'identity.dashboard.admin.access.deactivate'
                         : 'identity.dashboard.admin.access.activate'
                     )}
-                  </button>
+                  </Button>
                 </div>
               )}
               <div className="sm:col-span-2">
@@ -861,8 +883,8 @@ export default function AdminRolesPanel({
                     assignPermissionMutation.mutate({ roleId: selectedRoleId, permissionId });
                 }}
               >
-                <select
-                  className={adminInputClass}
+                <Select
+                  
                   value={permissionId}
                   onChange={(event) => setPermissionId(event.target.value)}
                   disabled={isSystemRole}
@@ -874,14 +896,14 @@ export default function AdminRolesPanel({
                       {permission.resource}.{permission.action} — {permission.description}
                     </option>
                   ))}
-                </select>
-                <button
-                  className={adminButtonClass}
+                </Select>
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={isSystemRole || !permissionId || assignPermissionMutation.isPending}
                 >
                   {t('identity.dashboard.admin.access.assign')}
-                </button>
+                </Button>
               </form>
               {rolePermissionsQuery.data?.length ? (
                 <ul className="divide-y divide-border rounded-md border border-border">
@@ -897,8 +919,8 @@ export default function AdminRolesPanel({
                         <small className="text-muted-foreground">{permission.description}</small>
                       </span>
                       {!isSystemRole && (
-                        <button
-                          className={adminSecondaryButtonClass}
+                        <Button
+                          variant="secondary"
                           type="button"
                           disabled={revokePermissionMutation.isPending}
                           onClick={() =>
@@ -909,7 +931,7 @@ export default function AdminRolesPanel({
                           }
                         >
                           {t('identity.dashboard.admin.access.remove')}
-                        </button>
+                        </Button>
                       )}
                     </li>
                   ))}
@@ -960,7 +982,7 @@ export default function AdminRolesPanel({
               )}
             </div>
           </div>
-        </section>
+        </Card>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import './styles/index.css';
 import './app/i18n';
 import App from './app/App';
 import { setAuthGetter, setSessionRecoveryHandler } from '@/lib/http';
+import { initTheme } from '@/lib/theme';
 import { useAuthStore } from '@/app/store';
 
 // Register the auth getter once, before any API call can happen.
@@ -17,6 +18,8 @@ setSessionRecoveryHandler(async () => {
   await useAuthStore.getState().refreshSession();
   return useAuthStore.getState().token;
 });
+
+initTheme();
 
 const persistedSession = useAuthStore.getState();
 void persistedSession.checkAuth();

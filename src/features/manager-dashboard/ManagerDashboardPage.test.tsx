@@ -329,7 +329,7 @@ describe('ManagerDashboardPage', () => {
       'href',
       '/manager/dashboard/interventions'
     );
-    expect(screen.queryByText('CURA')).not.toBeInTheDocument();
+    expect(screen.getByText('CURA')).toBeInTheDocument();
 
     const menuButton = document.querySelector('.manager-dashboard__menu-button');
     expect(menuButton).not.toBeNull();
@@ -343,10 +343,10 @@ describe('ManagerDashboardPage', () => {
       document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/archives"]')
     ).toHaveTextContent('Archives');
     expect(
-      document.querySelector('#manager-mobile-menu a[href="/properties"]')
+      document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/properties"]')
     ).toHaveTextContent('Biens');
     expect(
-      document.querySelector('#manager-mobile-menu a[href="/parties"]')
+      document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/parties"]')
     ).toHaveTextContent('Parties');
   });
 

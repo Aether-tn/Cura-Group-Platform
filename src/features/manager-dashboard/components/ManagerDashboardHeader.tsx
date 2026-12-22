@@ -1,123 +1,58 @@
-import { Archive, Boxes, Building2, LogOut, Menu, UsersRound, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+import type { ManagerSection } from './ManagerDashboardSidebar';
+import { Button } from '@/components/ui/button';
+
+const SECTION_TITLES: Record<ManagerSection, string> = {
+  overview: 'Tableau de bord',
+  interventions: 'Interventions',
+  archives: 'Archives',
+  assets: 'Équipements',
+  properties: 'Biens',
+  parties: 'Parties',
+  users: 'Utilisateurs',
+  account: 'Compte',
+};
 
 export default function ManagerDashboardHeader({
   managerName,
   isMenuOpen,
   activeSection,
   onMenuToggle,
-  onLogout,
 }: {
   managerName: string;
   isMenuOpen: boolean;
-  activeSection: 'overview' | 'interventions' | 'archives' | 'assets' | 'users' | 'account';
+  activeSection: ManagerSection;
   onMenuToggle: () => void;
-  onLogout: () => void;
 }) {
   return (
-    <>
-      <header className="manager-dashboard__header">
-        <div className="manager-dashboard__brand">
-          <button
-            type="button"
-            className="manager-dashboard__menu-button"
-            aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            aria-expanded={isMenuOpen}
-            aria-controls="manager-mobile-menu"
-            onClick={onMenuToggle}
-          >
-            {isMenuOpen ? (
-              <X size={20} aria-hidden="true" />
-            ) : (
-              <Menu size={20} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-        <nav className="manager-dashboard__nav" aria-label="Navigation principale">
-          <Link className={activeSection === 'overview' ? 'is-active' : ''} to="/manager/dashboard">
-            Tableau de bord
-          </Link>
-          <Link
-            className={activeSection === 'interventions' ? 'is-active' : ''}
-            to="/manager/dashboard/interventions"
-          >
-            Interventions
-          </Link>
-          <Link
-            className={activeSection === 'assets' ? 'is-active' : ''}
-            to="/manager/dashboard/assets"
-          >
-            <Boxes size={15} aria-hidden="true" />
-            Équipements
-          </Link>
-          <Link
-            className={activeSection === 'archives' ? 'is-active' : ''}
-            to="/manager/dashboard/archives"
-          >
-            <Archive size={15} aria-hidden="true" />
-            Archives
-          </Link>
-          <Link to="/properties">
-            <Building2 size={15} aria-hidden="true" />
-            Biens
-          </Link>
-          <Link to="/parties">
-            <UsersRound size={15} aria-hidden="true" />
-            Parties
-          </Link>
-          <Link
-            className={activeSection === 'users' ? 'is-active' : ''}
-            to="/manager/dashboard/users"
-          >
-            Utilisateurs
-          </Link>
-        </nav>
-        <div className="manager-dashboard__profile">
-          <span className="manager-dashboard__avatar" aria-hidden="true">
-            {managerName.slice(0, 2).toLocaleUpperCase('fr-FR')}
-          </span>
-          <span>
-            <strong>{managerName}</strong>
-            <small>Responsable</small>
-          </span>
-          <button type="button" aria-label="Déconnexion" onClick={onLogout}>
-            <LogOut size={17} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      {isMenuOpen && (
-        <nav
-          className="manager-dashboard__mobile-menu"
-          id="manager-mobile-menu"
-          aria-label="Menu de navigation"
+    <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-4 border-b border-[#e5e5e5] bg-white/94 px-6 py-2.5 backdrop-blur-[12px] dark:border-[#2e2e2e] dark:bg-[#1a1a1a]/94 max-[899px]:px-5 max-[760px]:px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Button
+          variant="icon" className="manager-dashboard__menu-button hidden max-[899px]:grid"
+          type="button"
+          aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="manager-mobile-menu"
+          onClick={onMenuToggle}
         >
-          <Link to="/manager/dashboard" onClick={onMenuToggle}>
-            Tableau de bord
-          </Link>
-          <Link to="/manager/dashboard/interventions" onClick={onMenuToggle}>
-            Interventions
-          </Link>
-          <Link to="/manager/dashboard/assets" onClick={onMenuToggle}>
-            Équipements
-          </Link>
-          <Link to="/manager/dashboard/archives" onClick={onMenuToggle}>
-            Archives
-          </Link>
-          <Link to="/properties" onClick={onMenuToggle}>
-            Biens
-          </Link>
-          <Link to="/parties" onClick={onMenuToggle}>
-            Parties
-          </Link>
-          <Link to="/manager/dashboard/users" onClick={onMenuToggle}>
-            Utilisateurs
-          </Link>
-          <button type="button" onClick={onLogout}>
-            Déconnexion
-          </button>
-        </nav>
-      )}
-    </>
+          {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </Button>
+        <h1 className="m-0 truncate text-[17px] font-bold">{SECTION_TITLES[activeSection]}</h1>
+      </div>
+      <div className="flex shrink-0 items-center gap-2.5">
+        <ThemeToggle compact />
+        <span
+          className="grid h-[38px] w-[38px] place-items-center rounded-full bg-[#111111] text-[11px] font-[750] text-white dark:bg-[#f4f4f4] dark:text-[#111111]"
+          aria-hidden="true"
+        >
+          {managerName.slice(0, 2).toLocaleUpperCase('fr-FR')}
+        </span>
+        <span className="grid gap-0.5 max-[760px]:hidden">
+          <strong className="text-xs">{managerName}</strong>
+          <small className="text-[10px] text-[#737373] dark:text-[#a3a3a3]">Responsable</small>
+        </span>
+      </div>
+    </header>
   );
 }

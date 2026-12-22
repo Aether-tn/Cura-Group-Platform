@@ -13,7 +13,10 @@ import {
 import { ApiError } from '@/lib/http';
 import PartyDetailsDialog from './components/PartyDetailsDialog';
 import FormField from '@/components/ui/FormField';
-import { formControlClass, partiesFilterClass } from '@/components/ui/formStyles';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 
 const STATUS_LABELS: Record<PartyStatus, string> = {
   ACTIVE: 'Active',
@@ -148,30 +151,30 @@ export default function PartiesListPage() {
           </span>
           <h1 className="mt-1 text-2xl font-semibold">Parties</h1>
         </div>
-        <button
+        <Button
           type="button"
-          className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          variant="primary"
           onClick={() => setEditingParty('create')}
         >
           <Plus size={16} aria-hidden="true" />
           Ajouter une partie
-        </button>
+        </Button>
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <input
+        <Input
           type="search"
           value={search}
           placeholder="Rechercher une partie"
-          className={partiesFilterClass}
+          
           onChange={(event) => {
             setSearch(event.target.value);
             setPage(1);
           }}
         />
-        <select
+        <Select
           value={status}
-          className={partiesFilterClass}
+          
           onChange={(event) => {
             setStatus(event.target.value as PartyStatus | '');
             setPage(1);
@@ -181,10 +184,10 @@ export default function PartiesListPage() {
           <option value="ACTIVE">Actives</option>
           <option value="INACTIVE">Inactives</option>
           <option value="ARCHIVED">Archivées</option>
-        </select>
-        <select
+        </Select>
+        <Select
           value={type}
-          className={partiesFilterClass}
+          
           onChange={(event) => {
             setType(event.target.value as PartyType | '');
             setPage(1);
@@ -193,7 +196,7 @@ export default function PartiesListPage() {
           <option value="">Tous les types</option>
           <option value="PERSON">Personnes</option>
           <option value="ORGANIZATION">Organisations</option>
-        </select>
+        </Select>
       </div>
 
       {error && (
@@ -212,14 +215,15 @@ export default function PartiesListPage() {
       ) : (
         <div className="grid gap-3">
           {parties.map((party) => (
-            <article
-              key={party.id}
-              className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center"
-            >
+            <Card as="article" key={party.id} className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] gap-3 p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
                 <UserRound size={18} aria-hidden="true" />
               </span>
-              <span className="min-w-0">
+              <Button
+                type="button"
+                variant="plain" className="min-w-0 text-left"
+                onClick={() => setSelectedParty(party)}
+              >
                 <strong className="block truncate text-sm">{party.displayName}</strong>
                 <small className="block break-words text-muted-foreground">
                   {party.email} · {party.phone}
@@ -228,56 +232,56 @@ export default function PartiesListPage() {
                   {party.type === 'PERSON' ? 'Personne' : 'Organisation'} ·{' '}
                   {STATUS_LABELS[party.status]}
                 </small>
-              </span>
+              </Button>
               <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1 sm:col-start-3">
-                <button
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold"
+                  variant="secondary" size="sm"
                   onClick={() => setSelectedParty(party)}
                 >
                   <Eye size={14} aria-hidden="true" />
-                  Contacts & comptes
-                </button>
-                <button
+                  Détails
+                </Button>
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold"
+                  variant="secondary" size="sm"
                   onClick={() => setEditingParty(party)}
                 >
                   <Pencil size={14} aria-hidden="true" />
                   Modifier
-                </button>
+                </Button>
                 {party.status !== 'ACTIVE' && (
-                  <button
+                  <Button
                     type="button"
-                    className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold"
+                    variant="secondary" size="sm"
                     onClick={() => statusMutation.mutate({ party, action: 'activate' })}
                   >
                     <RotateCcw size={14} aria-hidden="true" />
                     Réactiver
-                  </button>
+                  </Button>
                 )}
                 {party.status === 'ACTIVE' && (
                   <>
-                    <button
+                    <Button
                       type="button"
-                      className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold"
+                      variant="secondary" size="sm"
                       onClick={() => statusMutation.mutate({ party, action: 'deactivate' })}
                     >
                       Désactiver
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold"
+                      variant="secondary" size="sm"
                       onClick={() => statusMutation.mutate({ party, action: 'archive' })}
                     >
                       <Archive size={14} aria-hidden="true" />
                       Archiver
-                    </button>
+                    </Button>
                   </>
                 )}
-                <button
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs font-semibold text-destructive"
+                  variant="danger" size="sm"
                   onClick={() => {
                     if (window.confirm(`Supprimer définitivement « ${party.displayName} » ?`)) {
                       permanentDeleteMutation.mutate(party.id);
@@ -286,193 +290,179 @@ export default function PartiesListPage() {
                 >
                   <Trash2 size={14} aria-hidden="true" />
                   Supprimer
-                </button>
+                </Button>
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       )}
 
       {pagination && pagination.totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <button
+          <Button
             type="button"
             disabled={page <= 1}
-            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            variant="secondary" size="sm"
             onClick={() => setPage((current) => current - 1)}
           >
             Précédent
-          </button>
+          </Button>
           <span className="text-sm text-muted-foreground">
             Page {page} sur {pagination.totalPages}
           </span>
-          <button
+          <Button
             type="button"
             disabled={page >= pagination.totalPages}
-            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            variant="secondary" size="sm"
             onClick={() => setPage((current) => current + 1)}
           >
             Suivant
-          </button>
+          </Button>
         </div>
       )}
 
       {editingParty && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-2 sm:p-4">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="party-form-title"
-            className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-xl border border-border bg-card p-4 sm:p-5"
-          >
+          <Card as="section" role="dialog" aria-modal="true" aria-labelledby="party-form-title" className="max-h-[94vh] w-full max-w-xl overflow-y-auto p-4 sm:p-5">
             <header className="mb-4 flex items-center justify-between">
               <h2 id="party-form-title" className="text-lg font-semibold">
                 {editingParty === 'create' ? 'Ajouter une partie' : 'Modifier la partie'}
               </h2>
-              <button
+              <Button
                 type="button"
                 aria-label="Fermer"
-                className="grid h-9 w-9 place-items-center rounded-md border border-border"
+                variant="icon"
                 onClick={() => setEditingParty(null)}
               >
                 <X size={17} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
             <form className="grid gap-3" onSubmit={submitParty}>
               {editingParty === 'create' && (
                 <FormField className="grid gap-1 text-sm font-medium" label="Type">
-                  <select
-                    name="type"
+                  <Select name="type"
                     required
                     value={createPartyType}
-                    className={formControlClass}
+                    
                     onChange={(event) => setCreatePartyType(event.target.value as PartyType)}
                   >
                     <option value="PERSON">Personne</option>
                     <option value="ORGANIZATION">Organisation</option>
-                  </select>
+                  </Select>
                 </FormField>
               )}
               <FormField className="grid gap-1 text-sm font-medium" label="Nom affiché">
-                <input
-                  name="displayName"
+                <Input name="displayName"
                   required
                   minLength={2}
                   maxLength={200}
                   defaultValue={editingParty === 'create' ? '' : editingParty.displayName}
-                  className={formControlClass}
+                  
                 />
               </FormField>
               <FormField className="grid gap-1 text-sm font-medium" label="E-mail">
-                <input
-                  name="email"
+                <Input name="email"
                   type="email"
                   required
                   defaultValue={editingParty === 'create' ? '' : editingParty.email}
-                  className={formControlClass}
+                  
                 />
               </FormField>
               <FormField className="grid gap-1 text-sm font-medium" label="Téléphone">
-                <input
-                  name="phone"
+                <Input name="phone"
                   required
                   minLength={5}
                   maxLength={30}
                   defaultValue={editingParty === 'create' ? '' : editingParty.phone}
-                  className={formControlClass}
+                  
                 />
               </FormField>
               {editingParty === 'create' && createPartyType === 'PERSON' ? (
                 <>
                   <FormField className="grid gap-1 text-sm font-medium" label="Prénom">
-                    <input name="firstName" required className={formControlClass} />
+                    <Input name="firstName" required  />
                   </FormField>
                   <FormField className="grid gap-1 text-sm font-medium" label="Nom">
-                    <input name="lastName" required className={formControlClass} />
+                    <Input name="lastName" required  />
                   </FormField>
                 </>
               ) : editingParty === 'create' && createPartyType === 'ORGANIZATION' ? (
                 <>
                   <FormField className="grid gap-1 text-sm font-medium" label="Raison sociale">
-                    <input name="legalName" required className={formControlClass} />
+                    <Input name="legalName" required  />
                   </FormField>
                   <FormField
                     className="grid gap-1 text-sm font-medium"
                     label="Numéro d’enregistrement"
                   >
-                    <input name="registrationNumber" required className={formControlClass} />
+                    <Input name="registrationNumber" required  />
                   </FormField>
                   <FormField className="grid gap-1 text-sm font-medium" label="Identifiant fiscal">
-                    <input name="taxId" className={formControlClass} />
+                    <Input name="taxId"  />
                   </FormField>
                 </>
               ) : editingParty !== 'create' && editingParty.type === 'PERSON' ? (
                 <>
                   <FormField className="grid gap-1 text-sm font-medium" label="Prénom">
-                    <input
-                      name="firstName"
+                    <Input name="firstName"
                       required
                       defaultValue={editingParty.firstName}
-                      className={formControlClass}
+                      
                     />
                   </FormField>
                   <FormField className="grid gap-1 text-sm font-medium" label="Nom">
-                    <input
-                      name="lastName"
+                    <Input name="lastName"
                       required
                       defaultValue={editingParty.lastName}
-                      className={formControlClass}
+                      
                     />
                   </FormField>
                 </>
               ) : editingParty !== 'create' ? (
                 <>
                   <FormField className="grid gap-1 text-sm font-medium" label="Raison sociale">
-                    <input
-                      name="legalName"
+                    <Input name="legalName"
                       required
                       defaultValue={editingParty.legalName}
-                      className={formControlClass}
+                      
                     />
                   </FormField>
                   <FormField
                     className="grid gap-1 text-sm font-medium"
                     label="Numéro d’enregistrement"
                   >
-                    <input
-                      name="registrationNumber"
+                    <Input name="registrationNumber"
                       required
                       defaultValue={editingParty.registrationNumber}
-                      className={formControlClass}
+                      
                     />
                   </FormField>
                   <FormField className="grid gap-1 text-sm font-medium" label="Identifiant fiscal">
-                    <input
-                      name="taxId"
+                    <Input name="taxId"
                       defaultValue={editingParty.taxId ?? ''}
-                      className={formControlClass}
+                      
                     />
                   </FormField>
                 </>
               ) : null}
               <footer className="mt-2 flex justify-end gap-2">
-                <button
+                <Button
                   type="button"
-                  className="min-h-10 rounded-md border border-border px-4 text-sm"
+                  variant="secondary"
                   onClick={() => setEditingParty(null)}
                 >
                   Annuler
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="min-h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                  variant="primary"
                 >
                   {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 

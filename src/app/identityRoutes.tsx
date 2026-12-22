@@ -34,4 +34,6 @@ export const identityStandaloneProtectedRoutes: RouteObject[] = [
   { path: '/manager/dashboard/users', element: <ManagerDashboardPage /> },
   { path: '/manager/dashboard/account', element: <ManagerDashboardPage /> },
   { path: '/manager/dashboard/archives', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/properties', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/parties', element: <ManagerDashboardPage /> },
 ];

@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import AdminUsersPanel from './AdminUsersPanel';
+import {
+  adminSectionDescriptionClass,
+  adminSectionHeaderClass,
+  adminSectionPageClass,
+  adminSectionTitleClass,
+} from './adminIdentityStyles';
 
 export default function AdminUsersSection({
   createUserRequestId,
@@ -11,10 +17,12 @@ export default function AdminUsersSection({
   const { t } = useTranslation();
 
   return (
-    <section className="admin-section-page">
-      <header>
-        <h2>{t('identity.dashboard.admin.access.users')}</h2>
-        <p>{t('identity.dashboard.admin.access.usersDescription')}</p>
+    <section className={adminSectionPageClass}>
+      <header className={adminSectionHeaderClass}>
+        <h2 className={adminSectionTitleClass}>{t('identity.dashboard.admin.access.users')}</h2>
+        <p className={adminSectionDescriptionClass}>
+          {t('identity.dashboard.admin.access.usersDescription')}
+        </p>
       </header>
       <AdminUsersPanel
         createUserRequestId={createUserRequestId}

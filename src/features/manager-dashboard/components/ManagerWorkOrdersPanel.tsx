@@ -14,6 +14,11 @@ import { usersApi } from '@/services/users.api';
 import { useAuthStore } from '@/app/store';
 import { ApiError } from '@/lib/http';
 import FormField from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
 
 const STATUS_LABELS: Record<WorkOrderStatus, string> = {
   DRAFT: 'Brouillon',
@@ -22,6 +27,31 @@ const STATUS_LABELS: Record<WorkOrderStatus, string> = {
   COMPLETED: 'Terminée',
   CANCELLED: 'Annulée',
 };
+
+const STATUS_CLASS: Record<WorkOrderStatus, string> = {
+  DRAFT: 'bg-[#fff3df] text-[#9b6200]',
+  OPEN: 'bg-[#eaf3ff] text-[#176bc3]',
+  IN_PROGRESS: 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]',
+  COMPLETED: 'bg-[#f0f0f0] text-[#286744]',
+  CANCELLED: 'bg-[#f1f2f2] text-[#68737a]',
+};
+
+const emptyStateClass =
+  'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
+const mutedClass = 'm-0 text-[10px] text-[#737373] dark:text-[#a3a3a3]';
+const errorClass = 'my-2 text-[11px] text-[#b42318]';
+const fieldClass =
+  'grid gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4] [&_small]:font-normal';
+const sectionClass = 'grid gap-2.5 border-b border-[#e5e5e5] pb-3.5 dark:border-[#2e2e2e]';
+const dialogClass =
+  'relative grid w-[min(100%,560px)] max-h-[min(780px,calc(100dvh-40px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden shadow-[0_24px_80px_rgb(0_0_0_/_28%)] max-[760px]:max-h-[calc(100dvh-24px)]';
+const overlayClass = 'fixed inset-0 z-40 grid place-items-center p-5 max-[760px]:p-3';
+const backdropClass = 'absolute inset-0 border-0 bg-[rgb(17_17_17_/_58%)] backdrop-blur-[4px]';
+const eyebrowClass =
+  'mb-1 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]';
+const footerClass =
+  'flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] bg-white px-[22px] pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))] dark:border-[#2e2e2e] dark:bg-[#1a1a1a] max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:px-[17px] max-[760px]:pt-[11px] max-[760px]:pb-[max(11px,env(safe-area-inset-bottom))]';
+const inlineFormClass = 'grid grid-cols-2 items-end gap-2.5 max-[760px]:grid-cols-1';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) return error.message;
@@ -397,46 +427,53 @@ export default function ManagerWorkOrdersPanel({
 
   return (
     <>
-      <section className="manager-dashboard__panel manager-work-orders" id="manager-interventions">
-        <div className="manager-dashboard__section-heading">
+      <Card as="section" className="p-[22px]" id="manager-interventions">
+        <div className="mb-[17px] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="manager-dashboard__eyebrow">Suivi opérationnel</span>
-            <h2>{viewMode === 'archived' ? 'Archives des interventions' : 'Ordres de travail'}</h2>
+            <span className="mb-1.5 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]">
+              Suivi opérationnel
+            </span>
+            <h2 className="m-0 text-lg tracking-[-0.04em]">
+              {viewMode === 'archived' ? 'Archives des interventions' : 'Ordres de travail'}
+            </h2>
           </div>
           {viewMode === 'active' && (
-            <button
-              className="manager-work-orders__create"
+            <Button
+              variant="primary"
+              className="max-[760px]:w-full"
               type="button"
               onClick={() => onCreateOpenChange(true)}
             >
               <Plus size={16} aria-hidden="true" />
               Créer un ordre
-            </button>
+            </Button>
           )}
         </div>
         {queryError && (
-          <p className="manager-work-orders__error" role="alert">
+          <p className={errorClass} role="alert">
             {getErrorMessage(queryError)}
           </p>
         )}
         {ordersQuery.isPending ? (
-          <p className="manager-dashboard__empty-state" role="status">
+          <p className={emptyStateClass} role="status">
             Chargement des ordres de travail…
           </p>
         ) : orders.length === 0 ? (
-          <p className="manager-dashboard__empty-state">
+          <p className={emptyStateClass}>
             {viewMode === 'archived'
               ? 'Aucune intervention terminée ou annulée.'
               : 'Aucun ordre de travail. Créez-en un pour organiser une intervention.'}
           </p>
         ) : (
-          <div className="manager-work-orders__list">
+          <div className="grid gap-[9px]">
             {orders.map((order) => (
-              <article className="manager-work-orders__item" key={order.id}>
-                <span className="manager-dashboard__service-dot" aria-hidden="true" />
-                <span className="manager-work-orders__copy">
-                  <strong>{order.title}</strong>
-                  <small>
+              <Card as="article" className="flex min-w-0 flex-wrap items-center gap-3 px-3 py-[11px]" key={order.id}>
+                <span className="h-[9px] w-[9px] shrink-0 rounded-full" aria-hidden="true" />
+                <span className="grid min-w-0 flex-1 gap-1 max-[760px]:basis-[calc(100%-32px)]">
+                  <strong className="overflow-hidden text-xs text-ellipsis whitespace-nowrap">
+                    {order.title}
+                  </strong>
+                  <small className="text-[10px] text-[#737373] dark:text-[#a3a3a3]">
                     {order.workOrderNumber} ·{' '}
                     {propertyById.get(order.propertyId)?.name ??
                       `Bien ${order.propertyId.slice(0, 8)}`}{' '}
@@ -444,13 +481,13 @@ export default function ManagerWorkOrdersPanel({
                   </small>
                 </span>
                 <span
-                  className={`manager-work-orders__status manager-work-orders__status--${order.status.toLowerCase()}`}
+                  className={`shrink-0 rounded-full px-2 py-[5px] text-[10px] font-bold ${STATUS_CLASS[order.status]} max-[760px]:ml-5`}
                 >
                   {STATUS_LABELS[order.status]}
                 </span>
                 {order.status === 'DRAFT' ? (
-                  <button
-                    className="manager-work-orders__action"
+                  <Button
+                    variant="secondary" size="sm" className="max-[760px]:ml-auto max-[760px]:w-full"
                     type="button"
                     onClick={() => {
                       setSelectedOrder(order);
@@ -465,32 +502,32 @@ export default function ManagerWorkOrdersPanel({
                     }}
                   >
                     Configurer
-                  </button>
+                  </Button>
                 ) : (
-                  <div className="manager-work-orders__actions">
+                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5 max-[760px]:ml-auto max-[760px]:w-full">
                     {order.status === 'OPEN' && (
-                      <button
-                        className="manager-work-orders__action"
+                      <Button
+                        variant="secondary" size="sm" className="max-[760px]:flex-1"
                         type="button"
                         disabled={transitionMutation.isPending}
                         onClick={() => transitionMutation.mutate({ order, action: 'start' })}
                       >
                         Démarrer
-                      </button>
+                      </Button>
                     )}
                     {order.status === 'IN_PROGRESS' && (
-                      <button
-                        className="manager-work-orders__action"
+                      <Button
+                        variant="secondary" size="sm" className="max-[760px]:flex-1"
                         type="button"
                         disabled={transitionMutation.isPending}
                         onClick={() => transitionMutation.mutate({ order, action: 'complete' })}
                       >
                         Terminer
-                      </button>
+                      </Button>
                     )}
                     {order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
-                      <button
-                        className="manager-work-orders__action manager-work-orders__action--quiet"
+                      <Button
+                        variant="ghost" size="sm" className="max-[760px]:flex-1"
                         type="button"
                         disabled={transitionMutation.isPending}
                         onClick={() => {
@@ -500,83 +537,99 @@ export default function ManagerWorkOrdersPanel({
                         }}
                       >
                         Annuler
-                      </button>
+                      </Button>
                     )}
+                    <Button
+                      variant="secondary" size="sm" className="max-[760px]:flex-1"
+                      type="button"
+                      onClick={() => setSelectedOrder(order)}
+                    >
+                      Voir
+                    </Button>
                   </div>
                 )}
-                {order.status !== 'DRAFT' && (
-                  <button
-                    className="manager-work-orders__action"
-                    type="button"
-                    onClick={() => setSelectedOrder(order)}
-                  >
-                    Voir
-                  </button>
-                )}
-              </article>
+              </Card>
             ))}
           </div>
         )}
         {transitionMutation.error && (
-          <p className="manager-work-orders__error" role="alert">
+          <p className={errorClass} role="alert">
             {getErrorMessage(transitionMutation.error)}
           </p>
         )}
 
-        <div className="manager-work-orders__schedule">
-          <div className="manager-work-orders__schedule-heading">
+        <div className="mt-[21px] grid gap-[9px] border-t border-[#e5e5e5] pt-[17px] dark:border-[#2e2e2e]">
+          <div className="flex items-center gap-2 text-[#111111] dark:text-[#f4f4f4]">
             <CalendarDays size={17} aria-hidden="true" />
-            <h3>Planning des 7 prochains jours</h3>
+            <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+              Planning des 7 prochains jours
+            </h3>
           </div>
           {scheduleQuery.isPending ? (
-            <p className="manager-work-orders__muted">Chargement du planning…</p>
+            <p className={mutedClass}>Chargement du planning…</p>
           ) : !scheduleQuery.data?.length ? (
-            <p className="manager-work-orders__muted">
-              Aucune intervention planifiée cette semaine.
-            </p>
+            <p className={mutedClass}>Aucune intervention planifiée cette semaine.</p>
           ) : (
             scheduleQuery.data.slice(0, 5).map((entry) => (
-              <div className="manager-work-orders__schedule-item" key={entry.id}>
-                <strong>{entry.taskTitle ?? entry.workOrderTitle}</strong>
-                <span>{entry.workOrderNumber}</span>
-                <time dateTime={entry.startAt}>{formatDate(entry.startAt)}</time>
+              <div
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-b border-[#e5e5e5] py-[9px] text-[11px] dark:border-[#2e2e2e]"
+                key={entry.id}
+              >
+                <strong className="overflow-hidden text-ellipsis whitespace-nowrap">
+                  {entry.taskTitle ?? entry.workOrderTitle}
+                </strong>
+                <span className="text-[#737373] dark:text-[#a3a3a3]">{entry.workOrderNumber}</span>
+                <time
+                  className="col-span-full text-[#737373] dark:text-[#a3a3a3]"
+                  dateTime={entry.startAt}
+                >
+                  {formatDate(entry.startAt)}
+                </time>
               </div>
             ))
           )}
         </div>
-      </section>
+      </Card>
 
       {isCreateOpen && (
-        <div className="manager-workflow-overlay">
-          <button
-            className="manager-workflow-overlay__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer la création"
             onClick={() => onCreateOpenChange(false)}
           />
-          <section
-            className="manager-workflow manager-work-orders__dialog"
+          <Card
+            as="section"
+            className={dialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-work-order-title"
           >
-            <header className="manager-workflow__header">
+            <header className="flex items-center justify-between gap-4 px-[22px] pt-5 pb-2.5 max-[760px]:px-[17px] max-[760px]:pt-[17px] max-[760px]:pb-[9px]">
               <div>
-                <span className="manager-dashboard__eyebrow">Nouvelle intervention</span>
-                <h2 id="create-work-order-title">Créer un ordre de travail</h2>
+                <span className={eyebrowClass}>Nouvelle intervention</span>
+                <h2 id="create-work-order-title" className="m-0 text-[21px] tracking-[-0.035em]">
+                  Créer un ordre de travail
+                </h2>
               </div>
-              <button
-                className="manager-workflow__close"
+              <Button
+                variant="icon"
                 type="button"
                 aria-label="Fermer"
                 onClick={() => onCreateOpenChange(false)}
               >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <form className="manager-workflow__body" onSubmit={submitCreate}>
-              <FormField className="manager-work-orders__field" label="Bien immobilier">
-                <select
+            <form
+              className="grid content-start gap-3.5 overflow-y-auto px-[22px] py-[18px] max-[760px]:gap-[11px] max-[760px]:px-[17px] max-[760px]:py-3.5"
+              onSubmit={submitCreate}
+            >
+              <FormField className={fieldClass} label="Bien immobilier">
+                <Select
+                  
                   required
                   value={propertyId}
                   onChange={(event) => {
@@ -593,25 +646,21 @@ export default function ManagerWorkOrdersPanel({
                       {property.reference} — {property.name}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {propertiesQuery.error && (
-                  <small className="manager-work-orders__error">
-                    {getErrorMessage(propertiesQuery.error)}
-                  </small>
+                  <small className={errorClass}>{getErrorMessage(propertiesQuery.error)}</small>
                 )}
                 {!propertiesQuery.isPending &&
                   !propertiesQuery.error &&
                   properties.length === 0 && (
-                    <small className="manager-work-orders__error">
+                    <small className={errorClass}>
                       Aucun bien actif disponible pour créer un ordre.
                     </small>
                   )}
               </FormField>
-              <FormField
-                className="manager-work-orders__field"
-                label="Contrat / spécialité de l’intervention"
-              >
-                <select
+              <FormField className={fieldClass} label="Contrat / spécialité de l’intervention">
+                <Select
+                  
                   value={serviceAgreementId}
                   onChange={(event) => setServiceAgreementId(event.target.value)}
                   disabled={!propertyId || serviceAgreementsQuery.isPending}
@@ -626,18 +675,19 @@ export default function ManagerWorkOrdersPanel({
                       {agreement.title} · {agreement.agreementNumber}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <small>
                   Le contrat détermine quels travailleurs spécialisés pourront être affectés.
                 </small>
                 {serviceAgreementsQuery.error && (
-                  <small className="manager-work-orders__error">
+                  <small className={errorClass}>
                     {getErrorMessage(serviceAgreementsQuery.error)}
                   </small>
                 )}
               </FormField>
-              <FormField className="manager-work-orders__field" label="Titre">
-                <input
+              <FormField className={fieldClass} label="Titre">
+                <Input
+                  
                   required
                   minLength={2}
                   maxLength={150}
@@ -646,8 +696,9 @@ export default function ManagerWorkOrdersPanel({
                   placeholder="Ex. Réparer la pompe de la piscine"
                 />
               </FormField>
-              <FormField className="manager-work-orders__field" label="Description (facultative)">
-                <textarea
+              <FormField className={fieldClass} label="Description (facultative)">
+                <Textarea
+                  className="resize-y"
                   maxLength={1000}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
@@ -656,35 +707,36 @@ export default function ManagerWorkOrdersPanel({
                 />
               </FormField>
               {createMutation.error && (
-                <p className="manager-work-orders__error" role="alert">
+                <p className={errorClass} role="alert">
                   {getErrorMessage(createMutation.error)}
                 </p>
               )}
-              <footer className="manager-workflow__footer">
-                <button
-                  className="manager-workflow__secondary"
+              <footer className={`${footerClass} -mx-[22px] -mb-[18px]`}>
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => onCreateOpenChange(false)}
                 >
                   Fermer
-                </button>
-                <button
-                  className="manager-workflow__primary"
+                </Button>
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={createMutation.isPending || properties.length === 0}
                 >
                   {createMutation.isPending ? 'Création…' : 'Créer le brouillon'}
-                </button>
+                </Button>
               </footer>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 
       {selectedOrder && (
-        <div className="manager-workflow-overlay">
-          <button
-            className="manager-workflow-overlay__backdrop"
+        <div className={overlayClass}>
+          <Button
+            variant="plain"
+            className={backdropClass}
             type="button"
             aria-label="Fermer la configuration"
             onClick={() => {
@@ -693,19 +745,22 @@ export default function ManagerWorkOrdersPanel({
               setEditingTaskId('');
             }}
           />
-          <section
-            className="manager-workflow manager-work-orders__dialog"
+          <Card
+            as="section"
+            className={dialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manage-work-order-title"
           >
-            <header className="manager-workflow__header">
+            <header className="flex items-center justify-between gap-4 px-[22px] pt-5 pb-2.5 max-[760px]:px-[17px] max-[760px]:pt-[17px] max-[760px]:pb-[9px]">
               <div>
-                <span className="manager-dashboard__eyebrow">{currentOrder?.workOrderNumber}</span>
-                <h2 id="manage-work-order-title">{currentOrder?.title}</h2>
+                <span className={eyebrowClass}>{currentOrder?.workOrderNumber}</span>
+                <h2 id="manage-work-order-title" className="m-0 text-[21px] tracking-[-0.035em]">
+                  {currentOrder?.title}
+                </h2>
               </div>
-              <button
-                className="manager-workflow__close"
+              <Button
+                variant="icon"
                 type="button"
                 aria-label="Fermer"
                 onClick={() => {
@@ -715,44 +770,46 @@ export default function ManagerWorkOrdersPanel({
                 }}
               >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <div className="manager-workflow__body">
+            <div className="grid content-start gap-3.5 overflow-y-auto px-[22px] py-[18px] max-[760px]:gap-[11px] max-[760px]:px-[17px] max-[760px]:py-3.5">
               {orderDetailsQuery.isPending ? (
-                <p className="manager-work-orders__muted" role="status">
+                <p className={mutedClass} role="status">
                   Chargement de l’ordre…
                 </p>
               ) : orderDetailsQuery.isError ? (
-                <p className="manager-work-orders__error" role="alert">
+                <p className={errorClass} role="alert">
                   {getErrorMessage(orderDetailsQuery.error)}
                 </p>
               ) : (
-                <div className="manager-work-orders__section">
-                  <div className="manager-work-orders__section-heading">
-                    <h3>Informations de l’ordre</h3>
+                <div className={`manager-work-orders__section ${sectionClass}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+                      Informations de l’ordre
+                    </h3>
                     {currentOrder?.status === 'DRAFT' && (
-                      <button
-                        className="manager-work-orders__action"
+                      <Button
+                        variant="secondary" size="sm"
                         type="button"
                         onClick={() => setEditingOrder(true)}
                       >
                         {editingOrder ? 'Annuler' : 'Modifier'}
-                      </button>
+                      </Button>
                     )}
                   </div>
                   {editingOrder ? (
-                    <form className="manager-work-orders__edit-form" onSubmit={submitOrderUpdate}>
-                      <FormField className="manager-work-orders__field" label="Titre">
-                        <input
-                          name="title"
+                    <form className="grid gap-2.5" onSubmit={submitOrderUpdate}>
+                      <FormField className={fieldClass} label="Titre">
+                        <Input name="title"
                           required
                           minLength={2}
                           maxLength={150}
                           defaultValue={currentOrder?.title}
                         />
                       </FormField>
-                      <FormField className="manager-work-orders__field" label="Description">
-                        <textarea
+                      <FormField className={fieldClass} label="Description">
+                        <Textarea
+                          className="resize-y"
                           name="description"
                           maxLength={1000}
                           rows={3}
@@ -760,11 +817,10 @@ export default function ManagerWorkOrdersPanel({
                         />
                       </FormField>
                       <FormField
-                        className="manager-work-orders__field"
+                        className={fieldClass}
                         label="Contrat / spécialité de l’intervention"
                       >
-                        <select
-                          name="serviceAgreementId"
+                        <Select name="serviceAgreementId"
                           defaultValue={currentOrder?.serviceAgreementId ?? ''}
                           disabled={serviceAgreementsQuery.isPending}
                         >
@@ -784,48 +840,51 @@ export default function ManagerWorkOrdersPanel({
                               </option>
                             )
                           )}
-                        </select>
+                        </Select>
                         <small>
                           Le contrat associé filtre les travailleurs selon leurs services actifs.
                         </small>
                         {serviceAgreementsQuery.error && (
-                          <small className="manager-work-orders__error">
+                          <small className={errorClass}>
                             {getErrorMessage(serviceAgreementsQuery.error)}
                           </small>
                         )}
                       </FormField>
-                      <button
-                        className="manager-workflow__primary"
+                      <Button
+                        variant="primary" size="sm" className="max-[760px]:w-full"
                         type="submit"
                         disabled={updateOrderMutation.isPending}
                       >
                         {updateOrderMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
-                      </button>
+                      </Button>
                     </form>
                   ) : (
-                    <p className="manager-work-orders__muted">
+                    <p className={mutedClass}>
                       {currentOrder?.description || 'Aucune description.'}
                     </p>
                   )}
                   {updateOrderMutation.error && (
-                    <p className="manager-work-orders__error" role="alert">
+                    <p className={errorClass} role="alert">
                       {getErrorMessage(updateOrderMutation.error)}
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="manager-work-orders__section">
-                <h3>Tâches</h3>
+              <div className={`manager-work-orders__section ${sectionClass}`}>
+                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">Tâches</h3>
                 {tasksQuery.isPending ? (
-                  <p className="manager-work-orders__muted">Chargement des tâches…</p>
+                  <p className={mutedClass}>Chargement des tâches…</p>
                 ) : tasks.length ? (
-                  <ul className="manager-work-orders__task-list">
+                  <ul className="m-0 grid list-none gap-[7px] p-0">
                     {tasks.map((task) => (
-                      <li key={task.id}>
+                      <li
+                        className="flex flex-col justify-between gap-2.5 text-[11px]"
+                        key={task.id}
+                      >
                         {editingTaskId === task.id ? (
                           <form
-                            className="manager-work-orders__task-edit"
+                            className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-2.5 max-[760px]:grid-cols-1"
                             onSubmit={(event) => {
                               event.preventDefault();
                               updateTaskMutation.mutate({
@@ -834,11 +893,9 @@ export default function ManagerWorkOrdersPanel({
                               });
                             }}
                           >
-                            <FormField
-                              className="manager-work-orders__field"
-                              label="Titre de la tâche"
-                            >
-                              <input
+                            <FormField className={fieldClass} label="Titre de la tâche">
+                              <Input
+                                
                                 required
                                 minLength={2}
                                 maxLength={150}
@@ -846,25 +903,25 @@ export default function ManagerWorkOrdersPanel({
                                 onChange={(event) => setEditingTaskTitle(event.target.value)}
                               />
                             </FormField>
-                            <button
-                              className="manager-workflow__primary"
+                            <Button
+                              variant="primary" size="sm" className="max-[760px]:w-full"
                               type="submit"
                               disabled={updateTaskMutation.isPending}
                             >
                               Enregistrer
-                            </button>
-                            <button
-                              className="manager-workflow__secondary"
+                            </Button>
+                            <Button
+                              variant="secondary" size="sm" className="max-[760px]:w-full"
                               type="button"
                               onClick={() => setEditingTaskId('')}
                             >
                               Annuler
-                            </button>
+                            </Button>
                           </form>
                         ) : (
-                          <div className="manager-work-orders__task">
+                          <div className="flex justify-between gap-2.5">
                             <span>{task.title}</span>
-                            <small>
+                            <small className="text-[#737373] dark:text-[#a3a3a3]">
                               {task.status === 'TODO'
                                 ? 'À faire'
                                 : task.status === 'IN_PROGRESS'
@@ -874,7 +931,7 @@ export default function ManagerWorkOrdersPanel({
                                     : 'Annulée'}
                             </small>
                             {(task.scheduledStartAt || task.scheduledEndAt) && (
-                              <small>
+                              <small className="text-[#737373] dark:text-[#a3a3a3]">
                                 {formatDate(task.scheduledStartAt)} —{' '}
                                 {formatDate(task.scheduledEndAt)}
                               </small>
@@ -882,9 +939,9 @@ export default function ManagerWorkOrdersPanel({
                           </div>
                         )}
                         {currentOrder?.status === 'DRAFT' && editingTaskId !== task.id && (
-                          <div className="manager-work-orders__task-actions">
-                            <button
-                              className="manager-work-orders__action"
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              variant="secondary" size="sm"
                               type="button"
                               onClick={() => {
                                 setEditingTaskId(task.id);
@@ -892,9 +949,9 @@ export default function ManagerWorkOrdersPanel({
                               }}
                             >
                               Modifier
-                            </button>
-                            <button
-                              className="manager-work-orders__action manager-work-orders__action--quiet"
+                            </Button>
+                            <Button
+                              variant="ghost" size="sm"
                               type="button"
                               disabled={deleteTaskMutation.isPending}
                               onClick={() => {
@@ -904,12 +961,12 @@ export default function ManagerWorkOrdersPanel({
                               }}
                             >
                               Supprimer
-                            </button>
+                            </Button>
                           </div>
                         )}
                         {currentOrder?.status === 'DRAFT' && (
                           <form
-                            className="manager-work-orders__task-schedule"
+                            className="grid grid-cols-[repeat(2,minmax(0,1fr))_auto] items-end gap-2 max-[760px]:grid-cols-1"
                             onSubmit={(event) => {
                               event.preventDefault();
                               const dates =
@@ -927,8 +984,9 @@ export default function ManagerWorkOrdersPanel({
                               }
                             }}
                           >
-                            <FormField className="manager-work-orders__field" label="Début tâche">
-                              <input
+                            <FormField className={fieldClass} label="Début tâche">
+                              <Input
+                                
                                 required
                                 type="datetime-local"
                                 value={
@@ -948,8 +1006,9 @@ export default function ManagerWorkOrdersPanel({
                                 }
                               />
                             </FormField>
-                            <FormField className="manager-work-orders__field" label="Fin tâche">
-                              <input
+                            <FormField className={fieldClass} label="Fin tâche">
+                              <Input
+                                
                                 required
                                 type="datetime-local"
                                 min={
@@ -975,30 +1034,31 @@ export default function ManagerWorkOrdersPanel({
                                 }
                               />
                             </FormField>
-                            <button
-                              className="manager-work-orders__action"
+                            <Button
+                              variant="secondary" size="sm" className="max-[760px]:w-full"
                               type="submit"
                               disabled={taskScheduleMutation.isPending}
                             >
                               Planifier
-                            </button>
+                            </Button>
                           </form>
                         )}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="manager-work-orders__muted">Aucune tâche ajoutée.</p>
+                  <p className={mutedClass}>Aucune tâche ajoutée.</p>
                 )}
                 {tasksQuery.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(tasksQuery.error)}
                   </p>
                 )}
                 {currentOrder?.status === 'DRAFT' && (
-                  <form className="manager-work-orders__inline-form" onSubmit={submitTask}>
-                    <FormField className="manager-work-orders__field" label="Ajouter une tâche">
-                      <input
+                  <form className={inlineFormClass} onSubmit={submitTask}>
+                    <FormField className={fieldClass} label="Ajouter une tâche">
+                      <Input
+                        
                         required
                         minLength={2}
                         maxLength={150}
@@ -1007,73 +1067,81 @@ export default function ManagerWorkOrdersPanel({
                         placeholder="Ex. Contrôler le moteur"
                       />
                     </FormField>
-                    <button
-                      className="manager-workflow__primary"
+                    <Button
+                      variant="primary" size="sm" className="max-[760px]:w-full"
                       type="submit"
                       disabled={taskMutation.isPending}
                     >
                       {taskMutation.isPending ? 'Ajout…' : 'Ajouter'}
-                    </button>
+                    </Button>
                   </form>
                 )}
                 {taskMutation.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(taskMutation.error)}
                   </p>
                 )}
                 {taskScheduleMutation.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(taskScheduleMutation.error)}
                   </p>
                 )}
                 {(updateTaskMutation.error || deleteTaskMutation.error) && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(updateTaskMutation.error ?? deleteTaskMutation.error)}
                   </p>
                 )}
               </div>
 
-              <div className="manager-work-orders__section">
-                <h3>Équipe affectée</h3>
+              <div className={`manager-work-orders__section ${sectionClass}`}>
+                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+                  Équipe affectée
+                </h3>
                 {currentOrder?.status === 'DRAFT' && !currentServiceAgreementId && (
-                  <p className="manager-work-orders__muted" role="status">
+                  <p className={mutedClass} role="status">
                     Associez un contrat de service à cet ordre pour limiter l’affectation aux
                     travailleurs spécialisés. Modifiez l’ordre ci-dessus pour choisir le contrat.
                   </p>
                 )}
                 {currentServiceAgreementId && agreementServicesQuery.isPending && (
-                  <p className="manager-work-orders__muted" role="status">
+                  <p className={mutedClass} role="status">
                     Chargement des spécialités du contrat…
                   </p>
                 )}
                 {currentServiceAgreementId && agreementServicesQuery.isError && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(agreementServicesQuery.error)}
                   </p>
                 )}
                 {assignmentsQuery.isPending ? (
-                  <p className="manager-work-orders__muted">Chargement des affectations…</p>
+                  <p className={mutedClass}>Chargement des affectations…</p>
                 ) : assignments.length ? (
-                  <ul className="manager-work-orders__task-list">
+                  <ul className="m-0 grid list-none gap-[7px] p-0">
                     {assignments.map((assignment) => (
-                      <li key={assignment.id}>
+                      <li
+                        className="flex flex-col justify-between gap-2.5 text-[11px]"
+                        key={assignment.id}
+                      >
                         <span>{assignment.worker.email}</span>
-                        <small>{assignment.task?.title ?? 'Ordre complet'}</small>
+                        <small className="text-[#737373] dark:text-[#a3a3a3]">
+                          {assignment.task?.title ?? 'Ordre complet'}
+                        </small>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="manager-work-orders__muted">Aucun travailleur affecté.</p>
+                  <p className={mutedClass}>Aucun travailleur affecté.</p>
                 )}
                 {assignmentsQuery.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(assignmentsQuery.error)}
                   </p>
                 )}
                 {currentOrder?.status === 'DRAFT' && (
-                  <form className="manager-work-orders__inline-form" onSubmit={submitAssignment}>
-                    <FormField className="manager-work-orders__field" label="Travailleur">
-                      <select
+                  <form className={inlineFormClass} onSubmit={submitAssignment}>
+                    <FormField className={fieldClass} label="Travailleur">
+                      <Select
+                        
                         required
                         value={workerId}
                         onChange={(event) => setWorkerId(event.target.value)}
@@ -1097,32 +1165,34 @@ export default function ManagerWorkOrdersPanel({
                               .join(', ')}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                       {workersQuery.error && (
-                        <small className="manager-work-orders__error">
-                          {getErrorMessage(workersQuery.error)}
-                        </small>
+                        <small className={errorClass}>{getErrorMessage(workersQuery.error)}</small>
                       )}
                       {currentServiceAgreementId &&
                         agreementServicesQuery.isSuccess &&
                         eligibleWorkers.length === 0 && (
-                          <small className="manager-work-orders__error">
+                          <small className={errorClass}>
                             Aucun travailleur actif ne possède les services de ce contrat.
                           </small>
                         )}
                     </FormField>
-                    <FormField className="manager-work-orders__field" label="Tâche (facultative)">
-                      <select value={taskId} onChange={(event) => setTaskId(event.target.value)}>
+                    <FormField className={fieldClass} label="Tâche (facultative)">
+                      <Select
+                        
+                        value={taskId}
+                        onChange={(event) => setTaskId(event.target.value)}
+                      >
                         <option value="">Ordre complet</option>
                         {tasks.map((task) => (
                           <option key={task.id} value={task.id}>
                             {task.title}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </FormField>
-                    <button
-                      className="manager-workflow__primary"
+                    <Button
+                      variant="primary" size="sm" className="max-[760px]:w-full"
                       type="submit"
                       disabled={
                         assignmentMutation.isPending ||
@@ -1133,75 +1203,81 @@ export default function ManagerWorkOrdersPanel({
                       }
                     >
                       {assignmentMutation.isPending ? 'Affectation…' : 'Affecter'}
-                    </button>
+                    </Button>
                   </form>
                 )}
                 {assignmentMutation.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(assignmentMutation.error)}
                   </p>
                 )}
               </div>
 
-              <div className="manager-work-orders__section">
-                <h3>Équipements associés</h3>
+              <div className={`manager-work-orders__section ${sectionClass}`}>
+                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+                  Équipements associés
+                </h3>
                 {assetsQuery.isPending ? (
-                  <p className="manager-work-orders__muted">Chargement des équipements…</p>
+                  <p className={mutedClass}>Chargement des équipements…</p>
                 ) : assetsQuery.isError ? (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(assetsQuery.error)}
                   </p>
                 ) : assets.length ? (
-                  <ul className="manager-work-orders__asset-list">
+                  <ul className="m-0 grid list-none gap-[7px] p-0">
                     {assets.map((asset) => (
-                      <li key={asset.id}>
-                        <strong>{asset.name ?? asset.label ?? asset.code ?? asset.id}</strong>
-                        {(asset.name || asset.label || asset.code) && <small>{asset.id}</small>}
+                      <li
+                        className="grid gap-[3px] rounded-[9px] border border-[#e5e5e5] bg-white px-2.5 py-[9px] dark:border-[#2e2e2e] dark:bg-[#1a1a1a]"
+                        key={asset.id}
+                      >
+                        <strong className="text-[11px]">
+                          {asset.name ?? asset.label ?? asset.code ?? asset.id}
+                        </strong>
+                        {(asset.name || asset.label || asset.code) && (
+                          <small className="text-[9px] text-[#737373] [overflow-wrap:anywhere] dark:text-[#a3a3a3]">
+                            {asset.id}
+                          </small>
+                        )}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="manager-work-orders__muted">Aucun équipement associé.</p>
+                  <p className={mutedClass}>Aucun équipement associé.</p>
                 )}
                 {currentOrder?.status === 'DRAFT' && (
-                  <form
-                    className="manager-work-orders__asset-form"
-                    onSubmit={submitAssetReplacement}
-                  >
+                  <form className="grid gap-2.5" onSubmit={submitAssetReplacement}>
                     {selectedAssetIds.length > 0 && (
-                      <p className="manager-work-orders__muted">
+                      <p className={mutedClass}>
                         {selectedAssetIds.length} équipement(s) sélectionné(s).
                       </p>
                     )}
                     {availableAssetsQuery.isPending ? (
-                      <p className="manager-work-orders__muted" role="status">
+                      <p className={mutedClass} role="status">
                         Chargement des équipements du bien…
                       </p>
                     ) : availableAssetsQuery.isError ? (
-                      <p className="manager-work-orders__error" role="alert">
+                      <p className={errorClass} role="alert">
                         {getErrorMessage(availableAssetsQuery.error)}
                       </p>
                     ) : assetsQuery.isPending ? (
-                      <p className="manager-work-orders__muted" role="status">
+                      <p className={mutedClass} role="status">
                         Chargement des équipements associés…
                       </p>
                     ) : assetsQuery.isError ? (
-                      <p className="manager-work-orders__error" role="alert">
+                      <p className={errorClass} role="alert">
                         {getErrorMessage(assetsQuery.error)}
                       </p>
                     ) : availableAssets.length === 0 ? (
-                      <p className="manager-work-orders__muted">
-                        Aucun équipement actif disponible pour ce bien.
-                      </p>
+                      <p className={mutedClass}>Aucun équipement actif disponible pour ce bien.</p>
                     ) : (
-                      <details className="manager-work-orders__asset-picker">
-                        <summary>Choisir les équipements ({selectedAssetIds.length})</summary>
-                        <div className="manager-work-orders__asset-picker-panel">
-                          <FormField
-                            className="manager-work-orders__field"
-                            label="Rechercher par nom ou référence"
-                          >
-                            <input
+                      <details className="group grid gap-[9px]">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-[9px] border border-[#e5e5e5] bg-white px-3 text-[11px] font-bold text-[#171717] after:text-lg after:text-[#111111] after:content-['+'] group-open:after:content-['−'] dark:border-[#2e2e2e] dark:bg-[#1a1a1a] dark:text-[#f4f4f4] dark:after:text-[#f4f4f4] [&::-webkit-details-marker]:hidden">
+                          Choisir les équipements ({selectedAssetIds.length})
+                        </summary>
+                        <Card as="div" className="grid gap-[9px] p-2.5">
+                          <FormField className={fieldClass} label="Rechercher par nom ou référence">
+                            <Input
+                              
                               type="search"
                               value={assetSearch}
                               onChange={(event) => setAssetSearch(event.target.value)}
@@ -1209,17 +1285,21 @@ export default function ManagerWorkOrdersPanel({
                             />
                           </FormField>
                           <div
-                            className="manager-work-orders__asset-picker-list"
+                            className="grid max-h-[230px] gap-[3px] overflow-y-auto overscroll-contain p-[3px]"
                             aria-label="Équipements disponibles"
                           >
                             {filteredAvailableAssets.length === 0 ? (
-                              <p className="manager-work-orders__muted">
+                              <p className={mutedClass}>
                                 Aucun équipement ne correspond à la recherche.
                               </p>
                             ) : (
                               filteredAvailableAssets.map((asset) => (
-                                <label className="manager-work-orders__asset-option" key={asset.id}>
-                                  <input
+                                <label
+                                  className="flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-lg px-[9px] py-[7px] hover:bg-[#f4f4f4] dark:hover:bg-[#2a2a2a]"
+                                  key={asset.id}
+                                >
+                                  <Input
+                                    className="m-0 h-4 w-4 shrink-0 accent-[#111111] dark:accent-[#f4f4f4]"
                                     type="checkbox"
                                     checked={selectedAssetIds.includes(asset.id)}
                                     onChange={(event) => {
@@ -1236,19 +1316,23 @@ export default function ManagerWorkOrdersPanel({
                                       });
                                     }}
                                   />
-                                  <span>
-                                    <strong>{asset.name}</strong>
-                                    <small>{asset.reference}</small>
+                                  <span className="grid min-w-0 gap-[3px]">
+                                    <strong className="overflow-hidden text-[11px] text-ellipsis text-[#171717] dark:text-[#f4f4f4]">
+                                      {asset.name}
+                                    </strong>
+                                    <small className="text-[9px] text-[#737373] dark:text-[#a3a3a3]">
+                                      {asset.reference}
+                                    </small>
                                   </span>
                                 </label>
                               ))
                             )}
                           </div>
-                        </div>
+                        </Card>
                       </details>
                     )}
-                    <button
-                      className="manager-workflow__primary"
+                    <Button
+                      variant="primary" size="sm" className="max-[760px]:w-full"
                       type="submit"
                       disabled={
                         replaceAssetsMutation.isPending ||
@@ -1259,27 +1343,30 @@ export default function ManagerWorkOrdersPanel({
                       }
                     >
                       {replaceAssetsMutation.isPending ? 'Enregistrement…' : 'Remplacer'}
-                    </button>
+                    </Button>
                   </form>
                 )}
                 {replaceAssetsMutation.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(replaceAssetsMutation.error)}
                   </p>
                 )}
               </div>
 
-              <div className="manager-work-orders__section">
-                <h3>Planification</h3>
-                <p className="manager-work-orders__muted">
+              <div className={`manager-work-orders__section ${sectionClass}`}>
+                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+                  Planification
+                </h3>
+                <p className={mutedClass}>
                   {currentOrder?.scheduledStartAt
                     ? `${formatDate(currentOrder.scheduledStartAt)} — ${formatDate(currentOrder.scheduledEndAt)}`
                     : 'Aucun horaire défini.'}
                 </p>
                 {currentOrder?.status === 'DRAFT' && (
-                  <form className="manager-work-orders__inline-form" onSubmit={submitSchedule}>
-                    <FormField className="manager-work-orders__field" label="Début">
-                      <input
+                  <form className={inlineFormClass} onSubmit={submitSchedule}>
+                    <FormField className={fieldClass} label="Début">
+                      <Input
+                        
                         required
                         type="datetime-local"
                         value={schedule.startAt}
@@ -1288,8 +1375,9 @@ export default function ManagerWorkOrdersPanel({
                         }
                       />
                     </FormField>
-                    <FormField className="manager-work-orders__field" label="Fin">
-                      <input
+                    <FormField className={fieldClass} label="Fin">
+                      <Input
+                        
                         required
                         type="datetime-local"
                         min={schedule.startAt}
@@ -1300,12 +1388,12 @@ export default function ManagerWorkOrdersPanel({
                       />
                     </FormField>
                     {new Date(schedule.endAt) <= new Date(schedule.startAt) && (
-                      <small className="manager-work-orders__error">
+                      <small className={errorClass}>
                         La date de fin doit être postérieure à la date de début.
                       </small>
                     )}
-                    <button
-                      className="manager-workflow__primary"
+                    <Button
+                      variant="primary" size="sm" className="max-[760px]:w-full"
                       type="submit"
                       disabled={
                         scheduleMutation.isPending ||
@@ -1313,23 +1401,23 @@ export default function ManagerWorkOrdersPanel({
                       }
                     >
                       {scheduleMutation.isPending ? 'Planification…' : 'Enregistrer'}
-                    </button>
+                    </Button>
                   </form>
                 )}
                 {scheduleMutation.error && (
-                  <p className="manager-work-orders__error" role="alert">
+                  <p className={errorClass} role="alert">
                     {getErrorMessage(scheduleMutation.error)}
                   </p>
                 )}
               </div>
 
               {currentOrder?.status === 'DRAFT' && (
-                <div className="manager-work-orders__open">
-                  <p className="manager-work-orders__muted">
+                <div className="grid justify-items-start gap-2">
+                  <p className={mutedClass}>
                     Pour ouvrir l’ordre, ajoutez au moins un horaire et un travailleur affecté.
                   </p>
-                  <button
-                    className="manager-workflow__primary"
+                  <Button
+                    variant="primary" size="sm" className="max-[760px]:w-full"
                     type="button"
                     disabled={
                       transitionMutation.isPending ||
@@ -1342,16 +1430,16 @@ export default function ManagerWorkOrdersPanel({
                     }
                   >
                     {transitionMutation.isPending ? 'Ouverture…' : 'Ouvrir l’ordre'}
-                  </button>
+                  </Button>
                   {transitionMutation.error && (
-                    <p className="manager-work-orders__error" role="alert">
+                    <p className={errorClass} role="alert">
                       {getErrorMessage(transitionMutation.error)}
                     </p>
                   )}
                 </div>
               )}
             </div>
-          </section>
+          </Card>
         </div>
       )}
     </>

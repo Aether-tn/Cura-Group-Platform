@@ -9,7 +9,6 @@ import AdminIdentityConsole from './components/AdminIdentityConsole';
 import AdminSettingsSection from './components/AdminSettingsSection';
 import AdminUsersSection from './components/AdminUsersSection';
 import type { AdminAccessTab, AdminSection } from './adminDashboard.types';
-import '@/styles/legacy/admin-dashboard.css';
 
 function getDisplayName(email: string | undefined): string {
   const localPart = email?.split('@', 1)[0]?.trim();

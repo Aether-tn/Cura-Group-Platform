@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import CuraBrand from '@/components/common/CuraBrand';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 type ErrorPageAction = {
   label: string;
@@ -48,10 +49,12 @@ export default function ErrorPage({
 
           <div className="mt-8 flex w-full max-w-[28rem] flex-col gap-3 min-[761px]:flex-row min-[761px]:justify-center">
             {actions.map((action) => {
-              const className =
-                action.variant === 'outline'
-                  ? 'inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-[rgba(243,241,232,0.55)] bg-transparent px-6 text-[13px] font-semibold text-white no-underline'
-                  : 'inline-flex min-h-12 flex-1 items-center justify-center rounded-full border-0 bg-[#1c7c49] px-6 text-[13px] font-semibold text-white no-underline';
+              const variant = action.variant === 'outline' ? 'secondary' : 'primary';
+              const className = buttonVariants({
+                variant,
+                size: 'lg',
+                className: 'flex-1 no-underline',
+              });
 
               if (action.to) {
                 return (
@@ -62,14 +65,16 @@ export default function ErrorPage({
               }
 
               return (
-                <button
+                <Button
                   key={action.label}
-                  className={className}
+                  variant={variant}
+                  size="lg"
+                  className="flex-1"
                   type="button"
                   onClick={action.onClick ?? (() => navigate(-1))}
                 >
                   {action.label}
-                </button>
+                </Button>
               );
             })}
           </div>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { adminSecondaryButtonClass } from './adminIdentityStyles';
+import { Button } from '@/components/ui/button';
 
 export function AdminError({ error }: { error: unknown }) {
   if (!error) return null;
@@ -28,28 +28,28 @@ export function AdminPagination({
 
   return (
     <nav
-      className="flex items-center justify-between gap-3 border-t border-border px-4 py-3"
+      className="flex items-center justify-between gap-3 border-t border-[#e5e5e5] px-4 py-3 max-md:border-t-0 max-md:px-2.5 max-md:py-2 dark:border-[#2e2e2e]"
       aria-label={t('identity.dashboard.admin.access.pagination')}
     >
-      <button
-        className={adminSecondaryButtonClass}
+      <Button
+        variant="secondary"
         type="button"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
         {t('identity.dashboard.admin.access.previous')}
-      </button>
-      <span className="text-sm text-muted-foreground">
+      </Button>
+      <span className="text-sm text-[#737373] dark:text-[#a3a3a3]">
         {t('identity.dashboard.admin.access.page', { page, totalPages })}
       </span>
-      <button
-        className={adminSecondaryButtonClass}
+      <Button
+        variant="secondary"
         type="button"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
         {t('identity.dashboard.admin.access.next')}
-      </button>
+      </Button>
     </nav>
   );
 }

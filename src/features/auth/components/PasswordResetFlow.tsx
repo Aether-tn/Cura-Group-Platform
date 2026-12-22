@@ -5,12 +5,8 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import LoginField from './LoginField';
-import {
-  loginDescriptionClass,
-  loginErrorClass,
-  loginFormClass,
-  loginSubmitClass,
-} from '../loginStyles';
+import { Button } from '@/components/ui/button';
+import { loginDescriptionClass, loginErrorClass, loginFormClass } from '../loginStyles';
 
 export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: () => void }) {
   const { t } = useTranslation();
@@ -70,14 +66,14 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
     <>
       {stage === 'email' ? (
         <>
-          <button
-            className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          <Button
+            variant="ghost" className="mb-5"
             type="button"
             onClick={onBackToLogin}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {t('identity.login.backToLogin')}
-          </button>
+          </Button>
           <h1 id="cura-login-title">{t('identity.login.resetTitle')}</h1>
           <p className={loginDescriptionClass}>{t('identity.login.resetEmailDescription')}</p>
           <form
@@ -100,22 +96,22 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
                 {emailErrors.email.message}
               </p>
             )}
-            <button className={loginSubmitClass} type="submit" disabled={isRequestingReset}>
+            <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isRequestingReset}>
               {t('identity.login.continueToCode')}
               <ArrowRight size={17} aria-hidden="true" />
-            </button>
+            </Button>
           </form>
         </>
       ) : (
         <>
-          <button
-            className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          <Button
+            variant="ghost" className="mb-5"
             type="button"
             onClick={() => setStage('email')}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {t('identity.login.backToEmail')}
-          </button>
+          </Button>
           <h1 id="cura-login-title">{t('identity.login.resetChangeTitle')}</h1>
           <p className={loginDescriptionClass}>
             {t('identity.login.resetCodeDescription', { email })}
@@ -190,10 +186,10 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
                 {notice}
               </p>
             )}
-            <button className={loginSubmitClass} type="submit" disabled={isChangingPassword}>
+            <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isChangingPassword}>
               {t('identity.login.changePassword')}
               <ArrowRight size={17} aria-hidden="true" />
-            </button>
+            </Button>
           </form>
         </>
       )}

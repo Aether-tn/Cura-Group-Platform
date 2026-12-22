@@ -5,12 +5,9 @@ import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import LoginField from './LoginField';
-import {
-  loginDescriptionClass,
-  loginErrorClass,
-  loginFormClass,
-  loginSubmitClass,
-} from '../loginStyles';
+import { Button } from '@/components/ui/button';
+import { loginDescriptionClass, loginErrorClass, loginFormClass } from '../loginStyles';
+import { Input } from '@/components/ui/input';
 
 interface LoginFormValues {
   email: string;
@@ -78,8 +75,8 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
           aria-invalid={Boolean(errors.password)}
           aria-describedby={errors.password ? 'password-error' : undefined}
           trailing={
-            <button
-              className="grid shrink-0 place-items-center border-0 bg-transparent p-1 text-[#778a85] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#08775f]"
+            <Button
+              variant="ghost" size="icon" className="h-8 w-8 rounded-full"
               type="button"
               aria-label={
                 showPassword ? t('identity.login.hidePassword') : t('identity.login.showPassword')
@@ -88,7 +85,7 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
               onClick={() => setShowPassword((visible) => !visible)}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+            </Button>
           }
           {...register('password')}
         />
@@ -100,20 +97,20 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
 
         <div className="mt-[-7px] hidden items-center justify-between gap-3 text-[10px] min-[900px]:flex">
           <label className="inline-flex cursor-pointer items-center gap-[7px] text-[#697b77]">
-            <input
+            <Input
               className="m-0 h-[13px] w-[13px] accent-[#08775f]"
               type="checkbox"
               {...register('rememberMe')}
             />
             <span>{t('identity.login.rememberMe')}</span>
           </label>
-          <button
-            className="border-0 bg-transparent py-[3px] font-semibold text-[#08775f] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#08775f]"
+          <Button
+            variant="link"
             type="button"
             onClick={onForgotPassword}
           >
             {t('identity.login.forgotPassword')}
-          </button>
+          </Button>
         </div>
 
         {serverError && (
@@ -122,20 +119,20 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
           </p>
         )}
 
-        <button className={loginSubmitClass} type="submit" disabled={isSubmitting}>
+        <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isSubmitting}>
           {isSubmitting ? t('identity.login.submitting') : t('identity.login.submit')}
           {!isSubmitting && <ArrowRight size={17} aria-hidden="true" />}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-2.5 mb-3.5 text-center text-[12px] text-[#778a85] min-[900px]:hidden">
-        <button
-          className="font-medium text-[#08775f] hover:underline hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#08775f]"
+        <Button
+          variant="link"
           type="button"
           onClick={onForgotPassword}
         >
           {t('identity.login.forgotPassword')}
-        </button>
+        </Button>
       </p>
     </>
   );

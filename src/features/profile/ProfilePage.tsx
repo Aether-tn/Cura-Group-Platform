@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { identityAdminApi } from '@/services/identityAdmin.api';
@@ -30,7 +31,7 @@ export default function ProfilePage() {
             : t('identity.profile.loadError')}
         </p>
       ) : (
-        <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <Card as="section" className="p-5">
           <dl className="grid gap-5 sm:grid-cols-2">
             <div>
               <dt className="text-sm text-muted-foreground">{t('identity.profile.email')}</dt>
@@ -61,7 +62,7 @@ export default function ProfilePage() {
               </dd>
             </div>
           </dl>
-        </section>
+        </Card>
       )}
     </main>
   );

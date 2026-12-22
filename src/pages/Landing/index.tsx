@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CuraBrand from '@/components/common/CuraBrand';
+import { buttonVariants } from '@/components/ui/button';
 
 export default function LandingPage() {
   return (
@@ -46,7 +47,12 @@ export default function LandingPage() {
               plus de temps, de confort et de sérénité.
             </p>
             <Link
-              className="mt-8 inline-flex min-h-[58px] items-center justify-between gap-[30px] rounded-full border border-[rgba(221,230,207,0.7)] bg-[#f3f1e8] py-[7px] pr-2 pl-[22px] text-[13px] font-semibold text-[#17241a] no-underline shadow-[0_12px_32px_rgba(4,12,7,0.28),inset_0_1px_0_rgba(255,255,255,0.7)] transition-[transform,background-color,box-shadow] duration-180 hover:-translate-y-0.5 hover:bg-[#fffef6] hover:shadow-[0_16px_38px_rgba(4,12,7,0.34),inset_0_1px_0_rgba(255,255,255,0.8)] focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-[#c4d99b] max-[640px]:mt-[26px] max-[640px]:min-h-14"
+              className={buttonVariants({
+                variant: 'primary',
+                size: 'lg',
+                className:
+                  'mt-8 justify-between gap-[30px] no-underline max-[640px]:mt-[26px] max-[640px]:min-h-14',
+              })}
               to="/login"
             >
               <span>Connexion temporaire</span>

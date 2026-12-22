@@ -5,6 +5,14 @@ import { identityAdminApi } from '@/services/identityAdmin.api';
 import { usersApi } from '@/services/users.api';
 import type { User } from '@/types/auth';
 import FormField from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+
+const fieldClass = 'grid gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4]';
+const emptyStateClass =
+  'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
+const errorClass = 'text-[#b42318]';
 
 function getInitials(email: string): string {
   return email
@@ -68,54 +76,77 @@ export default function ManagerUsersSection() {
   }
 
   return (
-    <section className="manager-dashboard__panel manager-users" id="manager-users">
-      <div className="manager-dashboard__section-heading">
+    <Card as="section" className="p-[22px]" id="manager-users">
+      <div className="mb-[17px] flex items-center justify-between gap-5">
         <div>
-          <span className="manager-dashboard__eyebrow">Équipe du tenant</span>
-          <h2>Utilisateurs</h2>
+          <span className="mb-1.5 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]">
+            Équipe du tenant
+          </span>
+          <h2 className="m-0 text-lg tracking-[-0.04em]">Utilisateurs</h2>
         </div>
         <UsersRound size={19} aria-hidden="true" />
       </div>
 
       {usersQuery.isPending ? (
-        <p className="manager-dashboard__empty-state" role="status">
+        <p className={emptyStateClass} role="status">
           Chargement des utilisateurs...
         </p>
       ) : usersQuery.isError ? (
-        <p className="manager-dashboard__empty-state manager-users__error" role="alert">
+        <p
+          className="m-0 rounded-xl border border-dashed border-[#f2cbc7] px-3.5 py-[18px] text-center text-[13px] text-[#b42318]"
+          role="alert"
+        >
           Impossible de charger les utilisateurs.
         </p>
       ) : users.length === 0 ? (
-        <p className="manager-dashboard__empty-state">Aucun utilisateur trouvé.</p>
+        <p className={emptyStateClass}>Aucun utilisateur trouvé.</p>
       ) : (
-        <div className="manager-users__list">
+        <div className="grid gap-2.5">
           {users.map((user) => (
-            <article className="manager-users__item" key={user.id}>
-              <span className="manager-users__avatar" aria-hidden="true">
+            <Card as="article" className="flex min-h-16 flex-wrap items-center gap-3 px-[13px] py-[11px]" key={user.id}>
+              <span
+                className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-[#f0f0f0] text-[11px] font-[750] text-[#111111] dark:text-[#f4f4f4]"
+                aria-hidden="true"
+              >
                 {getInitials(user.email)}
               </span>
-              <span className="manager-users__identity">
-                <strong>{user.email}</strong>
-                <small>{user.workerType?.label ?? user.workerType?.code ?? 'Utilisateur'}</small>
+              <span className="grid min-w-0 flex-1 gap-1">
+                <strong className="overflow-hidden text-xs text-ellipsis whitespace-nowrap">
+                  {user.email}
+                </strong>
+                <small className="text-[10px] text-[#737373] dark:text-[#a3a3a3]">
+                  {user.workerType?.label ?? user.workerType?.code ?? 'Utilisateur'}
+                </small>
               </span>
               <span
-                className={`manager-users__status ${
-                  user.isActive ? 'manager-users__status--active' : ''
+                className={`shrink-0 rounded-full px-[9px] py-[5px] text-[9px] font-bold ${
+                  user.isActive
+                    ? 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]'
+                    : 'bg-[#f4f4f4] text-[#737373] dark:text-[#a3a3a3]'
                 }`}
               >
                 {user.isActive ? 'Actif' : 'Inactif'}
               </span>
-              <div className="manager-users__actions">
-                <button type="button" onClick={() => setSelectedUserId(user.id)}>
+              <div className="flex w-full flex-wrap gap-2 border-t border-[#e5e5e5] pt-2.5 dark:border-[#2e2e2e]">
+                <Button
+                  variant="secondary" size="sm"
+                  type="button"
+                  onClick={() => setSelectedUserId(user.id)}
+                >
                   <Eye size={15} aria-hidden="true" />
                   Voir
-                </button>
-                <button type="button" onClick={() => setEditingUser(user)}>
+                </Button>
+                <Button
+                  variant="secondary" size="sm"
+                  type="button"
+                  onClick={() => setEditingUser(user)}
+                >
                   <Pencil size={15} aria-hidden="true" />
                   Modifier
-                </button>
-                <button
-                  className={user.isActive ? 'manager-users__deactivate' : ''}
+                </Button>
+                <Button
+                  variant={user.isActive ? 'danger' : 'secondary'}
+                  size="sm"
                   type="button"
                   disabled={isStatusMutationPending}
                   onClick={() =>
@@ -123,118 +154,156 @@ export default function ManagerUsersSection() {
                   }
                 >
                   {user.isActive ? 'Désactiver' : 'Activer'}
-                </button>
+                </Button>
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       )}
 
       {selectedUserId && (
-        <div className="manager-users__overlay">
-          <button
-            className="manager-users__backdrop"
+        <div className="fixed inset-0 z-50 grid place-items-center p-4">
+          <Button
+            variant="plain"
+            className="absolute inset-0 border-0 bg-[rgb(17_17_17_/_58%)] backdrop-blur-[4px]"
             type="button"
             aria-label="Fermer les détails"
             onClick={() => setSelectedUserId('')}
           />
-          <section
-            className="manager-users__dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="manager-user-details-title"
-          >
-            <header>
+          <Card as="section" className="relative w-[min(100%,480px)] p-5" role="dialog" aria-modal="true" aria-labelledby="manager-user-details-title">
+            <header className="mb-[18px] flex items-start justify-between gap-4">
               <div>
-                <span className="manager-dashboard__eyebrow">Détails utilisateur</span>
-                <h2 id="manager-user-details-title">Informations du compte</h2>
+                <span className="mb-1.5 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]">
+                  Détails utilisateur
+                </span>
+                <h2
+                  id="manager-user-details-title"
+                  className="m-0 text-lg [overflow-wrap:anywhere]"
+                >
+                  Informations du compte
+                </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setSelectedUserId('')}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setSelectedUserId('')}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
             {selectedUserQuery.isPending ? (
               <p role="status">Chargement...</p>
             ) : selectedUserQuery.isError ? (
-              <p className="manager-users__error" role="alert">
+              <p className={errorClass} role="alert">
                 Impossible de charger cet utilisateur.
               </p>
             ) : (
-              <dl>
-                <div>
-                  <dt>E-mail</dt>
-                  <dd>{selectedUserQuery.data?.email}</dd>
+              <dl className="m-0 grid gap-2.5">
+                <div className="grid gap-1 rounded-[10px] bg-[#f5f5f5] px-3 py-[11px] dark:bg-[#111111]">
+                  <dt className="text-[10px] font-bold text-[#737373] uppercase dark:text-[#a3a3a3]">
+                    E-mail
+                  </dt>
+                  <dd className="m-0 text-xs [overflow-wrap:anywhere]">
+                    {selectedUserQuery.data?.email}
+                  </dd>
                 </div>
-                <div>
-                  <dt>Téléphone</dt>
-                  <dd>{selectedUserQuery.data?.phoneNumber || 'Non renseigné'}</dd>
+                <div className="grid gap-1 rounded-[10px] bg-[#f5f5f5] px-3 py-[11px] dark:bg-[#111111]">
+                  <dt className="text-[10px] font-bold text-[#737373] uppercase dark:text-[#a3a3a3]">
+                    Téléphone
+                  </dt>
+                  <dd className="m-0 text-xs [overflow-wrap:anywhere]">
+                    {selectedUserQuery.data?.phoneNumber || 'Non renseigné'}
+                  </dd>
                 </div>
-                <div>
-                  <dt>Type de travailleur</dt>
-                  <dd>
+                <div className="grid gap-1 rounded-[10px] bg-[#f5f5f5] px-3 py-[11px] dark:bg-[#111111]">
+                  <dt className="text-[10px] font-bold text-[#737373] uppercase dark:text-[#a3a3a3]">
+                    Type de travailleur
+                  </dt>
+                  <dd className="m-0 text-xs [overflow-wrap:anywhere]">
                     {selectedUserQuery.data?.workerType?.label ??
                       selectedUserQuery.data?.workerType?.code ??
                       'Non renseigné'}
                   </dd>
                 </div>
-                <div>
-                  <dt>Statut</dt>
-                  <dd>{selectedUserQuery.data?.isActive ? 'Actif' : 'Inactif'}</dd>
+                <div className="grid gap-1 rounded-[10px] bg-[#f5f5f5] px-3 py-[11px] dark:bg-[#111111]">
+                  <dt className="text-[10px] font-bold text-[#737373] uppercase dark:text-[#a3a3a3]">
+                    Statut
+                  </dt>
+                  <dd className="m-0 text-xs [overflow-wrap:anywhere]">
+                    {selectedUserQuery.data?.isActive ? 'Actif' : 'Inactif'}
+                  </dd>
                 </div>
               </dl>
             )}
-          </section>
+          </Card>
         </div>
       )}
 
       {editingUser && (
-        <div className="manager-users__overlay">
-          <button
-            className="manager-users__backdrop"
+        <div className="fixed inset-0 z-50 grid place-items-center p-4">
+          <Button
+            variant="plain"
+            className="absolute inset-0 border-0 bg-[rgb(17_17_17_/_58%)] backdrop-blur-[4px]"
             type="button"
             aria-label="Fermer le formulaire"
             onClick={() => setEditingUser(null)}
           />
-          <section
-            className="manager-users__dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="manager-user-edit-title"
-          >
-            <header>
+          <Card as="section" className="relative w-[min(100%,480px)] p-5" role="dialog" aria-modal="true" aria-labelledby="manager-user-edit-title">
+            <header className="mb-[18px] flex items-start justify-between gap-4">
               <div>
-                <span className="manager-dashboard__eyebrow">Modifier l’utilisateur</span>
-                <h2 id="manager-user-edit-title">{editingUser.email}</h2>
+                <span className="mb-1.5 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]">
+                  Modifier l’utilisateur
+                </span>
+                <h2 id="manager-user-edit-title" className="m-0 text-lg [overflow-wrap:anywhere]">
+                  {editingUser.email}
+                </h2>
               </div>
-              <button type="button" aria-label="Fermer" onClick={() => setEditingUser(null)}>
+              <Button
+                variant="icon"
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setEditingUser(null)}
+              >
                 <X size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <form className="manager-users__form" onSubmit={submitEdit}>
-              <FormField label="E-mail">
-                <input name="email" type="email" required defaultValue={editingUser.email} />
+            <form className="grid gap-3.5" onSubmit={submitEdit}>
+              <FormField className={fieldClass} label="E-mail">
+                <Input name="email"
+                  type="email"
+                  required
+                  defaultValue={editingUser.email}
+                />
               </FormField>
-              <FormField label="Téléphone">
-                <input name="phoneNumber" type="tel" defaultValue={editingUser.phoneNumber ?? ''} />
+              <FormField className={fieldClass} label="Téléphone">
+                <Input name="phoneNumber"
+                  type="tel"
+                  defaultValue={editingUser.phoneNumber ?? ''}
+                />
               </FormField>
               {updateUserMutation.isError && (
-                <p className="manager-users__error" role="alert">
+                <p className={errorClass} role="alert">
                   Impossible de modifier cet utilisateur.
                 </p>
               )}
-              <button type="submit" disabled={updateUserMutation.isPending}>
+              <Button
+                variant="primary" className="w-full"
+                type="submit"
+                disabled={updateUserMutation.isPending}
+              >
                 {updateUserMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
-              </button>
+              </Button>
             </form>
-          </section>
+          </Card>
         </div>
       )}
 
       {(deactivateUserMutation.isError || activateUserMutation.isError) && (
-        <p className="manager-users__error" role="alert">
+        <p className={errorClass} role="alert">
           Impossible de modifier le statut de cet utilisateur.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

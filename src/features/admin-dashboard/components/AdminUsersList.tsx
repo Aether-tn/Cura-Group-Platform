@@ -2,8 +2,18 @@ import type { User } from '@/types/auth';
 import { useTranslation } from 'react-i18next';
 import { AdminError, AdminPagination } from './AdminIdentityConsole.shared';
 import { getUserInitials } from './adminUsersFormatting';
-import { adminInputClass, adminSecondaryButtonClass } from './adminIdentityStyles';
+import {
+  adminStatusInfoClass,
+  adminStatusMutedClass,
+  adminStatusSuccessClass,
+  adminStatusWarningClass,
+} from './adminIdentityStyles';
 import FormField from '@/components/ui/FormField';
+import { cn } from '@/utils/cn';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 
 function getRoleLabel(user: User): string {
   const code = user.workerType?.code?.toLocaleUpperCase() ?? '';
@@ -13,6 +23,16 @@ function getRoleLabel(user: User): string {
   if (code.includes('USER')) return 'User';
   if (code.includes('VISITOR')) return 'Visitor';
   return user.workerType?.label ?? code;
+}
+
+function getRoleBadgeClass(roleLabel: string): string {
+  const normalized = roleLabel.toLocaleLowerCase();
+  if (normalized === 'admin' || normalized === 'super-administrator') {
+    return adminStatusSuccessClass;
+  }
+  if (normalized === 'manager') return adminStatusWarningClass;
+  if (normalized === 'visitor') return adminStatusMutedClass;
+  return adminStatusInfoClass;
 }
 
 export default function AdminUsersList({
@@ -50,14 +70,14 @@ export default function AdminUsersList({
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row max-md:gap-2">
         <FormField
-          className="flex-1 space-y-1.5 text-sm"
+          className="flex-1 space-y-1.5 text-sm max-md:gap-1 max-md:space-y-0 [&>span]:max-md:text-[10px]"
           label={t('identity.dashboard.admin.access.searchUsers')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
+          <Input
+            className="max-md:min-h-[38px] max-md:text-[11px]"
             type="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -65,49 +85,63 @@ export default function AdminUsersList({
           />
         </FormField>
         <FormField
-          className="space-y-1.5 text-sm sm:w-48"
+          className="space-y-1.5 text-sm sm:w-48 max-md:gap-1 max-md:space-y-0 [&>span]:max-md:text-[10px]"
           label={t('identity.dashboard.admin.access.status')}
           labelAsSpan
         >
-          <select
-            className={adminInputClass}
+          <Select
+            className="max-md:min-h-[38px] max-md:text-[11px]"
             value={statusFilter}
             onChange={(event) => onStatusFilterChange(event.target.value)}
           >
             <option value="">{t('identity.dashboard.admin.access.allStatuses')}</option>
             <option value="active">{t('identity.dashboard.admin.active')}</option>
             <option value="inactive">{t('identity.dashboard.admin.inactive')}</option>
-          </select>
+          </Select>
         </FormField>
       </div>
 
       <AdminError error={error} />
       {isPending ? (
-        <p className="py-8 text-center text-sm text-muted-foreground" role="status">
+        <p className="py-8 text-center text-sm text-[#737373] dark:text-[#a3a3a3]" role="status">
           {t('common.loading')}
         </p>
       ) : users.length ? (
         <>
-          <div className="admin-users-mobile-list md:hidden">
+          <Card as="div" className="admin-users-mobile-list overflow-hidden md:hidden">
             {users.map((adminUser) => (
-              <article key={adminUser.id} className="admin-users-mobile-card">
-                <span className="admin-users-mobile-card__avatar" aria-hidden="true">
+              <Card as="article" variant="plain" key={adminUser.id} className="admin-users-mobile-card relative grid min-h-[62px] grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-[9px] px-[11px] py-[9px] max-md:min-h-[58px] max-md:grid-cols-[32px_minmax(0,1fr)_auto] max-md:gap-2 max-md:px-2.5 max-md:py-2 [&+&]:border-t">
+                <span
+                  className="admin-users-mobile-card__avatar grid h-[34px] w-[34px] place-items-center rounded-full bg-[#f0f0f0] text-[10px] font-bold text-[#111111] max-md:h-8 max-md:w-8 dark:bg-[#2a2a2a] dark:text-[#f4f4f4]"
+                  aria-hidden="true"
+                >
                   {getUserInitials(adminUser.email)}
                 </span>
-                <div className="admin-users-mobile-card__identity">
-                  <strong>{adminUser.email.split('@')[0]}</strong>
-                  <small>{adminUser.email}</small>
+                <div className="admin-users-mobile-card__identity grid min-w-0 gap-0.5">
+                  <strong className="overflow-hidden text-[11px] text-ellipsis whitespace-nowrap">
+                    {adminUser.email.split('@')[0]}
+                  </strong>
+                  <small className="overflow-hidden text-[9px] text-ellipsis whitespace-nowrap text-[#737373] dark:text-[#a3a3a3]">
+                    {adminUser.email}
+                  </small>
                 </div>
-                <div className="admin-users-mobile-card__meta">
+                <div className="admin-users-mobile-card__meta grid justify-items-end gap-1">
                   <span
-                    className={`admin-users-mobile-card__role admin-users-mobile-card__role--${getRoleLabel(adminUser).toLocaleLowerCase()}`}
+                    className={cn(
+                      `admin-users-mobile-card__role admin-users-mobile-card__role--${getRoleLabel(adminUser).toLocaleLowerCase()}`,
+                      'inline-flex min-h-[18px] items-center rounded-full px-[7px] py-0.5 text-[8px] font-bold',
+                      getRoleBadgeClass(getRoleLabel(adminUser))
+                    )}
                   >
                     {getRoleLabel(adminUser)}
                   </span>
                   <span
-                    className={`admin-users-mobile-card__status ${
-                      adminUser.isActive ? 'is-active' : 'is-inactive'
-                    }`}
+                    className={cn(
+                      'admin-users-mobile-card__status inline-flex min-h-[18px] items-center rounded-full px-[7px] py-0.5 text-[8px] font-bold',
+                      adminUser.isActive
+                        ? `is-active ${adminStatusSuccessClass}`
+                        : `is-inactive ${adminStatusMutedClass}`
+                    )}
                   >
                     {t(
                       adminUser.isActive
@@ -116,22 +150,24 @@ export default function AdminUsersList({
                     )}
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="plain"
+                  className="absolute inset-0 z-[1] cursor-pointer rounded-xl border-0 bg-transparent text-transparent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111] dark:focus-visible:outline-[#f4f4f4]"
                   type="button"
                   aria-label={`${t('identity.dashboard.admin.access.details')}: ${adminUser.email}`}
                   onClick={() => onSelectUser(adminUser.id)}
                 >
                   {t('identity.dashboard.admin.access.details')}
-                </button>
-              </article>
+                </Button>
+              </Card>
             ))}
-            <div className="admin-users-mobile-pagination">
+            <div className="admin-users-mobile-pagination border-t border-[#e5e5e5] dark:border-[#2e2e2e]">
               <AdminPagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
             </div>
-          </div>
-          <div className="admin-users-table-wrap hidden overflow-x-auto rounded-lg border border-border md:block">
+          </Card>
+          <div className="admin-users-table-wrap hidden overflow-x-auto rounded-lg border border-[#e5e5e5] md:block dark:border-[#2e2e2e]">
             <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-[#f0f0f0]/50 text-xs uppercase tracking-wide text-[#737373] dark:bg-[#2a2a2a]/50 dark:text-[#a3a3a3]">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     {t('identity.dashboard.admin.access.user')}
@@ -150,14 +186,17 @@ export default function AdminUsersList({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-[#e5e5e5] dark:divide-[#2e2e2e]">
                 {users.map((adminUser) => (
-                  <tr key={adminUser.id} className="hover:bg-muted/30">
+                  <tr
+                    key={adminUser.id}
+                    className="hover:bg-[#f0f0f0]/30 dark:hover:bg-[#2a2a2a]/30"
+                  >
                     <td className="px-4 py-3 font-medium">{adminUser.email}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td className="px-4 py-3 text-[#737373] dark:text-[#a3a3a3]">
                       {adminUser.workerType?.label ?? adminUser.workerType?.code ?? '—'}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td className="px-4 py-3 text-[#737373] dark:text-[#a3a3a3]">
                       {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
                         new Date(adminUser.createdAt)
                       )}
@@ -167,7 +206,7 @@ export default function AdminUsersList({
                         className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                           adminUser.isActive
                             ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'bg-muted text-muted-foreground'
+                            : 'bg-[#f0f0f0] text-[#737373] dark:bg-[#2a2a2a] dark:text-[#a3a3a3]'
                         }`}
                       >
                         {t(
@@ -179,16 +218,16 @@ export default function AdminUsersList({
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
-                        <button
-                          className={adminSecondaryButtonClass}
+                        <Button
+                          variant="secondary"
                           type="button"
                           aria-expanded={selectedUserId === adminUser.id}
                           onClick={() => onSelectUser(adminUser.id)}
                         >
                           {t('identity.dashboard.admin.access.details')}
-                        </button>
-                        <button
-                          className={adminSecondaryButtonClass}
+                        </Button>
+                        <Button
+                          variant="secondary"
                           type="button"
                           disabled={isMutationPending}
                           onClick={() => onToggleStatus(adminUser)}
@@ -198,7 +237,7 @@ export default function AdminUsersList({
                               ? 'identity.dashboard.admin.access.deactivate'
                               : 'identity.dashboard.admin.access.activate'
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -209,7 +248,7 @@ export default function AdminUsersList({
           </div>
         </>
       ) : (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-[#e5e5e5] px-4 py-8 text-center text-sm text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]">
           {t('identity.dashboard.admin.access.noUsers')}
         </p>
       )}

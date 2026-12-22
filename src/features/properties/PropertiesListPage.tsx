@@ -11,7 +11,11 @@ import {
 import { ApiError } from '@/lib/http';
 import PropertyLocationsSection from './components/PropertyLocationsSection';
 import FormField from '@/components/ui/FormField';
-import { formControlClass, formTextareaClass, listSearchClass } from '@/components/ui/formStyles';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) return error.message;
@@ -51,34 +55,84 @@ export default function PropertiesListPage() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: (input: CreatePropertyInput | UpdatePropertyInput) =>
-      editingProperty && editingProperty !== 'create'
-        ? propertiesApi.update(editingProperty.id, input)
-        : propertiesApi.create(input as CreatePropertyInput),
-    onSuccess: async () => {
-      toast.success(editingProperty === 'create' ? 'Bien créé.' : 'Bien mis à jour.');
-      setEditingProperty(null);
+    mutationFn: async (input: CreatePropertyInput | UpdatePropertyInput) => {
+      if (editingProperty && editingProperty !== 'create') {
+        return {
+          property: await propertiesApi.update(editingProperty.id, input),
+          created: false as const,
+          geocoded: false,
+        };
+      }
+
+      const created = await propertiesApi.create(input as CreatePropertyInput);
+      if (!created.address?.trim()) {
+        return { property: created, created: true, geocoded: false };
+      }
+
+      try {
+        const geocoded = await propertiesApi.geocodeProperty(created.id);
+        return {
+          property: {
+            ...created,
+            latitude: geocoded.latitude,
+            longitude: geocoded.longitude,
+          },
+          created: true,
+          geocoded: true,
+        };
+      } catch (geocodeError) {
+        return { property: created, created: true, geocoded: false, geocodeError };
+      }
+    },
+    onSuccess: async ({ property, created, geocoded, geocodeError }) => {
+      if (created) {
+        toast.success(
+          geocoded
+            ? `Bien créé et géocodé : ${property.latitude}, ${property.longitude}`
+            : 'Bien créé.'
+        );
+        if (geocodeError) {
+          toast.error(
+            geocodeError instanceof Error
+              ? geocodeError.message
+              : "Le bien a été créé, mais le géocodage a échoué."
+          );
+        }
+        setEditingProperty(property);
+      } else {
+        toast.success('Bien mis à jour.');
+        setEditingProperty(null);
+      }
       await queryClient.invalidateQueries({ queryKey: ['properties'] });
     },
   });
   const archiveMutation = useMutation({
-    mutationFn: propertiesApi.archive,
+    mutationFn: (id: string) => propertiesApi.archive(id),
     onSuccess: async () => {
       toast.success('Bien archivé.');
       await queryClient.invalidateQueries({ queryKey: ['properties'] });
     },
   });
   const activateMutation = useMutation({
-    mutationFn: propertiesApi.activate,
+    mutationFn: (id: string) => propertiesApi.activate(id),
     onSuccess: async () => {
       toast.success('Bien restauré.');
       await queryClient.invalidateQueries({ queryKey: ['properties'] });
     },
   });
   const geocodePropertyMutation = useMutation({
-    mutationFn: propertiesApi.geocodeProperty,
+    mutationFn: (id: string) => propertiesApi.geocodeProperty(id),
     onSuccess: async (geocodedProperty) => {
       toast.success(`Bien géocodé : ${geocodedProperty.latitude}, ${geocodedProperty.longitude}`);
+      setEditingProperty((current) =>
+        current && current !== 'create' && current.id === geocodedProperty.id
+          ? {
+              ...current,
+              latitude: geocodedProperty.latitude,
+              longitude: geocodedProperty.longitude,
+            }
+          : current
+      );
       await queryClient.invalidateQueries({ queryKey: ['properties'] });
     },
   });
@@ -141,19 +195,19 @@ export default function PropertiesListPage() {
           </span>
           <h1 className="mt-1 text-2xl font-semibold">Biens</h1>
         </div>
-        <button
+        <Button
           type="button"
-          className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          variant="primary"
           onClick={() => setEditingProperty('create')}
         >
           <Plus size={16} aria-hidden="true" />
           Ajouter un bien
-        </button>
+        </Button>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <input
-          className={listSearchClass}
+        <Input
+          className="w-full sm:w-auto sm:min-w-64"
           type="search"
           value={search}
           placeholder="Rechercher un bien"
@@ -163,7 +217,7 @@ export default function PropertiesListPage() {
           }}
         />
         <label className="inline-flex items-center gap-2 text-sm">
-          <input
+          <Input
             type="checkbox"
             checked={includeArchived}
             onChange={(event) => {
@@ -195,10 +249,7 @@ export default function PropertiesListPage() {
       ) : (
         <div className="grid gap-3">
           {properties.map((property) => (
-            <article
-              key={property.id}
-              className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center"
-            >
+            <Card as="article" key={property.id} className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary sm:row-start-1">
                 <Building2 size={18} aria-hidden="true" />
               </span>
@@ -217,45 +268,45 @@ export default function PropertiesListPage() {
                 )}
               </span>
               <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
-                <button
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  variant="secondary" size="sm"
                   onClick={() => setEditingProperty(property)}
                 >
                   <Pencil size={14} aria-hidden="true" />
                   Modifier
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  variant="secondary" size="sm"
                   onClick={() => openPropertyLocations(property)}
                 >
                   <Building2 size={14} aria-hidden="true" />
                   Localisations
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                  variant="secondary" size="sm"
                   disabled={geocodePropertyMutation.isPending}
                   onClick={() => geocodePropertyMutation.mutate(property.id)}
                 >
                   <MapPin size={14} aria-hidden="true" />
                   Géocoder
-                </button>
+                </Button>
                 {property.archivedAt ? (
-                  <button
+                  <Button
                     type="button"
-                    className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold"
+                    variant="secondary" size="sm"
                     disabled={activateMutation.isPending}
                     onClick={() => activateMutation.mutate(property.id)}
                   >
                     <RotateCcw size={14} aria-hidden="true" />
                     Restaurer
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="button"
-                    className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold text-destructive"
+                    variant="danger" size="sm"
                     disabled={archiveMutation.isPending}
                     onClick={() => {
                       if (window.confirm(`Archiver le bien « ${property.name} » ?`)) {
@@ -265,87 +316,87 @@ export default function PropertiesListPage() {
                   >
                     <Trash2 size={14} aria-hidden="true" />
                     Archiver
-                  </button>
+                  </Button>
                 )}
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       )}
 
       {pagination && pagination.totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <button
+          <Button
             type="button"
-            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            variant="secondary" size="sm"
             disabled={page <= 1}
             onClick={() => setPage((current) => current - 1)}
           >
             Précédent
-          </button>
+          </Button>
           <span className="text-sm text-muted-foreground">
             Page {page} sur {pagination.totalPages}
           </span>
-          <button
+          <Button
             type="button"
-            className="min-h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            variant="secondary" size="sm"
             disabled={page >= pagination.totalPages}
             onClick={() => setPage((current) => current + 1)}
           >
             Suivant
-          </button>
+          </Button>
         </div>
       )}
 
       {editingProperty && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/30 p-2 sm:p-4">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="property-form-title"
-            className="max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-xl border border-border bg-card p-3 sm:max-h-[90vh] sm:p-5"
-          >
+          <Card as="section" role="dialog" aria-modal="true" aria-labelledby="property-form-title" className="max-h-[94vh] w-full max-w-xl overflow-y-auto p-3 sm:max-h-[90vh] sm:p-5">
             <header className="mb-4 flex items-center justify-between">
               <h2 id="property-form-title" className="text-lg font-semibold">
                 {editingProperty === 'create' ? 'Ajouter un bien' : 'Modifier le bien'}
               </h2>
-              <button
+              <Button
                 type="button"
                 aria-label="Fermer"
-                className="grid h-9 w-9 place-items-center rounded-md border border-border"
+                variant="icon"
                 onClick={() => setEditingProperty(null)}
               >
                 <X size={17} aria-hidden="true" />
-              </button>
+              </Button>
             </header>
-            <form className="grid gap-3" onSubmit={submitProperty}>
+            <form
+              key={
+                editingProperty === 'create'
+                  ? 'create'
+                  : `${editingProperty.id}-${editingProperty.latitude ?? ''}-${editingProperty.longitude ?? ''}`
+              }
+              className="grid gap-3"
+              onSubmit={submitProperty}
+            >
               {editingProperty === 'create' && (
                 <FormField className="grid gap-1 text-sm font-medium" label="Référence">
-                  <input
-                    name="reference"
+                  <Input name="reference"
                     required
                     minLength={2}
                     maxLength={50}
-                    className={formControlClass}
+                    
                   />
                 </FormField>
               )}
               <FormField className="grid gap-1 text-sm font-medium" label="Nom">
-                <input
-                  name="name"
+                <Input name="name"
                   required
                   minLength={2}
                   maxLength={150}
                   defaultValue={editingProperty === 'create' ? '' : editingProperty.name}
-                  className={formControlClass}
+                  
                 />
               </FormField>
               <FormField className="grid gap-1 text-sm font-medium" label="Type de bien">
-                <select
-                  name="propertyTypeId"
+                <Select name="propertyTypeId"
                   required
                   defaultValue={editingProperty === 'create' ? '' : editingProperty.propertyTypeId}
-                  className={formControlClass}
+                  
                   disabled={typesQuery.isPending}
                 >
                   <option value="">Sélectionner un type</option>
@@ -354,31 +405,36 @@ export default function PropertiesListPage() {
                       {type.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
               <FormField className="grid gap-1 text-sm font-medium" label="Adresse">
-                <input
-                  name="address"
+                <Input name="address"
                   maxLength={500}
                   defaultValue={editingProperty === 'create' ? '' : (editingProperty.address ?? '')}
-                  className={formControlClass}
+                  
                 />
               </FormField>
               <FormField className="grid gap-1 text-sm font-medium" label="Description">
-                <textarea
+                <Textarea
                   name="description"
                   maxLength={500}
                   rows={3}
                   defaultValue={
                     editingProperty === 'create' ? '' : (editingProperty.description ?? '')
                   }
-                  className={formTextareaClass}
+                  
                 />
               </FormField>
+              {editingProperty === 'create' && (
+                <p className="text-xs text-muted-foreground">
+                  Si une adresse est renseignée, le bien sera géocodé automatiquement après
+                  l’enregistrement. Vous pourrez ensuite ajouter des localisations et prévisualiser
+                  leur géocodage.
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <FormField className="grid gap-1 text-sm font-medium" label="Latitude">
-                  <input
-                    name="latitude"
+                  <Input name="latitude"
                     type="number"
                     step="any"
                     min="-90"
@@ -386,12 +442,11 @@ export default function PropertiesListPage() {
                     defaultValue={
                       editingProperty === 'create' ? '' : (editingProperty.latitude ?? '')
                     }
-                    className={formControlClass}
+                    
                   />
                 </FormField>
                 <FormField className="grid gap-1 text-sm font-medium" label="Longitude">
-                  <input
-                    name="longitude"
+                  <Input name="longitude"
                     type="number"
                     step="any"
                     min="-180"
@@ -399,36 +454,36 @@ export default function PropertiesListPage() {
                     defaultValue={
                       editingProperty === 'create' ? '' : (editingProperty.longitude ?? '')
                     }
-                    className={formControlClass}
+                    
                   />
                 </FormField>
               </div>
               <footer className="mt-2 flex justify-end gap-2">
-                <button
+                <Button
                   type="button"
-                  className="min-h-10 rounded-md border border-border px-4 text-sm"
+                  variant="secondary"
                   onClick={() => setEditingProperty(null)}
                 >
                   Annuler
-                </button>
+                </Button>
                 {editingProperty !== 'create' && (
-                  <button
+                  <Button
                     type="button"
                     disabled={geocodePropertyMutation.isPending}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-4 text-sm"
+                    variant="secondary"
                     onClick={() => geocodePropertyMutation.mutate(editingProperty.id)}
                   >
                     <MapPin size={15} aria-hidden="true" />
                     Géocoder le bien
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="submit"
                   disabled={saveMutation.isPending}
-                  className="min-h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                  variant="primary"
                 >
                   {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
-                </button>
+                </Button>
               </footer>
             </form>
             {editingProperty !== 'create' && (
@@ -436,7 +491,7 @@ export default function PropertiesListPage() {
                 <PropertyLocationsSection propertyId={editingProperty.id} />
               </div>
             )}
-          </section>
+          </Card>
         </div>
       )}
     </section>

@@ -1,5 +1,6 @@
+import { Input } from '@/components/ui/input';
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
-import { loginCaptionClass, loginFieldClass, loginInputClass } from '../loginStyles';
+import { loginCaptionClass, loginFieldClass } from '../loginStyles';
 
 type LoginFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -21,7 +22,7 @@ const LoginField = forwardRef<HTMLInputElement, LoginFieldProps>(function LoginF
       ) : null}
       {icon}
       <span className="sr-only">{label}</span>
-      <input ref={ref} className={className ?? loginInputClass} {...inputProps} />
+      <Input ref={ref} variant="plain" className={className} {...inputProps} />
       {trailing}
     </label>
   );

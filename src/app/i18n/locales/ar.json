@@ -11,7 +11,8 @@
     "closeNavigation": "إغلاق قائمة التنقل",
     "collapseSidebar": "طي الشريط الجانبي",
     "expandSidebar": "توسيع الشريط الجانبي",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "darkMode": "الوضع الداكن"
   },
   "identity": {
     "home": { "title": "الرئيسية" },

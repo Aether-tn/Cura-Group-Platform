@@ -34,6 +34,8 @@ describe('DashboardPage', () => {
     mockAuthState.user = null;
     mockAuthState.workerTypeCode = null;
     mockAuthState.serviceCodes = [];
+    localStorage.clear();
+    document.documentElement.classList.remove('dark');
   });
 
   it.each([
@@ -168,8 +170,7 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { name: /Bonjour, Jardinier/i })).toBeInTheDocument();
   });
 
-  it('opens the hamburger menu and closes it after selecting a destination', async () => {
-    const user = userEvent.setup();
+  it('shows the worker sidebar and keeps destination links available', async () => {
     mockAuthState.user = { workerType: { code: 'GARDEN_WORKER' } };
 
     render(
@@ -178,15 +179,12 @@ describe('DashboardPage', () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
-    expect(screen.getByRole('dialog', { name: 'Menu de navigation' })).toBeInTheDocument();
-
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Menu de navigation' })).getByRole('link', {
-        name: 'Interventions',
-      })
+    const menu = screen.getByRole('complementary', { name: 'Menu de navigation' });
+    expect(within(menu).getByRole('link', { name: 'Interventions' })).toHaveAttribute(
+      'href',
+      '#worker-tasks'
     );
-    expect(screen.queryByRole('dialog', { name: 'Menu de navigation' })).not.toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'CURA Groupe, accueil' })).toBeInTheDocument();
   });
 
   it('opens the intervention workflow from the worker navigation and provides a camera shortcut', () => {
@@ -221,8 +219,7 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('dialog', { name: 'Preuves' })).toBeInTheDocument();
   });
 
-  it('shows every requested dashboard section and footer action in the menu', async () => {
-    const user = userEvent.setup();
+  it('shows every requested dashboard section and footer action in the menu', () => {
     mockAuthState.user = { workerType: { code: 'CLEANING_WORKER' } };
 
     render(
@@ -231,8 +228,7 @@ describe('DashboardPage', () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
-    const menu = within(screen.getByRole('dialog', { name: 'Menu de navigation' }));
+    const menu = within(screen.getByRole('complementary', { name: 'Menu de navigation' }));
 
     for (const label of [
       'Tableau de bord',
@@ -267,19 +263,20 @@ describe('DashboardPage', () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
     await user.click(
-      within(screen.getByRole('dialog', { name: 'Menu de navigation' })).getByRole('switch', {
+      within(screen.getByRole('complementary', { name: 'Menu de navigation' })).getByRole('switch', {
         name: 'Mode sombre',
       })
     );
 
-    expect(screen.getByRole('switch', { name: 'Mode sombre' })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    );
+    expect(
+      within(screen.getByRole('complementary', { name: 'Menu de navigation' })).getByRole('switch', {
+        name: 'Mode sombre',
+      })
+    ).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('main').closest('.worker-dashboard')).toHaveClass(
       'worker-dashboard--dark'
     );
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 });

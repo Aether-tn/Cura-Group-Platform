@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -28,26 +29,19 @@ function ApplicationSkeleton() {
           <Skeleton className="h-8 w-56" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
-              <section
-                aria-hidden="true"
-                className="space-y-4 rounded-card border border-border bg-card p-5 shadow-card"
-                key={index}
-              >
+              <Card as="section" aria-hidden="true" className="space-y-4 p-5" key={index}>
                 <Skeleton className="h-4 w-2/5" />
                 <Skeleton className="h-8 w-3/5" />
                 <Skeleton className="h-3 w-4/5" />
-              </section>
+              </Card>
             ))}
           </div>
-          <section
-            aria-hidden="true"
-            className="space-y-4 rounded-card border border-border bg-card p-5 shadow-card"
-          >
+          <Card as="section" aria-hidden="true" className="space-y-4 p-5">
             <Skeleton className="h-6 w-48" />
             {Array.from({ length: 4 }, (_, index) => (
               <Skeleton className="h-10 w-full" key={index} />
             ))}
-          </section>
+          </Card>
         </main>
       </div>
     </div>

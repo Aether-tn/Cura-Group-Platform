@@ -10,7 +10,11 @@ import {
 } from '@/services/properties.api';
 import { ApiError } from '@/lib/http';
 import FormField from '@/components/ui/FormField';
-import { compactFormControlClass, formTextareaClass } from '@/components/ui/formStyles';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) return error.message;
@@ -50,16 +54,26 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
   }, [locations]);
 
   const saveMutation = useMutation({
-    mutationFn: (input: CreatePropertyLocationInput | UpdatePropertyLocationInput) =>
-      editingLocation && editingLocation !== 'create'
-        ? propertiesApi.updateLocation(editingLocation.id, input)
-        : propertiesApi.createLocation(propertyId, input as CreatePropertyLocationInput),
-    onSuccess: async () => {
-      toast.success(
-        editingLocation === 'create' ? 'Localisation créée.' : 'Localisation mise à jour.'
-      );
+    mutationFn: async (input: CreatePropertyLocationInput | UpdatePropertyLocationInput) => {
+      if (editingLocation && editingLocation !== 'create') {
+        return {
+          location: await propertiesApi.updateLocation(editingLocation.id, input),
+          created: false,
+        };
+      }
+      return {
+        location: await propertiesApi.createLocation(
+          propertyId,
+          input as CreatePropertyLocationInput
+        ),
+        created: true,
+      };
+    },
+    onSuccess: async ({ location, created }) => {
+      toast.success(created ? 'Localisation créée.' : 'Localisation mise à jour.');
       setEditingLocation(null);
       await queryClient.invalidateQueries({ queryKey: ['property-locations', propertyId] });
+      geocodeMutation.mutate(location.id);
     },
   });
   const archiveMutation = useMutation({
@@ -84,7 +98,14 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
     },
   });
   const geocodeMutation = useMutation({
-    mutationFn: propertiesApi.geocodeLocation,
+    mutationFn: (id: string) => propertiesApi.geocodeLocation(id),
+    onSuccess: (result) => {
+      toast.success(
+        `Prévisualisation : ${result.latitude}, ${result.longitude} · ${
+          result.source === 'INHERITED' ? 'Hérité' : 'Fournisseur'
+        }`
+      );
+    },
   });
 
   function submitLocationForm(event: FormEvent<HTMLFormElement>) {
@@ -141,21 +162,21 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
         </div>
         <div className="flex items-center gap-2">
           <label className="inline-flex items-center gap-2 text-xs">
-            <input
+            <Input
               type="checkbox"
               checked={includeArchived}
               onChange={(event) => setIncludeArchived(event.target.checked)}
             />
             Archivées
           </label>
-          <button
+          <Button
             type="button"
-            className="inline-flex min-h-9 items-center gap-1 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground"
+            variant="primary" size="sm"
             onClick={() => setEditingLocation('create')}
           >
             <Plus size={14} aria-hidden="true" />
             Ajouter
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -174,11 +195,7 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
       ) : (
         <div className="grid gap-2">
           {orderedLocations.map((location) => (
-            <article
-              key={location.id}
-              className="flex flex-wrap items-center gap-2 rounded-md border border-border p-3"
-              style={{ marginLeft: `${location.depth * 20}px` }}
-            >
+            <Card as="article" key={location.id} className="flex flex-wrap items-center gap-2 p-3" style={{ marginLeft: `${location.depth * 20}px` }}>
               <MapPin size={15} className="text-primary" aria-hidden="true" />
               <span className="min-w-40 flex-1">
                 <strong className="block text-sm">{location.name}</strong>
@@ -187,35 +204,35 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                   {location.archivedAt ? ' · Archivée' : ''}
                 </small>
               </span>
-              <button
+              <Button
                 type="button"
-                className="min-h-8 rounded-md border border-border px-2 text-xs"
+                variant="secondary" size="sm"
                 onClick={() => setEditingLocation(location)}
               >
                 Modifier
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="min-h-8 rounded-md border border-border px-2 text-xs"
+                variant="secondary" size="sm"
                 disabled={geocodeMutation.isPending}
                 onClick={() => geocodeMutation.mutate(location.id)}
               >
                 Prévisualiser
-              </button>
+              </Button>
               {location.archivedAt ? (
                 <>
-                  <button
+                  <Button
                     type="button"
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 text-xs"
+                    variant="secondary" size="sm"
                     disabled={activateMutation.isPending}
                     onClick={() => activateMutation.mutate(location.id)}
                   >
                     <RotateCcw size={12} aria-hidden="true" />
                     Restaurer
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 text-xs text-destructive"
+                    variant="danger" size="sm"
                     disabled={permanentDeleteMutation.isPending}
                     onClick={() => {
                       if (window.confirm(`Supprimer définitivement « ${location.name} » ?`)) {
@@ -225,12 +242,12 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                   >
                     <Trash2 size={12} aria-hidden="true" />
                     Supprimer
-                  </button>
+                  </Button>
                 </>
               ) : (
-                <button
+                <Button
                   type="button"
-                  className="min-h-8 rounded-md border border-border px-2 text-xs text-destructive"
+                  variant="danger" size="sm"
                   disabled={archiveMutation.isPending}
                   onClick={() => {
                     if (window.confirm(`Archiver « ${location.name} » et ses descendants ?`)) {
@@ -239,9 +256,9 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                   }}
                 >
                   Archiver
-                </button>
+                </Button>
               )}
-            </article>
+            </Card>
           ))}
         </div>
       )}
@@ -255,37 +272,32 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
       )}
 
       {editingLocation && (
-        <form
-          className="grid gap-3 rounded-md border border-border p-3"
-          onSubmit={submitLocationForm}
-        >
+        <Card as="form" className="grid gap-3 p-3" onSubmit={submitLocationForm}>
           <div className="flex items-center justify-between">
             <strong className="text-sm">
               {editingLocation === 'create' ? 'Nouvelle localisation' : 'Modifier la localisation'}
             </strong>
-            <button
+            <Button
               type="button"
               aria-label="Fermer"
-              className="grid h-8 w-8 place-items-center"
+              variant="icon"
               onClick={() => setEditingLocation(null)}
             >
               <X size={15} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
           <FormField className="grid gap-1 text-sm" label="Nom">
-            <input
-              name="name"
+            <Input name="name"
               required
               maxLength={150}
               defaultValue={editingLocation === 'create' ? '' : editingLocation.name}
-              className={compactFormControlClass}
+              inputSize="sm"
             />
           </FormField>
           <FormField className="grid gap-1 text-sm" label="Localisation parente">
-            <select
-              name="parentId"
+            <Select name="parentId"
               defaultValue={editingLocation === 'create' ? '' : (editingLocation.parentId ?? '')}
-              className={compactFormControlClass}
+              inputSize="sm"
             >
               <option value="">Aucune (racine)</option>
               {locations
@@ -298,66 +310,63 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                     {location.name}
                   </option>
                 ))}
-            </select>
+            </Select>
           </FormField>
           <FormField className="grid gap-1 text-sm" label="Adresse propre (optionnelle)">
-            <input
-              name="address"
+            <Input name="address"
               maxLength={500}
               defaultValue={editingLocation === 'create' ? '' : (editingLocation.address ?? '')}
-              className={compactFormControlClass}
+              inputSize="sm"
             />
           </FormField>
           <FormField className="grid gap-1 text-sm" label="Description">
-            <textarea
+            <Textarea
               name="description"
               maxLength={500}
               rows={2}
               defaultValue={editingLocation === 'create' ? '' : (editingLocation.description ?? '')}
-              className={formTextareaClass}
+              
             />
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField className="grid gap-1 text-sm" label="Latitude">
-              <input
-                name="latitude"
+              <Input name="latitude"
                 type="number"
                 min="-90"
                 max="90"
                 step="any"
                 defaultValue={editingLocation === 'create' ? '' : (editingLocation.latitude ?? '')}
-                className={compactFormControlClass}
+                inputSize="sm"
               />
             </FormField>
             <FormField className="grid gap-1 text-sm" label="Longitude">
-              <input
-                name="longitude"
+              <Input name="longitude"
                 type="number"
                 min="-180"
                 max="180"
                 step="any"
                 defaultValue={editingLocation === 'create' ? '' : (editingLocation.longitude ?? '')}
-                className={compactFormControlClass}
+                inputSize="sm"
               />
             </FormField>
           </div>
           <footer className="flex justify-end gap-2">
-            <button
+            <Button
               type="button"
-              className="min-h-9 rounded-md border border-border px-3 text-sm"
+              variant="secondary" size="sm"
               onClick={() => setEditingLocation(null)}
             >
               Annuler
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saveMutation.isPending}
-              className="min-h-9 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground"
+              variant="primary" size="sm"
             >
               Enregistrer
-            </button>
+            </Button>
           </footer>
-        </form>
+        </Card>
       )}
     </section>
   );

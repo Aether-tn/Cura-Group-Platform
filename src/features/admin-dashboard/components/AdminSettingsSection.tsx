@@ -3,50 +3,74 @@ import { ArrowRight, Building2, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ServiceCatalogManager from '@/features/services/components/ServiceCatalogManager';
+import { Button } from '@/components/ui/button';
+import {
+  adminSectionDescriptionClass,
+  adminSectionHeaderClass,
+  adminSectionPageClass,
+  adminSectionTitleClass,
+  adminSettingsItemClass,
+  adminShortcutIconClass,
+} from './adminIdentityStyles';
+
+const settingsCopyClass = 'grid min-w-0 flex-1 gap-1';
+const settingsTitleClass = 'text-xs';
+const settingsMetaClass =
+  'overflow-hidden text-[10px] text-ellipsis whitespace-nowrap text-[#737373] dark:text-[#a3a3a3]';
 
 export default function AdminSettingsSection({ userEmail }: { userEmail?: string }) {
   const { t } = useTranslation();
   const [showCatalog, setShowCatalog] = useState(false);
 
   return (
-    <section className="admin-section-page">
-      <header>
-        <h2>{t('identity.dashboard.admin.settings')}</h2>
-        <p>{t('identity.dashboard.admin.settingsDescription')}</p>
+    <section className={adminSectionPageClass}>
+      <header className={adminSectionHeaderClass}>
+        <h2 className={adminSectionTitleClass}>{t('identity.dashboard.admin.settings')}</h2>
+        <p className={adminSectionDescriptionClass}>
+          {t('identity.dashboard.admin.settingsDescription')}
+        </p>
       </header>
       {showCatalog ? (
         <>
-          <button
+          <Button
             type="button"
-            className="admin-settings-back"
+            variant="link" className="admin-settings-back mt-[-8px] mb-3.5 max-md:hidden"
             onClick={() => setShowCatalog(false)}
           >
             ← {t('identity.dashboard.admin.settings')}
-          </button>
+          </Button>
           <ServiceCatalogManager />
         </>
       ) : (
-        <div className="admin-settings-grid">
-          <Link to="/profile">
-            <span className="admin-dashboard__shortcut-icon">
+        <div className="admin-settings-grid grid grid-cols-2 gap-3.5 max-md:grid-cols-1 max-md:gap-[9px]">
+          <Link className={adminSettingsItemClass} to="/profile">
+            <span className={adminShortcutIconClass}>
               <UserRound aria-hidden="true" size={18} />
             </span>
-            <span>
-              <strong>{t('identity.profile.title')}</strong>
-              <small>{userEmail}</small>
+            <span className={settingsCopyClass}>
+              <strong className={settingsTitleClass}>{t('identity.profile.title')}</strong>
+              <small className={settingsMetaClass}>{userEmail}</small>
             </span>
             <ArrowRight aria-hidden="true" size={17} />
           </Link>
-          <button type="button" onClick={() => setShowCatalog(true)}>
-            <span className="admin-dashboard__shortcut-icon">
+          <Button
+            variant="plain" className={`${adminSettingsItemClass} cursor-pointer text-left`}
+            type="button"
+            onClick={() => setShowCatalog(true)}
+          >
+            <span className={adminShortcutIconClass}>
               <Building2 aria-hidden="true" size={18} />
             </span>
-            <span>
-              <strong>{t('identity.dashboard.admin.viewServices')}</strong>
-              <small>{t('identity.dashboard.admin.activeServicesDescription')}</small>
+            <span className={settingsCopyClass}>
+              <strong className={settingsTitleClass}>
+                {t('identity.dashboard.admin.viewServices')}
+              </strong>
+              <small className={settingsMetaClass}>
+                {t('identity.dashboard.admin.activeServicesDescription')}
+              </small>
             </span>
             <ArrowRight aria-hidden="true" size={17} />
-          </button>
+          </Button>
         </div>
       )}
     </section>

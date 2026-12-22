@@ -5,17 +5,15 @@ import { useNavigate } from 'react-router-dom';
 import { identityAdminApi } from '@/services/identityAdmin.api';
 import { useAuthStore } from '@/app/store';
 import { AdminError } from './AdminIdentityConsole.shared';
-import {
-  adminButtonClass,
-  adminIdentityQueryKey,
-  adminInputClass,
-  adminSecondaryButtonClass,
-} from './adminIdentityStyles';
+import { adminIdentityQueryKey } from './adminIdentityStyles';
 import AdminUsersCreateForm from './AdminUsersCreateForm';
 import AdminUsersList from './AdminUsersList';
 import AdminUserAccessPanel from './AdminUserAccessPanel';
 import { getUserInitials } from './adminUsersFormatting';
 import FormField from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 
 const pageSize = 25;
 
@@ -142,7 +140,7 @@ export default function AdminUsersPanel({
   const totalPages = usersQuery.data?.meta?.pagination?.totalPages ?? 1;
 
   return (
-    <div className="admin-users-panel space-y-5">
+    <div className="admin-users-panel space-y-5 max-md:flex max-md:flex-col max-md:gap-3 max-md:space-y-0">
       <AdminUsersCreateForm
         detailsRef={createDetailsRef}
         formRef={createFormRef}
@@ -178,11 +176,8 @@ export default function AdminUsersPanel({
       {!selectedUserId && <AdminError error={deactivateMutation.error ?? activateMutation.error} />}
 
       {selectedUserId && (
-        <section
-          className="admin-user-detail space-y-4 rounded-lg border border-border bg-muted/20 p-4"
-          aria-labelledby="admin-user-detail-title"
-        >
-          <div className="admin-user-detail__header flex flex-wrap items-start justify-between gap-3">
+        <Card as="section" className="admin-user-detail space-y-4 bg-[#f0f0f0]/20 p-4 max-md:gap-3 max-md:space-y-0 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none" aria-labelledby="admin-user-detail-title">
+          <div className="admin-user-detail__header flex flex-wrap items-start justify-between gap-3 max-md:hidden">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                 {t('identity.dashboard.admin.access.userDetail')}
@@ -192,44 +187,59 @@ export default function AdminUsersPanel({
               </h3>
             </div>
             {userQuery.data?.isActive && (
-              <button
-                className="inline-flex min-h-9 items-center justify-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              <Button
+                variant="danger" size="sm"
                 type="button"
                 disabled={deactivateMutation.isPending}
                 onClick={() => setConfirmUserDeletion(true)}
               >
                 {t('identity.dashboard.admin.access.deleteUser')}
-              </button>
+              </Button>
             )}
-            <button
-              className={adminSecondaryButtonClass}
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => navigate('/dashboard')}
             >
               {t('identity.dashboard.admin.access.close')}
-            </button>
+            </Button>
           </div>
           <AdminError error={userQuery.error} />
           {userQuery.data && (
-            <div className="admin-user-detail__mobile-profile md:hidden">
-              <span aria-hidden="true">{getUserInitials(userQuery.data.email)}</span>
-              <div>
-                <strong>{userQuery.data.email.split('@')[0]}</strong>
-                <small>{userQuery.data.email}</small>
+            <Card as="div" className="admin-user-detail__mobile-profile grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-2.5 px-3.5 py-[13px] md:hidden">
+              <span
+                className="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#111111] text-[13px] font-bold text-white dark:bg-[#f4f4f4] dark:text-[#111111]"
+                aria-hidden="true"
+              >
+                {getUserInitials(userQuery.data.email)}
+              </span>
+              <div className="grid min-w-0 gap-[3px]">
+                <strong className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap">
+                  {userQuery.data.email.split('@')[0]}
+                </strong>
+                <small className="overflow-hidden text-[10px] text-ellipsis whitespace-nowrap text-[#737373] dark:text-[#a3a3a3]">
+                  {userQuery.data.email}
+                </small>
               </div>
-              <span className={userQuery.data.isActive ? 'admin-user-detail__active' : ''}>
+              <span
+                className={`rounded-full px-[7px] py-[3px] text-[8px] font-bold ${
+                  userQuery.data.isActive
+                    ? 'admin-user-detail__active bg-[#e2f4e9] text-[#16814b] dark:bg-emerald-500/15 dark:text-emerald-300'
+                    : 'bg-[#f0f0f0] text-[#737373] dark:bg-[#2a2a2a] dark:text-[#a3a3a3]'
+                }`}
+              >
                 {t(
                   userQuery.data.isActive
                     ? 'identity.dashboard.admin.active'
                     : 'identity.dashboard.admin.inactive'
                 )}
               </span>
-            </div>
+            </Card>
           )}
           {userQuery.data && (
-            <div className="admin-user-detail__mobile-actions md:hidden">
-              <button
-                className={adminSecondaryButtonClass}
+            <div className="admin-user-detail__mobile-actions grid grid-cols-2 gap-[9px] md:hidden [&>button]:min-h-[42px] [&>button]:min-w-0 [&>button]:overflow-hidden [&>button]:px-2.5 [&>button]:text-[10px] [&>button]:text-ellipsis [&>button]:whitespace-nowrap [&>button:last-child]:col-span-2">
+              <Button
+                variant="secondary"
                 type="button"
                 aria-expanded={editingUserId === selectedUserId}
                 aria-controls="admin-user-edit-form"
@@ -248,13 +258,10 @@ export default function AdminUsersPanel({
                     ? 'identity.dashboard.admin.access.cancel'
                     : 'identity.dashboard.admin.access.editUser'
                 )}
-              </button>
-              <button
-                className={
-                  userQuery.data.isActive
-                    ? 'inline-flex min-h-9 items-center justify-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                    : adminSecondaryButtonClass
-                }
+              </Button>
+              <Button
+                variant={userQuery.data.isActive ? 'danger' : 'secondary'}
+                size="sm"
                 type="button"
                 disabled={deactivateMutation.isPending || activateMutation.isPending}
                 onClick={() =>
@@ -268,23 +275,18 @@ export default function AdminUsersPanel({
                     ? 'identity.dashboard.admin.access.deleteUser'
                     : 'identity.dashboard.admin.access.activate'
                 )}
-              </button>
-              <button
-                className={adminButtonClass}
+              </Button>
+              <Button
+                variant="primary"
                 type="button"
                 onClick={() => navigate('/dashboard')}
               >
                 {t('identity.dashboard.admin.access.done')}
-              </button>
+              </Button>
             </div>
           )}
           {confirmUserDeletion && (
-            <div
-              className="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-3"
-              role="alertdialog"
-              aria-labelledby="user-delete-title"
-              aria-describedby="user-delete-description"
-            >
+            <Card as="div" className="space-y-3 border-destructive/30 bg-destructive/5 p-3" role="alertdialog" aria-labelledby="user-delete-title" aria-describedby="user-delete-description">
               <div>
                 <h4 id="user-delete-title" className="text-sm font-semibold text-destructive">
                   {t('identity.dashboard.admin.access.confirmDeleteUserTitle')}
@@ -294,15 +296,15 @@ export default function AdminUsersPanel({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button
-                  className={adminSecondaryButtonClass}
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => setConfirmUserDeletion(false)}
                 >
                   {t('identity.dashboard.admin.access.cancel')}
-                </button>
-                <button
-                  className="inline-flex min-h-9 items-center justify-center rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-50"
+                </Button>
+                <Button
+                  variant="danger" size="sm"
                   type="button"
                   disabled={deactivateMutation.isPending}
                   onClick={() => deactivateMutation.mutate(selectedUserId)}
@@ -310,9 +312,9 @@ export default function AdminUsersPanel({
                   {deactivateMutation.isPending
                     ? t('identity.dashboard.admin.access.deleting')
                     : t('identity.dashboard.admin.access.confirmDeleteUser')}
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
           )}
           {userQuery.data && (
             <form
@@ -320,7 +322,9 @@ export default function AdminUsersPanel({
               key={`${selectedUserId}-${userQuery.data.updatedAt}`}
               id="admin-user-edit-form"
               className={`admin-user-detail__form grid gap-3 sm:grid-cols-2 xl:grid-cols-3 ${
-                editingUserId === selectedUserId ? 'is-mobile-editing' : ''
+                editingUserId === selectedUserId
+                  ? 'is-mobile-editing max-md:rounded-[14px] max-md:border max-md:border-[var(--ui-card-border)] max-md:bg-[var(--ui-card-bg)] max-md:p-[13px]'
+                  : 'max-md:hidden'
               }`}
               onSubmit={submitUpdate}
             >
@@ -329,9 +333,7 @@ export default function AdminUsersPanel({
                 label={t('identity.dashboard.admin.access.email')}
                 labelAsSpan
               >
-                <input
-                  className={adminInputClass}
-                  name="email"
+                <Input name="email"
                   type="email"
                   required
                   maxLength={255}
@@ -343,9 +345,7 @@ export default function AdminUsersPanel({
                 label={t('identity.dashboard.admin.access.phone')}
                 labelAsSpan
               >
-                <input
-                  className={adminInputClass}
-                  name="phoneNumber"
+                <Input name="phoneNumber"
                   type="tel"
                   defaultValue={userQuery.data.phoneNumber ?? ''}
                 />
@@ -355,9 +355,7 @@ export default function AdminUsersPanel({
                 label={t('identity.dashboard.admin.access.newPassword')}
                 labelAsSpan
               >
-                <input
-                  className={adminInputClass}
-                  name="password"
+                <Input name="password"
                   type="password"
                   autoComplete="new-password"
                   minLength={8}
@@ -369,23 +367,21 @@ export default function AdminUsersPanel({
                   label={t('identity.dashboard.admin.access.currentPassword')}
                   labelAsSpan
                 >
-                  <input
-                    className={adminInputClass}
-                    name="currentPassword"
+                  <Input name="currentPassword"
                     type="password"
                     autoComplete="current-password"
                   />
                 </FormField>
               )}
-              <button
-                className={`${adminButtonClass} self-end`}
+              <Button
+                variant="primary" className="self-end"
                 type="submit"
                 disabled={updateMutation.isPending}
               >
                 {updateMutation.isPending
                   ? t('identity.dashboard.admin.access.saving')
                   : t('identity.dashboard.admin.access.save')}
-              </button>
+              </Button>
               <div className="sm:col-span-2 xl:col-span-3">
                 <AdminError error={updateMutation.error} />
               </div>
@@ -394,7 +390,7 @@ export default function AdminUsersPanel({
 
           <AdminUserAccessPanel userId={selectedUserId} tenantId={tenantId} />
           <AdminError error={deactivateMutation.error ?? activateMutation.error} />
-        </section>
+        </Card>
       )}
     </div>
   );

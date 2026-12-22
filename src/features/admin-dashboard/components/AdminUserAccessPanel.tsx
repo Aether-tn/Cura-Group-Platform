@@ -3,12 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { identityAdminApi } from '@/services/identityAdmin.api';
 import { AdminError } from './AdminIdentityConsole.shared';
-import {
-  adminButtonClass,
-  adminIdentityQueryKey,
-  adminInputClass,
-  adminSecondaryButtonClass,
-} from './adminIdentityStyles';
+import { Button } from '@/components/ui/button';
+import { adminIdentityQueryKey } from './adminIdentityStyles';
+import { Select } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 
 export default function AdminUserAccessPanel({
   userId,
@@ -64,12 +62,12 @@ export default function AdminUserAccessPanel({
   const effectivePermissions = effectivePermissionsQuery.data ?? [];
 
   return (
-    <div className="admin-user-access grid gap-4 lg:grid-cols-2">
-      <section
-        className="admin-user-access__section space-y-3"
-        aria-labelledby="admin-user-roles-title"
-      >
-        <h4 id="admin-user-roles-title" className="text-sm font-semibold">
+    <div className="admin-user-access grid gap-4 lg:grid-cols-2 max-md:gap-3">
+      <Card as="section" className="admin-user-access__section space-y-3 max-md:overflow-hidden max-md:p-[13px] dark:max-md:bg-[#1a1a1a]" aria-labelledby="admin-user-roles-title">
+        <h4
+          id="admin-user-roles-title"
+          className="text-sm font-semibold max-md:m-0 max-md:text-[13px]"
+        >
           {t('identity.dashboard.admin.access.assignedRoles')}
         </h4>
         <form
@@ -79,8 +77,8 @@ export default function AdminUserAccessPanel({
             if (roleId) assignRoleMutation.mutate(roleId);
           }}
         >
-          <select
-            className={adminInputClass}
+          <Select
+            
             value={roleId}
             onChange={(event) => setRoleId(event.target.value)}
             aria-label={t('identity.dashboard.admin.access.selectRole')}
@@ -93,24 +91,24 @@ export default function AdminUserAccessPanel({
                 {!role.isActive ? ` — ${t('identity.dashboard.admin.inactive')}` : ''}
               </option>
             ))}
-          </select>
-          <button
-            className={adminButtonClass}
+          </Select>
+          <Button
+            variant="primary"
             type="submit"
             disabled={!roleId || assignRoleMutation.isPending}
           >
             {assignRoleMutation.isPending
               ? t('identity.dashboard.admin.access.assigning')
               : t('identity.dashboard.admin.access.assign')}
-          </button>
+          </Button>
         </form>
 
         {userRolesQuery.isPending ? (
-          <p className="text-sm text-muted-foreground" role="status">
+          <p className="text-sm text-[#737373] dark:text-[#a3a3a3]" role="status">
             {t('common.loading')}
           </p>
         ) : userRolesQuery.data?.length ? (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-[#e5e5e5] rounded-md border border-[#e5e5e5] dark:divide-[#2e2e2e] dark:border-[#2e2e2e]">
             {userRolesQuery.data.map(({ role }) => (
               <li
                 key={role.id}
@@ -118,21 +116,21 @@ export default function AdminUserAccessPanel({
               >
                 <span className="min-w-0">
                   <strong className="block truncate">{role.label}</strong>
-                  <small className="text-muted-foreground">{role.code}</small>
+                  <small className="text-[#737373] dark:text-[#a3a3a3]">{role.code}</small>
                 </span>
-                <button
-                  className={adminSecondaryButtonClass}
+                <Button
+                  variant="secondary"
                   type="button"
                   disabled={revokeRoleMutation.isPending}
                   onClick={() => revokeRoleMutation.mutate(role.id)}
                 >
                   {t('identity.dashboard.admin.access.remove')}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#737373] dark:text-[#a3a3a3]">
             {t('identity.dashboard.admin.access.noAssignedRoles')}
           </p>
         )}
@@ -144,60 +142,72 @@ export default function AdminUserAccessPanel({
             revokeRoleMutation.error
           }
         />
-      </section>
+      </Card>
 
-      <section
-        className="admin-user-access__section admin-user-access__permissions space-y-3"
-        aria-labelledby="admin-user-permissions-title"
-      >
-        <div className="admin-user-access__section-header">
-          <h4 id="admin-user-permissions-title" className="text-sm font-semibold">
+      <Card as="section" className="admin-user-access__section admin-user-access__permissions space-y-3 max-md:overflow-hidden max-md:p-[13px] dark:max-md:bg-[#1a1a1a]" aria-labelledby="admin-user-permissions-title">
+        <div className="admin-user-access__section-header flex items-center justify-between gap-2">
+          <h4
+            id="admin-user-permissions-title"
+            className="text-sm font-semibold max-md:m-0 max-md:text-[13px]"
+          >
             {t('identity.dashboard.admin.access.effectivePermissions')}
           </h4>
           {effectivePermissions.length > 0 && (
-            <span className="admin-user-access__count">
+            <span className="admin-user-access__count max-md:shrink-0 max-md:rounded-full max-md:bg-[#f0f0f0] max-md:px-2 max-md:py-[3px] max-md:text-[9px] max-md:font-bold max-md:text-[#111111] dark:max-md:bg-[#2a2a2a] dark:max-md:text-[#f4f4f4]">
               {t('identity.dashboard.admin.access.permissionCount', {
                 count: effectivePermissions.length,
               })}
             </span>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[#737373] max-md:m-0 max-md:text-[10px] dark:text-[#a3a3a3]">
           {t('identity.dashboard.admin.access.effectivePermissionsDescription')}
         </p>
         {effectivePermissionsQuery.isPending ? (
-          <p className="text-sm text-muted-foreground" role="status">
+          <p className="text-sm text-[#737373] dark:text-[#a3a3a3]" role="status">
             {t('common.loading')}
           </p>
         ) : effectivePermissions.length ? (
           <>
             {effectivePermissions.length > 4 && (
-              <p className="admin-user-access__scroll-hint" role="note">
+              <p
+                className="admin-user-access__scroll-hint max-md:flex max-md:items-center max-md:gap-1.5 max-md:font-bold max-md:text-[#111111] max-md:before:text-sm max-md:before:content-['↓'] dark:max-md:text-[#f4f4f4]"
+                role="note"
+              >
                 {t('identity.dashboard.admin.access.scrollPermissions')}
               </p>
             )}
             <ul
-              className="admin-user-access__permission-list"
+              className="admin-user-access__permission-list max-md:m-0 max-md:max-h-[280px] max-md:list-none max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-[14px] max-md:border max-md:border-[var(--ui-card-border)] max-md:bg-[#fafafa] max-md:p-0 max-md:[scrollbar-color:#bdbdbd_transparent] dark:max-md:bg-[#111111]"
               aria-label={t('identity.dashboard.admin.access.effectivePermissions')}
             >
               {effectivePermissions.map((permission) => (
-                <li key={permission.id}>
-                  <span className="admin-user-access__permission-name">
-                    <strong>{permission.resource}</strong>
-                    <span>{permission.action}</span>
+                <li
+                  key={permission.id}
+                  className="max-md:grid max-md:gap-[5px] max-md:border-b max-md:border-[#e5e5e5] max-md:px-3 max-md:py-[11px] max-md:last:border-b-0 dark:max-md:border-[#2e2e2e]"
+                >
+                  <span className="admin-user-access__permission-name max-md:flex max-md:min-w-0 max-md:items-center max-md:gap-[7px]">
+                    <strong className="max-md:overflow-hidden max-md:text-[11px] max-md:text-ellipsis max-md:whitespace-nowrap max-md:text-[#1f3029] dark:max-md:text-[#f4f4f4]">
+                      {permission.resource}
+                    </strong>
+                    <span className="max-md:shrink-0 max-md:rounded-full max-md:bg-[#f0f0f0] max-md:px-[7px] max-md:py-0.5 max-md:text-[9px] max-md:font-bold max-md:text-[#111111] dark:max-md:bg-[#2a2a2a] dark:max-md:text-[#f4f4f4]">
+                      {permission.action}
+                    </span>
                   </span>
-                  <p>{permission.description}</p>
+                  <p className="max-md:m-0 max-md:text-[10px] max-md:leading-[1.45] max-md:text-[#737373] dark:max-md:text-[#a3a3a3]">
+                    {permission.description}
+                  </p>
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#737373] dark:text-[#a3a3a3]">
             {t('identity.dashboard.admin.access.noEffectivePermissions')}
           </p>
         )}
         <AdminError error={effectivePermissionsQuery.error} />
-      </section>
+      </Card>
     </div>
   );
 }

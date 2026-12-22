@@ -1,8 +1,9 @@
 import type { FormEvent, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AdminError } from './AdminIdentityConsole.shared';
-import { adminButtonClass, adminInputClass } from './adminIdentityStyles';
 import FormField from '@/components/ui/FormField';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export default function AdminUsersCreateForm({
   detailsRef,
@@ -20,13 +21,16 @@ export default function AdminUsersCreateForm({
   const { t } = useTranslation();
 
   return (
-    <details ref={detailsRef} className="admin-users-create rounded-lg border border-border">
-      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+    <details
+      ref={detailsRef}
+      className="admin-users-create rounded-lg border border-[#e5e5e5] max-md:order-3 max-md:border-0 max-md:bg-transparent max-md:open:[&>summary]:mb-2.5 dark:border-[#2e2e2e]"
+    >
+      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold max-md:flex max-md:min-h-[42px] max-md:list-none max-md:items-center max-md:justify-center max-md:rounded-full max-md:bg-[#111111] max-md:px-4 max-md:text-[11px] max-md:font-bold max-md:text-white max-md:[&::-webkit-details-marker]:hidden dark:max-md:bg-[#f4f4f4] dark:max-md:text-[#111111]">
         {t('identity.dashboard.admin.access.inviteUser')}
       </summary>
       <form
         ref={formRef}
-        className="grid gap-3 border-t border-border p-4 sm:grid-cols-2"
+        className="grid gap-3 border-t border-[var(--ui-card-border)] p-4 sm:grid-cols-2 max-md:mt-0 max-md:rounded-[14px] max-md:border max-md:bg-[var(--ui-card-bg)]"
         onSubmit={onSubmit}
       >
         <FormField
@@ -34,9 +38,7 @@ export default function AdminUsersCreateForm({
           label={t('identity.dashboard.admin.access.email')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
-            name="email"
+          <Input name="email"
             type="email"
             autoComplete="email"
             required
@@ -48,9 +50,7 @@ export default function AdminUsersCreateForm({
           label={t('identity.dashboard.admin.access.password')}
           labelAsSpan
         >
-          <input
-            className={adminInputClass}
-            name="password"
+          <Input name="password"
             type="password"
             autoComplete="new-password"
             required
@@ -62,17 +62,17 @@ export default function AdminUsersCreateForm({
           label={t('identity.dashboard.admin.access.phone')}
           labelAsSpan
         >
-          <input className={adminInputClass} name="phoneNumber" type="tel" autoComplete="tel" />
+          <Input name="phoneNumber" type="tel" autoComplete="tel" />
         </FormField>
-        <p className="self-end text-xs text-muted-foreground">
+        <p className="self-end text-xs text-[#737373] dark:text-[#a3a3a3]">
           {t('identity.dashboard.admin.access.workerTypeImmutable')}
         </p>
         <div className="sm:col-span-2">
-          <button className={adminButtonClass} type="submit" disabled={isPending}>
+          <Button variant="primary" type="submit" disabled={isPending}>
             {isPending
               ? t('identity.dashboard.admin.access.saving')
               : t('identity.dashboard.admin.access.create')}
-          </button>
+          </Button>
         </div>
         <div className="sm:col-span-2">
           <AdminError error={error} />

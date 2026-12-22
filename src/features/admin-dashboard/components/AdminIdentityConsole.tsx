@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import type { AdminAccessTab } from '../adminDashboard.types';
 import AdminPermissionsPanel from './AdminPermissionsPanel';
 import AdminRolesPanel from './AdminRolesPanel';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 export default function AdminIdentityConsole({
   activeTab,
@@ -25,12 +27,9 @@ export default function AdminIdentityConsole({
   ];
 
   return (
-    <section
-      className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
-      aria-labelledby="admin-access-title"
-    >
-      <div className="border-b border-border px-5 py-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+    <Card as="section" className="overflow-hidden" aria-labelledby="admin-access-title">
+      <div className="border-b border-[#e5e5e5] px-5 py-5 dark:border-[#2e2e2e]">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#111111] dark:text-[#f4f4f4]">
           {t('identity.dashboard.admin.access.eyebrow')}
         </p>
         <h2 id="admin-access-title" className="mt-1 text-xl font-semibold">
@@ -38,21 +37,17 @@ export default function AdminIdentityConsole({
         </h2>
       </div>
 
-      <div className="border-b border-border px-4 pt-3">
+      <div className="border-b border-[#e5e5e5] px-4 pt-3 dark:border-[#2e2e2e]">
         <div
           className="flex gap-2 overflow-x-auto"
           role="tablist"
           aria-label={t('identity.dashboard.admin.access.matrixTitle')}
         >
           {tabs.map((tab) => (
-            <button
+            <Button
               key={tab.id}
               id={`admin-access-tab-${tab.id}`}
-              className={`min-h-10 shrink-0 border-b-2 px-3 text-sm font-medium transition ${
-                activeTab === tab.id
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
+              variant="tab"
               type="button"
               role="tab"
               aria-selected={activeTab === tab.id}
@@ -60,7 +55,7 @@ export default function AdminIdentityConsole({
               onClick={() => onActiveTabChange(tab.id)}
             >
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -71,7 +66,7 @@ export default function AdminIdentityConsole({
         role="tabpanel"
         aria-labelledby={`admin-access-tab-${activeTab}`}
       >
-        <p className="mb-4 text-sm text-muted-foreground">
+        <p className="mb-4 text-sm text-[#737373] dark:text-[#a3a3a3]">
           {tabs.find((tab) => tab.id === activeTab)?.description}
         </p>
         {activeTab === 'roles' && (
@@ -79,6 +74,6 @@ export default function AdminIdentityConsole({
         )}
         {activeTab === 'permissions' && <AdminPermissionsPanel />}
       </div>
-    </section>
+    </Card>
   );
 }

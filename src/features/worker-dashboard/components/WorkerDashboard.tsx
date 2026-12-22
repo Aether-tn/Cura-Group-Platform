@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/app/store';
+import { useTheme } from '@/hooks/useTheme';
+import { cn } from '@/utils/cn';
 import type { WorkerDashboardCode } from '@/utils/workerDashboard';
 import WorkerDashboardActivity from './WorkerDashboardActivity';
 import WorkerDashboardBottomNav from './WorkerDashboardBottomNav';
@@ -12,7 +14,6 @@ import WorkerDashboardMenu from './WorkerDashboardMenu';
 import WorkerDashboardOverview from './WorkerDashboardOverview';
 import WorkerInterventionWorkflow from './WorkerInterventionWorkflow';
 import type { WorkerDashboardData } from '../workerDashboard.types';
-import '@/styles/legacy/worker-dashboard.css';
 
 const workerDashboards: Record<WorkerDashboardCode, WorkerDashboardData> = {
   GARDEN_WORKER: {
@@ -62,6 +63,24 @@ const workerDashboards: Record<WorkerDashboardCode, WorkerDashboardData> = {
   },
 };
 
+const roleThemeClass: Record<string, string> = {
+  garden: cn(
+    '[--worker-accent:#1c7c49] [--worker-accent-dark:#145f38] [--worker-tint:#eaf6ed] [--worker-hero:#244b3e]',
+    '[--worker-overlay-strong:rgb(5_26_23_/_86%)] [--worker-overlay-mid:rgb(5_26_23_/_61%)] [--worker-overlay-soft:rgb(5_26_23_/_8%)]',
+    '[--worker-overlay-mobile-strong:rgb(5_26_23_/_80%)] [--worker-overlay-mobile-soft:rgb(5_26_23_/_37%)]'
+  ),
+  pool: cn(
+    '[--worker-accent:#2183e8] [--worker-accent-dark:#0965c5] [--worker-tint:#eaf4ff] [--worker-hero:#123a5c]',
+    '[--worker-overlay-strong:rgb(8_54_74_/_84%)] [--worker-overlay-mid:rgb(8_54_74_/_57%)] [--worker-overlay-soft:rgb(8_54_74_/_8%)]',
+    '[--worker-overlay-mobile-strong:rgb(8_54_74_/_80%)] [--worker-overlay-mobile-soft:rgb(8_54_74_/_37%)]'
+  ),
+  cleaning: cn(
+    '[--worker-accent:#66717a] [--worker-accent-dark:#4a555d] [--worker-tint:#eef1f3] [--worker-hero:#2f363b]',
+    '[--worker-overlay-strong:rgb(20_27_37_/_87%)] [--worker-overlay-mid:rgb(20_27_37_/_60%)] [--worker-overlay-soft:rgb(20_27_37_/_8%)]',
+    '[--worker-overlay-mobile-strong:rgb(20_27_37_/_80%)] [--worker-overlay-mobile-soft:rgb(20_27_37_/_37%)]'
+  ),
+};
+
 function getWorkerDisplayName(email: string | undefined): string {
   const localPart = email?.split('@', 1)[0]?.trim();
   if (!localPart) return 'Travailleur';
@@ -78,7 +97,7 @@ export default function WorkerDashboard({ dashboardCode }: { dashboardCode: Work
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { isDarkMode, toggleTheme } = useTheme();
   const [workflowStep, setWorkflowStep] = useState<number | null>(null);
   const workflowTriggerRef = useRef<HTMLButtonElement>(null);
   const closeWorkflow = useCallback(() => setWorkflowStep(null), []);
@@ -110,10 +129,37 @@ export default function WorkerDashboard({ dashboardCode }: { dashboardCode: Work
 
   return (
     <div
-      className={`worker-dashboard worker-dashboard--${dashboard.className}${isDarkMode ? ' worker-dashboard--dark' : ''}`}
+      className={cn(
+        'worker-dashboard',
+        `worker-dashboard--${dashboard.className}`,
+        isDarkMode && 'worker-dashboard--dark',
+        'flex min-h-svh p-0 font-[Plus_Jakarta_Sans,sans-serif] text-[var(--worker-ink)]',
+        '[--worker-ink:#17231f] [--worker-muted:#74817a] [--worker-line:#e9eeeb] [--worker-surface:#ffffff]',
+        roleThemeClass[dashboard.className],
+        'bg-[radial-gradient(ellipse_at_92%_0%,color-mix(in_srgb,var(--worker-tint)_75%,transparent),transparent_30rem),#f5f7f5]',
+        'max-[899px]:block',
+        'max-[540px]:bg-[radial-gradient(ellipse_at_100%_0%,color-mix(in_srgb,var(--worker-tint)_80%,transparent),transparent_20rem),#f5f7f5]',
+        'dark:[--worker-ink:#edf2ef] dark:[--worker-muted:#a3afa8] dark:[--worker-line:#35423b] dark:[--worker-surface:#1d2822]',
+        'dark:[--worker-tint:color-mix(in_srgb,var(--worker-accent)_18%,#1d2822)]',
+        'dark:bg-[color-mix(in_srgb,var(--worker-hero)_42%,#101412)] dark:max-[540px]:bg-[color-mix(in_srgb,var(--worker-hero)_42%,#101412)]',
+        'motion-reduce:[&_*]:![transition-duration:0.01ms] motion-reduce:[&_*]:![scroll-behavior:auto]',
+        'motion-reduce:[&_*]:before:![transition-duration:0.01ms] motion-reduce:[&_*]:after:![transition-duration:0.01ms]'
+      )}
       id="worker-dashboard"
     >
-      <div className="worker-dashboard__shell">
+      <WorkerDashboardMenu
+        email={user?.email}
+        displayName={workerDisplayName}
+        service={dashboard.service}
+        workerId={dashboard.workerId}
+        initials={initials}
+        isDarkMode={isDarkMode}
+        isOpen={isMenuOpen}
+        onDarkModeToggle={() => toggleTheme()}
+        onLogout={() => void handleLogout()}
+        onClose={() => setIsMenuOpen(false)}
+      />
+      <div className="flex min-h-svh min-w-0 flex-1 flex-col p-0 max-[899px]:pb-[92px] max-[540px]:pb-[88px]">
         {workflowStep !== null && (
           <WorkerInterventionWorkflow
             step={workflowStep}
@@ -128,20 +174,8 @@ export default function WorkerDashboard({ dashboardCode }: { dashboardCode: Work
           isMenuOpen={isMenuOpen}
           onMenuToggle={() => setIsMenuOpen((open) => !open)}
         />
-        {isMenuOpen && (
-          <WorkerDashboardMenu
-            email={user?.email}
-            service={dashboard.service}
-            workerId={dashboard.workerId}
-            initials={initials}
-            isDarkMode={isDarkMode}
-            onDarkModeToggle={() => setIsDarkMode((dark) => !dark)}
-            onLogout={() => void handleLogout()}
-            onClose={() => setIsMenuOpen(false)}
-          />
-        )}
 
-        <main className="worker-dashboard__content">
+        <main className="mx-auto grid w-[min(100%,1120px)] grid-cols-12 gap-[22px] px-6 pt-[34px] pb-12 max-[899px]:grid-cols-1 max-[899px]:gap-[13px] max-[899px]:px-5 max-[899px]:pt-[18px] max-[899px]:pb-6 max-[540px]:gap-[9px] max-[540px]:px-[14px] max-[540px]:pt-[14px] max-[540px]:pb-[18px] max-[360px]:!px-3">
           <WorkerDashboardOverview
             dashboard={dashboard}
             displayName={workerDisplayName}

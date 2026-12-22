@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import ServiceCatalogManager from '@/features/services/components/ServiceCatalogManager';
-import '@/styles/legacy/admin-dashboard.css';
 
 export default function ServicesListPage() {
   const { t } = useTranslation();
