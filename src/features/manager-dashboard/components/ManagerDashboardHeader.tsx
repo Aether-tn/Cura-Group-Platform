@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { MenuIcon, CloseIcon } from '@/components/ui/icons';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import type { ManagerSection } from './ManagerDashboardSidebar';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ const SECTION_TITLES: Record<ManagerSection, string> = {
   archives: 'Archives',
   assets: 'Équipements',
   properties: 'Biens',
+  contracts: 'Contrats',
   parties: 'Parties',
   users: 'Utilisateurs',
   account: 'Compte',
@@ -36,7 +37,7 @@ export default function ManagerDashboardHeader({
           aria-controls="manager-mobile-menu"
           onClick={onMenuToggle}
         >
-          {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {isMenuOpen ? <CloseIcon size={20} aria-hidden="true" /> : <MenuIcon size={20} aria-hidden="true" />}
         </Button>
         <h1 className="m-0 truncate text-[17px] font-bold">{SECTION_TITLES[activeSection]}</h1>
       </div>

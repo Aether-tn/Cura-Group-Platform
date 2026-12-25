@@ -1,5 +1,6 @@
+import { UserIcon } from '@/components/ui/icons';
 import { Card } from '@/components/ui/card';
-import { UserRound } from 'lucide-react';
+
 
 export default function ManagerAccountSection({
   managerName,
@@ -17,7 +18,7 @@ export default function ManagerAccountSection({
           </span>
           <h2 className="m-0 text-lg tracking-[-0.04em]">Compte</h2>
         </div>
-        <UserRound size={19} aria-hidden="true" />
+        <UserIcon size={19} aria-hidden="true" />
       </div>
       <div className="flex items-center gap-3">
         <span

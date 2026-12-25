@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card';
-import { ArrowRight, Settings, ShieldCheck, Users } from 'lucide-react';
+import { SettingsIcon, SecurityIcon, TeamIcon, ArrowIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { adminFocusRingClass, adminShortcutIconClass } from './adminIdentityStyles';
@@ -13,7 +13,7 @@ export default function AdminOverviewShortcuts() {
     <Card as="nav" className="admin-dashboard__shortcuts overflow-hidden md:hidden [&>*+*]:border-t" aria-label={t('identity.dashboard.admin.quickLinks')}>
       <Link className={shortcutLinkClass} to="/dashboard/users">
         <span className={adminShortcutIconClass}>
-          <Users aria-hidden="true" size={17} />
+          <TeamIcon aria-hidden="true" size={17} />
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <strong className="text-[11px] font-[650]">
@@ -23,11 +23,11 @@ export default function AdminOverviewShortcuts() {
             {t('identity.dashboard.admin.access.usersDescription')}
           </small>
         </span>
-        <ArrowRight className="text-[#8a8a8a]" aria-hidden="true" size={16} />
+        <ArrowIcon className="text-[#8a8a8a]" aria-hidden="true" size={16} />
       </Link>
       <Link className={shortcutLinkClass} to="/dashboard/access">
         <span className={adminShortcutIconClass}>
-          <ShieldCheck aria-hidden="true" size={17} />
+          <SecurityIcon aria-hidden="true" size={17} />
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <strong className="text-[11px] font-[650]">
@@ -37,11 +37,11 @@ export default function AdminOverviewShortcuts() {
             {t('identity.dashboard.admin.access.rolesDescription')}
           </small>
         </span>
-        <ArrowRight className="text-[#8a8a8a]" aria-hidden="true" size={16} />
+        <ArrowIcon className="text-[#8a8a8a]" aria-hidden="true" size={16} />
       </Link>
       <Link className={shortcutLinkClass} to="/dashboard/settings">
         <span className={adminShortcutIconClass}>
-          <Settings aria-hidden="true" size={17} />
+          <SettingsIcon aria-hidden="true" size={17} />
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <strong className="text-[11px] font-[650]">
@@ -51,7 +51,7 @@ export default function AdminOverviewShortcuts() {
             {t('identity.dashboard.admin.settingsDescription')}
           </small>
         </span>
-        <ArrowRight className="text-[#8a8a8a]" aria-hidden="true" size={16} />
+        <ArrowIcon className="text-[#8a8a8a]" aria-hidden="true" size={16} />
       </Link>
     </Card>
   );

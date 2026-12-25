@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarIcon } from '@/components/ui/icons';
 
 export default function ManagerDashboardWelcome({ managerName }: { managerName: string }) {
   return (
@@ -15,7 +15,7 @@ export default function ManagerDashboardWelcome({ managerName }: { managerName: 
         </p>
       </div>
       <span className="flex items-center gap-2 text-xs text-[#737373] capitalize dark:text-[#a3a3a3] max-[760px]:hidden">
-        <CalendarDays size={15} aria-hidden="true" />
+        <CalendarIcon size={15} aria-hidden="true" />
         {new Intl.DateTimeFormat('fr-FR', {
           weekday: 'long',
           day: '2-digit',

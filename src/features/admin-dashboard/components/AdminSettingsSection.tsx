@@ -1,9 +1,4 @@
 import { useState } from 'react';
-import { ArrowRight, Building2, UserRound } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import ServiceCatalogManager from '@/features/services/components/ServiceCatalogManager';
-import { Button } from '@/components/ui/button';
 import {
   adminSectionDescriptionClass,
   adminSectionHeaderClass,
@@ -12,6 +7,11 @@ import {
   adminSettingsItemClass,
   adminShortcutIconClass,
 } from './adminIdentityStyles';
+import { PropertyIcon, UserIcon, ArrowIcon } from '@/components/ui/icons';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import ServiceCatalogManager from '@/features/services/components/ServiceCatalogManager';
+import { Button } from '@/components/ui/button';
 
 const settingsCopyClass = 'grid min-w-0 flex-1 gap-1';
 const settingsTitleClass = 'text-xs';
@@ -45,13 +45,13 @@ export default function AdminSettingsSection({ userEmail }: { userEmail?: string
         <div className="admin-settings-grid grid grid-cols-2 gap-3.5 max-md:grid-cols-1 max-md:gap-[9px]">
           <Link className={adminSettingsItemClass} to="/profile">
             <span className={adminShortcutIconClass}>
-              <UserRound aria-hidden="true" size={18} />
+              <UserIcon aria-hidden="true" size={18} />
             </span>
             <span className={settingsCopyClass}>
               <strong className={settingsTitleClass}>{t('identity.profile.title')}</strong>
               <small className={settingsMetaClass}>{userEmail}</small>
             </span>
-            <ArrowRight aria-hidden="true" size={17} />
+            <ArrowIcon aria-hidden="true" size={17} />
           </Link>
           <Button
             variant="plain" className={`${adminSettingsItemClass} cursor-pointer text-left`}
@@ -59,7 +59,7 @@ export default function AdminSettingsSection({ userEmail }: { userEmail?: string
             onClick={() => setShowCatalog(true)}
           >
             <span className={adminShortcutIconClass}>
-              <Building2 aria-hidden="true" size={18} />
+              <PropertyIcon aria-hidden="true" size={18} />
             </span>
             <span className={settingsCopyClass}>
               <strong className={settingsTitleClass}>
@@ -69,7 +69,7 @@ export default function AdminSettingsSection({ userEmail }: { userEmail?: string
                 {t('identity.dashboard.admin.activeServicesDescription')}
               </small>
             </span>
-            <ArrowRight aria-hidden="true" size={17} />
+            <ArrowIcon aria-hidden="true" size={17} />
           </Button>
         </div>
       )}

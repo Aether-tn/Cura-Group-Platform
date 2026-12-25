@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Edit3, Power, PowerOff, Plus, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import {
   serviceCatalogApi,
   type CreateServiceCatalogInput,
   type ServiceCatalogNode,
   type UpdateServiceCatalogInput,
 } from '@/services/serviceCatalog.api';
+import { EditIcon, PowerIcon, PowerOffIcon, PlusIcon, CloseIcon, ArchiveIcon } from '@/components/ui/icons';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { useAuthStore } from '@/app/store';
 import FormField from '@/components/ui/FormField';
 import { Button } from '@/components/ui/button';
@@ -152,7 +152,7 @@ export default function ServiceCatalogManager() {
           type="button"
           onClick={openCreate}
         >
-          <Plus size={16} aria-hidden="true" />
+          <PlusIcon size={16} aria-hidden="true" />
           {t('identity.dashboard.admin.catalog.add')}
         </Button>
       </div>
@@ -212,7 +212,7 @@ export default function ServiceCatalogManager() {
                     aria-label={t('identity.dashboard.admin.catalog.edit')}
                     onClick={() => openEdit(service)}
                   >
-                    <Edit3 size={15} aria-hidden="true" />
+                    <EditIcon size={15} aria-hidden="true" />
                   </Button>
                   {!service.archivedAt && (
                     <Button
@@ -230,7 +230,7 @@ export default function ServiceCatalogManager() {
                         )
                       }
                     >
-                      {service.isActive ? <PowerOff size={15} /> : <Power size={15} />}
+                      {service.isActive ? <PowerOffIcon size={15} /> : <PowerIcon size={15} />}
                     </Button>
                   )}
                   {!service.archivedAt && (
@@ -241,7 +241,7 @@ export default function ServiceCatalogManager() {
                       aria-label={t('identity.dashboard.admin.catalog.archive')}
                       onClick={() => setArchiveTarget(service)}
                     >
-                      <Archive size={15} aria-hidden="true" />
+                      <ArchiveIcon size={15} aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -302,7 +302,7 @@ export default function ServiceCatalogManager() {
                 aria-label={t('identity.dashboard.admin.catalog.close')}
                 onClick={() => setIsFormOpen(false)}
               >
-                <X size={18} />
+                <CloseIcon size={18} />
               </Button>
             </header>
             <form

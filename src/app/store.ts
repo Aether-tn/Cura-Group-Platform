@@ -50,17 +50,31 @@ const emptySession = {
 >;
 
 const authStorage: StateStorage = {
-  getItem: (name) => localStorage.getItem(name) ?? sessionStorage.getItem(name),
+  getItem: (name) => {
+    try {
+      return localStorage.getItem(name) ?? sessionStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
   setItem: (name, value) => {
-    const storedState = JSON.parse(value) as { state?: { rememberMe?: boolean } };
-    const storage = storedState.state?.rememberMe === false ? sessionStorage : localStorage;
-    const otherStorage = storage === localStorage ? sessionStorage : localStorage;
-    storage.setItem(name, value);
-    otherStorage.removeItem(name);
+    try {
+      const storedState = JSON.parse(value) as { state?: { rememberMe?: boolean } };
+      const storage = storedState.state?.rememberMe === false ? sessionStorage : localStorage;
+      const otherStorage = storage === localStorage ? sessionStorage : localStorage;
+      storage.setItem(name, value);
+      otherStorage.removeItem(name);
+    } catch {
+      // Keep the in-memory session when the browser cannot persist it.
+    }
   },
   removeItem: (name) => {
-    localStorage.removeItem(name);
-    sessionStorage.removeItem(name);
+    try {
+      localStorage.removeItem(name);
+      sessionStorage.removeItem(name);
+    } catch {
+      // Ignore storage cleanup failures during sign-out.
+    }
   },
 };
 

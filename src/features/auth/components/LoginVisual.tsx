@@ -5,11 +5,11 @@ export default function LoginVisual() {
 
   return (
     <section
-      className="relative flex min-h-[clamp(220px,34svh,340px)] flex-none flex-col bg-[#173d32] bg-cover bg-center px-[clamp(24px,6vw,88px)] py-[clamp(22px,4vh,38px)] text-white max-[760px]:min-h-[clamp(250px,40svh,340px)] max-[760px]:px-[18px] max-[760px]:py-3 max-[760px]:bg-[center_32%] min-[900px]:isolate min-[900px]:min-h-svh min-[900px]:flex-[0_0_56%] min-[900px]:p-[clamp(32px,5vw,72px)] max-[760px]:max-h-[720px]:min-h-[205px] max-[760px]:max-h-[720px]:pt-2.5 max-[760px]:max-h-[620px]:min-h-[178px]"
+      className="relative flex min-h-[clamp(220px,34svh,340px)] flex-none flex-col bg-[#0e3c31] bg-cover bg-center px-[clamp(24px,6vw,88px)] py-[clamp(22px,4vh,38px)] text-white max-[760px]:min-h-[clamp(250px,40svh,340px)] max-[760px]:px-[18px] max-[760px]:py-3 max-[760px]:bg-[center_32%] min-[900px]:isolate min-[900px]:min-h-svh min-[900px]:flex-[0_0_56%] min-[900px]:p-[clamp(32px,5vw,72px)] max-[760px]:max-h-[720px]:min-h-[205px] max-[760px]:max-h-[720px]:pt-2.5 max-[760px]:max-h-[620px]:min-h-[178px]"
       style={{ backgroundImage: 'url("/jardinage-login.png")' }}
     >
       <div
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,29,23,0.64),rgba(9,29,23,0.1)_55%,rgba(9,29,23,0.48))] min-[900px]:z-0 min-[900px]:bg-[linear-gradient(180deg,rgba(9,29,23,0.52),rgba(9,29,23,0.08)_42%,rgba(9,29,23,0.62))]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,46,31,0.64),rgba(10,46,31,0.1)_55%,rgba(10,46,31,0.48))] min-[900px]:z-0 min-[900px]:bg-[linear-gradient(180deg,rgba(10,46,31,0.52),rgba(10,46,31,0.08)_42%,rgba(10,46,31,0.62))]"
         aria-hidden="true"
       />
       <svg

@@ -11,8 +11,15 @@ const {
   createAssetMock,
   createAssetTypeMock,
   listAgreementsMock,
+  listAllAgreementsMock,
+  createAgreementMock,
+  addAgreementPropertyMock,
+  addAgreementServiceMock,
+  activateAgreementMock,
   listAgreementPropertiesMock,
   listAgreementServicesMock,
+  listPartiesMock,
+  listCatalogServicesMock,
   listOrdersMock,
   getOrderMock,
   updateOrderMock,
@@ -26,6 +33,10 @@ const {
   updateTaskMock,
   deleteTaskMock,
   scheduleTaskMock,
+  listIssuesMock,
+  createIssueMock,
+  updateIssueMock,
+  deleteIssueMock,
   listAssignmentsMock,
   assignWorkerMock,
   openOrderMock,
@@ -47,8 +58,15 @@ const {
   createAssetMock: vi.fn(),
   createAssetTypeMock: vi.fn(),
   listAgreementsMock: vi.fn(),
+  listAllAgreementsMock: vi.fn(),
+  createAgreementMock: vi.fn(),
+  addAgreementPropertyMock: vi.fn(),
+  addAgreementServiceMock: vi.fn(),
+  activateAgreementMock: vi.fn(),
   listAgreementPropertiesMock: vi.fn(),
   listAgreementServicesMock: vi.fn(),
+  listPartiesMock: vi.fn(),
+  listCatalogServicesMock: vi.fn(),
   listOrdersMock: vi.fn(),
   getOrderMock: vi.fn(),
   updateOrderMock: vi.fn(),
@@ -62,6 +80,10 @@ const {
   updateTaskMock: vi.fn(),
   deleteTaskMock: vi.fn(),
   scheduleTaskMock: vi.fn(),
+  listIssuesMock: vi.fn(),
+  createIssueMock: vi.fn(),
+  updateIssueMock: vi.fn(),
+  deleteIssueMock: vi.fn(),
   listAssignmentsMock: vi.fn(),
   assignWorkerMock: vi.fn(),
   openOrderMock: vi.fn(),
@@ -111,6 +133,10 @@ vi.mock('@/services/workOrders.api', () => ({
     updateTask: updateTaskMock,
     deleteTask: deleteTaskMock,
     scheduleTask: scheduleTaskMock,
+    listIssues: listIssuesMock,
+    createIssue: createIssueMock,
+    updateIssue: updateIssueMock,
+    deleteIssue: deleteIssueMock,
     assignWorker: assignWorkerMock,
     schedule: updateScheduleMock,
     open: openOrderMock,
@@ -123,8 +149,25 @@ vi.mock('@/services/workOrders.api', () => ({
 vi.mock('@/services/serviceAgreements.api', () => ({
   serviceAgreementsApi: {
     list: listAgreementsMock,
+    listAll: listAllAgreementsMock,
+    create: createAgreementMock,
+    addProperty: addAgreementPropertyMock,
+    addService: addAgreementServiceMock,
+    activate: activateAgreementMock,
     listProperties: listAgreementPropertiesMock,
     listServices: listAgreementServicesMock,
+  },
+}));
+
+vi.mock('@/services/parties.api', () => ({
+  partiesApi: {
+    list: listPartiesMock,
+  },
+}));
+
+vi.mock('@/services/serviceCatalog.api', () => ({
+  serviceCatalogApi: {
+    list: listCatalogServicesMock,
   },
 }));
 
@@ -205,6 +248,13 @@ describe('ManagerDashboardPage', () => {
     createAssetMock.mockReset().mockResolvedValue({ id: 'new-asset' });
     createAssetTypeMock.mockReset().mockResolvedValue({ id: 'new-type' });
     listAgreementsMock.mockReset().mockResolvedValue({ success: true, data: [] });
+    listAllAgreementsMock.mockReset().mockResolvedValue({ success: true, data: [] });
+    createAgreementMock.mockReset();
+    addAgreementPropertyMock.mockReset().mockResolvedValue({});
+    addAgreementServiceMock.mockReset().mockResolvedValue({});
+    activateAgreementMock.mockReset();
+    listPartiesMock.mockReset().mockResolvedValue({ success: true, data: [] });
+    listCatalogServicesMock.mockReset().mockResolvedValue({ success: true, data: [] });
     listAgreementPropertiesMock.mockReset().mockResolvedValue([]);
     listAgreementServicesMock.mockReset().mockResolvedValue([]);
     listOrdersMock.mockReset().mockResolvedValue({
@@ -234,6 +284,20 @@ describe('ManagerDashboardPage', () => {
     updateTaskMock.mockReset().mockResolvedValue({});
     deleteTaskMock.mockReset().mockResolvedValue(null);
     scheduleTaskMock.mockReset().mockResolvedValue({});
+    listIssuesMock.mockReset().mockResolvedValue([]);
+    createIssueMock.mockReset().mockResolvedValue({
+      id: 'issue-1',
+      workOrderId: 'draft-id',
+      taskId: null,
+      title: 'Portail bloqué',
+      description: null,
+      status: 'OPEN',
+      severity: 'MEDIUM',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    });
+    updateIssueMock.mockReset().mockResolvedValue({});
+    deleteIssueMock.mockReset().mockResolvedValue(null);
     updateScheduleMock.mockReset().mockResolvedValue({});
     assignWorkerMock.mockReset().mockResolvedValue({});
     openOrderMock.mockReset().mockResolvedValue({});
@@ -346,6 +410,9 @@ describe('ManagerDashboardPage', () => {
       document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/properties"]')
     ).toHaveTextContent('Biens');
     expect(
+      document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/contracts"]')
+    ).toHaveTextContent('Contrats');
+    expect(
       document.querySelector('#manager-mobile-menu a[href="/manager/dashboard/parties"]')
     ).toHaveTextContent('Parties');
   });
@@ -385,6 +452,70 @@ describe('ManagerDashboardPage', () => {
     expect(await screen.findByRole('heading', { name: 'Archives des interventions' })).toBeInTheDocument();
     expect(await screen.findByText('Réparation terminée')).toBeInTheDocument();
     expect(screen.queryByText('Réparation active')).not.toBeInTheDocument();
+  });
+
+  it('hides completed and cancelled orders from the active interventions planning', async () => {
+    listOrdersMock.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'active-order',
+          workOrderNumber: 'WO-ACTIVE',
+          propertyId: 'property-id',
+          title: 'Réparation active',
+          description: null,
+          status: 'OPEN',
+          scheduledStartAt: '2026-12-25T15:00:00.000Z',
+          scheduledEndAt: '2026-12-25T17:00:00.000Z',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'cancelled-order',
+          workOrderNumber: 'WO-CANCELLED',
+          propertyId: 'property-id',
+          title: 'Réparation annulée',
+          description: null,
+          status: 'CANCELLED',
+          scheduledStartAt: '2026-12-25T15:00:00.000Z',
+          scheduledEndAt: '2026-12-26T16:00:00.000Z',
+          createdAt: '2026-01-02T00:00:00.000Z',
+        },
+      ],
+      meta: { pagination: { page: 1, limit: 100, total: 2, totalPages: 1 } },
+    });
+    scheduleMock.mockResolvedValue([
+      {
+        id: 'active-order',
+        workOrderId: 'active-order',
+        workOrderNumber: 'WO-ACTIVE',
+        workOrderTitle: 'Réparation active',
+        propertyId: 'property-id',
+        taskId: null,
+        taskTitle: null,
+        startAt: '2026-12-25T15:00:00.000Z',
+        endAt: '2026-12-25T17:00:00.000Z',
+        status: 'OPEN',
+      },
+      {
+        id: 'cancelled-order',
+        workOrderId: 'cancelled-order',
+        workOrderNumber: 'WO-CANCELLED',
+        workOrderTitle: 'Réparation annulée',
+        propertyId: 'property-id',
+        taskId: null,
+        taskTitle: null,
+        startAt: '2026-12-25T15:00:00.000Z',
+        endAt: '2026-12-26T16:00:00.000Z',
+        status: 'CANCELLED',
+      },
+    ]);
+
+    renderManager('/manager/dashboard/interventions');
+
+    expect(await screen.findAllByText('Réparation active')).toHaveLength(2);
+    expect(screen.queryByText('Réparation annulée')).not.toBeInTheDocument();
+    expect(screen.queryByText('WO-CANCELLED')).not.toBeInTheDocument();
+    expect(screen.getAllByText('WO-ACTIVE').length).toBeGreaterThan(0);
   });
 
   it('opens the separate equipment page from the menu and creates equipment', async () => {
@@ -855,24 +986,138 @@ describe('ManagerDashboardPage', () => {
       );
     });
 
-    const workerSelect = screen.getByLabelText('Travailleur');
+    expect(screen.getByText('worker@example.com')).toBeInTheDocument();
     expect(
-      within(workerSelect).getByRole('option', { name: /worker@example.com/ })
-    ).toBeInTheDocument();
-    expect(
-      within(workerSelect).queryByRole('option', { name: /garden-worker@example.com/ })
+      screen.queryByRole('checkbox', { name: /garden-worker@example.com/ })
     ).not.toBeInTheDocument();
-    fireEvent.change(workerSelect, {
-      target: { value: 'worker-id' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Affecter' }));
-    await waitFor(() => {
-      expect(assignWorkerMock).toHaveBeenCalledWith('draft-id', { workerId: 'worker-id' });
-    });
+    expect(screen.queryByRole('checkbox', { name: /^worker@example.com/ })).not.toBeInTheDocument();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir l’ordre' }));
     await waitFor(() => {
       expect(openOrderMock).toHaveBeenCalledWith('draft-id');
+    });
+  });
+
+  it('assigns several workers when the draft has no service agreement', async () => {
+    const draftOrder = {
+      id: 'draft-id',
+      workOrderNumber: 'WO-001',
+      propertyId: 'property-id',
+      serviceAgreementId: null,
+      title: 'Réparer la pompe',
+      description: null,
+      status: 'DRAFT' as const,
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+      createdAt: '2026-12-01T10:00:00.000Z',
+    };
+    listOrdersMock.mockResolvedValue({
+      success: true,
+      data: [draftOrder],
+      meta: { pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
+    });
+    getOrderMock.mockResolvedValue(draftOrder);
+    listAssignmentsMock.mockResolvedValue([]);
+
+    renderManager('/manager/dashboard/interventions');
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurer' }));
+
+    expect(
+      await screen.findByRole('checkbox', { name: /^worker@example.com/ })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /garden-worker@example.com/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^worker@example.com/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /garden-worker@example.com/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Affecter 2 travailleurs' }));
+
+    await waitFor(() => {
+      expect(assignWorkerMock).toHaveBeenCalledWith('draft-id', { workerId: 'worker-id' });
+      expect(assignWorkerMock).toHaveBeenCalledWith('draft-id', { workerId: 'garden-worker-id' });
+    });
+  });
+
+  it('lets a manager create, update, and delete a work-order issue', async () => {
+    const draftOrder = {
+      id: 'draft-id',
+      workOrderNumber: 'WO-001',
+      propertyId: 'property-id',
+      serviceAgreementId: null,
+      title: 'Réparer la pompe',
+      description: null,
+      status: 'DRAFT' as const,
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+      createdAt: '2026-12-01T10:00:00.000Z',
+    };
+    const issue = {
+      id: 'issue-1',
+      workOrderId: 'draft-id',
+      taskId: null,
+      title: 'Portail bloqué',
+      description: 'Le portail ne s’ouvre plus',
+      status: 'OPEN' as const,
+      severity: 'HIGH' as const,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    };
+    listOrdersMock.mockResolvedValue({
+      success: true,
+      data: [draftOrder],
+      meta: { pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
+    });
+    getOrderMock.mockResolvedValue(draftOrder);
+    listIssuesMock.mockResolvedValueOnce([]).mockResolvedValue([issue]);
+    createIssueMock.mockResolvedValue(issue);
+    updateIssueMock.mockResolvedValue({ ...issue, status: 'IN_PROGRESS' });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    renderManager('/manager/dashboard/interventions');
+    fireEvent.click(await screen.findByRole('button', { name: 'Configurer' }));
+
+    const workOrderDialog = await screen.findByRole('dialog', { name: 'Réparer la pompe' });
+    const issuesHeading = await within(workOrderDialog).findByRole('heading', { name: 'Problèmes' });
+    const issuesSection = issuesHeading.closest('.manager-work-orders__section');
+    if (!(issuesSection instanceof HTMLElement)) {
+      throw new Error('Issues section was not rendered');
+    }
+
+    fireEvent.change(within(issuesSection).getByLabelText('Titre du problème'), {
+      target: { value: 'Portail bloqué' },
+    });
+    fireEvent.change(within(issuesSection).getByLabelText('Description du problème'), {
+      target: { value: 'Le portail ne s’ouvre plus' },
+    });
+    fireEvent.change(within(issuesSection).getByLabelText('Urgence'), {
+      target: { value: 'HIGH' },
+    });
+    fireEvent.click(within(issuesSection).getByRole('button', { name: 'Ajouter le problème' }));
+
+    await waitFor(() => {
+      expect(createIssueMock).toHaveBeenCalledWith('draft-id', {
+        title: 'Portail bloqué',
+        description: 'Le portail ne s’ouvre plus',
+        severity: 'HIGH',
+      });
+    });
+
+    expect(await within(issuesSection).findByText('Portail bloqué')).toBeInTheDocument();
+    fireEvent.click(within(issuesSection).getByRole('button', { name: 'Modifier' }));
+    fireEvent.change(within(issuesSection).getByLabelText('Statut'), {
+      target: { value: 'IN_PROGRESS' },
+    });
+    fireEvent.click(within(issuesSection).getByRole('button', { name: 'Enregistrer' }));
+
+    await waitFor(() => {
+      expect(updateIssueMock).toHaveBeenCalledWith(
+        'draft-id',
+        'issue-1',
+        expect.objectContaining({ title: 'Portail bloqué', status: 'IN_PROGRESS' })
+      );
+    });
+
+    fireEvent.click(within(issuesSection).getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => {
+      expect(deleteIssueMock).toHaveBeenCalledWith('draft-id', 'issue-1');
     });
   });
 
@@ -901,6 +1146,140 @@ describe('ManagerDashboardPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Utilisateurs' })).toBeInTheDocument();
     expect(await screen.findByText('client@example.com')).toBeInTheDocument();
+  });
+
+  it('creates and activates a contract from the contracts page', async () => {
+    listPartiesMock.mockResolvedValue({
+      success: true,
+      data: [{ id: 'party-id', displayName: 'Famille Martin', status: 'ACTIVE' }],
+    });
+    listCatalogServicesMock.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'service-id',
+          code: 'JARDINAGE',
+          name: 'Jardinage',
+          isActive: true,
+          archivedAt: null,
+        },
+        {
+          id: 'pool-service-id',
+          code: 'PISCINE',
+          name: 'Piscine',
+          isActive: true,
+          archivedAt: null,
+        },
+      ],
+    });
+    createAgreementMock.mockResolvedValue({
+      id: 'agreement-id',
+      agreementNumber: 'SA-000001',
+      title: 'Entretien Villa paradis',
+      description: null,
+      status: 'DRAFT',
+      archivedAt: null,
+    });
+    activateAgreementMock.mockResolvedValue({
+      id: 'agreement-id',
+      agreementNumber: 'SA-000001',
+      title: 'Entretien Villa paradis',
+      description: null,
+      status: 'ACTIVE',
+      archivedAt: null,
+    });
+    listAllAgreementsMock
+      .mockResolvedValueOnce({
+        success: true,
+        data: [],
+      })
+      .mockResolvedValue({
+        success: true,
+        data: [
+          {
+            id: 'agreement-id',
+            agreementNumber: 'SA-000001',
+            title: 'Entretien Villa paradis',
+            description: null,
+            status: 'ACTIVE',
+            archivedAt: null,
+          },
+        ],
+      });
+    listAgreementPropertiesMock.mockResolvedValue([
+      {
+        id: 'link-id',
+        serviceAgreementId: 'agreement-id',
+        propertyId: 'property-id',
+        property: {
+          id: 'property-id',
+          reference: 'PROP-01',
+          name: 'Villa des Oliviers',
+          isActive: true,
+          archivedAt: null,
+        },
+      },
+    ]);
+    listAgreementServicesMock.mockResolvedValue([
+      {
+        id: 'agreement-service-id',
+        serviceAgreementId: 'agreement-id',
+        serviceCatalogItemId: 'service-id',
+        serviceCode: 'JARDINAGE',
+        serviceName: 'Jardinage',
+        description: null,
+      },
+      {
+        id: 'agreement-pool-service-id',
+        serviceAgreementId: 'agreement-id',
+        serviceCatalogItemId: 'pool-service-id',
+        serviceCode: 'PISCINE',
+        serviceName: 'Piscine',
+        description: null,
+      },
+    ]);
+
+    renderManager('/manager/dashboard/contracts');
+
+    expect(await screen.findByRole('heading', { name: 'Contrats' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Créer un contrat' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Créer un contrat' });
+    expect(await within(dialog).findByRole('option', { name: 'Famille Martin' })).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Client'), {
+      target: { value: 'party-id' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Titre'), {
+      target: { value: 'Entretien Villa paradis' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Bien'), {
+      target: { value: 'property-id' },
+    });
+    fireEvent.click(await within(dialog).findByLabelText('Jardinage · JARDINAGE'));
+    fireEvent.click(within(dialog).getByLabelText('Piscine · PISCINE'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Créer et activer' }));
+
+    await waitFor(() => {
+      expect(createAgreementMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          partyId: 'party-id',
+          title: 'Entretien Villa paradis',
+        })
+      );
+    });
+    expect(addAgreementPropertyMock).toHaveBeenCalledWith('agreement-id', 'property-id');
+    expect(addAgreementServiceMock).toHaveBeenCalledWith('agreement-id', {
+      serviceCatalogItemId: 'service-id',
+      quantity: '1',
+    });
+    expect(addAgreementServiceMock).toHaveBeenCalledWith('agreement-id', {
+      serviceCatalogItemId: 'pool-service-id',
+      quantity: '1',
+    });
+    expect(activateAgreementMock).toHaveBeenCalledWith('agreement-id');
+    expect(await screen.findByText('PROP-01 — Villa des Oliviers')).toBeInTheDocument();
+    expect(screen.getByText('Jardinage · JARDINAGE')).toBeInTheDocument();
+    expect(screen.getByText('Piscine · PISCINE')).toBeInTheDocument();
   });
 
   it('redirects non-managers to the standard dashboard', () => {

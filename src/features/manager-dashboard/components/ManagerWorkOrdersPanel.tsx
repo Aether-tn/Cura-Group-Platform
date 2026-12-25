@@ -1,15 +1,24 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, Plus, X } from 'lucide-react';
-import { assetsApi } from '@/services/assets.api';
-import { propertiesApi } from '@/services/properties.api';
-import { serviceAgreementsApi } from '@/services/serviceAgreements.api';
 import {
   type WorkOrder,
   type WorkOrderStatus,
   type WorkOrderTask,
   workOrdersApi,
 } from '@/services/workOrders.api';
+import {
+  PlusIcon,
+  CloseIcon,
+  CalendarIcon,
+  ListIcon,
+  TeamIcon,
+  EquipmentIcon,
+  TimeIcon,
+  DocumentIcon,
+} from '@/components/ui/icons';
+import { assetsApi } from '@/services/assets.api';
+import { propertiesApi } from '@/services/properties.api';
+import { serviceAgreementsApi } from '@/services/serviceAgreements.api';
 import { usersApi } from '@/services/users.api';
 import { useAuthStore } from '@/app/store';
 import { ApiError } from '@/lib/http';
@@ -19,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
+import ManagerWorkOrderIssuesSection from './ManagerWorkOrderIssuesSection';
 
 const STATUS_LABELS: Record<WorkOrderStatus, string> = {
   DRAFT: 'Brouillon',
@@ -29,29 +39,45 @@ const STATUS_LABELS: Record<WorkOrderStatus, string> = {
 };
 
 const STATUS_CLASS: Record<WorkOrderStatus, string> = {
-  DRAFT: 'bg-[#fff3df] text-[#9b6200]',
-  OPEN: 'bg-[#eaf3ff] text-[#176bc3]',
+  DRAFT: 'bg-[#fbf2df] text-[#84692f]',
+  OPEN: 'bg-[#d4e5f9] text-[#1d64bc]',
   IN_PROGRESS: 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]',
-  COMPLETED: 'bg-[#f0f0f0] text-[#286744]',
-  CANCELLED: 'bg-[#f1f2f2] text-[#68737a]',
+  COMPLETED: 'bg-[#e4f3e8] text-[#1e8e3e]',
+  CANCELLED: 'bg-[#e3e2dc] text-[#5f6b66]',
+};
+
+const STATUS_DOT: Record<WorkOrderStatus, string> = {
+  DRAFT: 'bg-[#e9b44c]',
+  OPEN: 'bg-[#1f70db]',
+  IN_PROGRESS: 'bg-[#111111] dark:bg-[#f4f4f4]',
+  COMPLETED: 'bg-[#1e8e3e]',
+  CANCELLED: 'bg-[#5f6b66]',
 };
 
 const emptyStateClass =
-  'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
-const mutedClass = 'm-0 text-[10px] text-[#737373] dark:text-[#a3a3a3]';
-const errorClass = 'my-2 text-[11px] text-[#b42318]';
+  'm-0 rounded-[14px] border border-dashed border-[#e5e5e5] bg-[#fafafa] px-4 py-6 text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:bg-[#141414] dark:text-[#a3a3a3]';
+const mutedClass = 'm-0 text-[12px] leading-5 text-[#737373] dark:text-[#a3a3a3]';
+const errorClass = 'm-0 text-[12px] leading-5 text-[#dc2626]';
 const fieldClass =
-  'grid gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4] [&_small]:font-normal';
-const sectionClass = 'grid gap-2.5 border-b border-[#e5e5e5] pb-3.5 dark:border-[#2e2e2e]';
+  'grid gap-1.5 text-[11px] font-bold tracking-[0.01em] text-[#171717] dark:text-[#f4f4f4] [&_small]:font-normal [&_small]:leading-5 [&_small]:text-[#737373] dark:[&_small]:text-[#a3a3a3]';
+const sectionClass =
+  'manager-work-orders__section grid gap-3 rounded-[16px] border border-[#ececec] bg-white p-4 shadow-[0_1px_2px_rgb(17_17_17_/_4%)] dark:border-[#2e2e2e] dark:bg-[#1a1a1a]';
 const dialogClass =
-  'relative grid w-[min(100%,560px)] max-h-[min(780px,calc(100dvh-40px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden shadow-[0_24px_80px_rgb(0_0_0_/_28%)] max-[760px]:max-h-[calc(100dvh-24px)]';
-const overlayClass = 'fixed inset-0 z-40 grid place-items-center p-5 max-[760px]:p-3';
-const backdropClass = 'absolute inset-0 border-0 bg-[rgb(17_17_17_/_58%)] backdrop-blur-[4px]';
+  'relative grid w-[min(100%,720px)] max-h-[min(880px,calc(100dvh-32px))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[20px] shadow-[0_28px_80px_rgb(0_0_0_/_28%)] max-[760px]:max-h-[calc(100dvh-16px)] max-[760px]:rounded-[16px]';
+const manageDialogClass = `${dialogClass} grid-rows-[auto_minmax(0,1fr)_auto]`;
+const overlayClass = 'fixed inset-0 z-40 grid place-items-center p-4 max-[760px]:p-2';
+const backdropClass = 'absolute inset-0 border-0 bg-[rgb(17_17_17_/_52%)] backdrop-blur-[6px]';
 const eyebrowClass =
-  'mb-1 block text-[10px] font-[750] tracking-[0.12em] text-[#111111] uppercase dark:text-[#f4f4f4]';
+  'm-0 text-[10px] font-[750] tracking-[0.14em] text-[#737373] uppercase dark:text-[#a3a3a3]';
+const dialogHeaderClass =
+  'flex items-start justify-between gap-4 border-b border-[#ececec] bg-white px-5 py-4 dark:border-[#2e2e2e] dark:bg-[#1a1a1a] max-[760px]:px-4';
+const dialogBodyClass =
+  'grid content-start gap-3 overflow-y-auto bg-[#f6f6f4] px-4 py-4 dark:bg-[#121212] max-[760px]:px-3';
 const footerClass =
-  'flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] bg-white px-[22px] pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))] dark:border-[#2e2e2e] dark:bg-[#1a1a1a] max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:px-[17px] max-[760px]:pt-[11px] max-[760px]:pb-[max(11px,env(safe-area-inset-bottom))]';
-const inlineFormClass = 'grid grid-cols-2 items-end gap-2.5 max-[760px]:grid-cols-1';
+  'flex flex-wrap items-center justify-between gap-3 border-t border-[#ececec] bg-white px-5 py-3.5 dark:border-[#2e2e2e] dark:bg-[#1a1a1a] max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:px-4 max-[760px]:pb-[max(12px,env(safe-area-inset-bottom))]';
+const inlineFormClass = 'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 max-[760px]:grid-cols-1';
+const choiceRowClass =
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] border px-3 py-2.5 text-[12px] font-medium transition-colors';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof Error) return error.message;
@@ -109,8 +135,9 @@ export default function ManagerWorkOrdersPanel({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
-  const [workerId, setWorkerId] = useState('');
+  const [workerIds, setWorkerIds] = useState<string[]>([]);
   const [taskId, setTaskId] = useState('');
+  const [assetPickerOpen, setAssetPickerOpen] = useState(false);
   const [schedule, setSchedule] = useState(getDefaultSchedule);
   const [taskSchedules, setTaskSchedules] = useState<
     Record<string, { startAt: string; endAt: string }>
@@ -180,6 +207,11 @@ export default function ManagerWorkOrdersPanel({
   const assetsQuery = useQuery({
     queryKey: [...orderQueryKey, selectedOrder?.id, 'assets'],
     queryFn: () => workOrdersApi.listAssets(selectedOrder!.id),
+    enabled: Boolean(selectedOrder),
+  });
+  const issuesQuery = useQuery({
+    queryKey: [...orderQueryKey, selectedOrder?.id, 'issues'],
+    queryFn: () => workOrdersApi.listIssues(selectedOrder!.id),
     enabled: Boolean(selectedOrder),
   });
   const availableAssetsQuery = useQuery({
@@ -281,6 +313,60 @@ export default function ManagerWorkOrdersPanel({
       });
     },
   });
+  const createIssueMutation = useMutation({
+    mutationFn: (input: {
+      title: string;
+      description: string;
+      taskId: string;
+      severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    }) =>
+      workOrdersApi.createIssue(selectedOrder!.id, {
+        title: input.title,
+        ...(input.description ? { description: input.description } : {}),
+        ...(input.taskId ? { taskId: input.taskId } : {}),
+        severity: input.severity,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'issues'],
+      });
+    },
+  });
+  const updateIssueMutation = useMutation({
+    mutationFn: ({
+      issueId,
+      input,
+    }: {
+      issueId: string;
+      input: {
+        title: string;
+        description: string;
+        taskId: string;
+        status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+        severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+      };
+    }) =>
+      workOrdersApi.updateIssue(selectedOrder!.id, issueId, {
+        title: input.title,
+        description: input.description || null,
+        taskId: input.taskId || null,
+        status: input.status,
+        severity: input.severity,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'issues'],
+      });
+    },
+  });
+  const deleteIssueMutation = useMutation({
+    mutationFn: (issueId: string) => workOrdersApi.deleteIssue(selectedOrder!.id, issueId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'issues'],
+      });
+    },
+  });
   const replaceAssetsMutation = useMutation({
     mutationFn: () => workOrdersApi.replaceAssets(selectedOrder!.id, selectedAssetIds),
     onSuccess: async () => {
@@ -308,14 +394,22 @@ export default function ManagerWorkOrdersPanel({
     },
   });
   const assignmentMutation = useMutation({
-    mutationFn: () =>
-      workOrdersApi.assignWorker(selectedOrder!.id, {
-        workerId,
-        ...(taskId ? { taskId } : {}),
-      }),
+    mutationFn: async () => {
+      for (const workerId of workerIds) {
+        await workOrdersApi.assignWorker(selectedOrder!.id, {
+          workerId,
+          ...(taskId ? { taskId } : {}),
+        });
+      }
+    },
     onSuccess: async () => {
-      setWorkerId('');
+      setWorkerIds([]);
       setTaskId('');
+      await queryClient.invalidateQueries({
+        queryKey: [...orderQueryKey, selectedOrder?.id, 'assignments'],
+      });
+    },
+    onError: async () => {
       await queryClient.invalidateQueries({
         queryKey: [...orderQueryKey, selectedOrder?.id, 'assignments'],
       });
@@ -390,26 +484,38 @@ export default function ManagerWorkOrdersPanel({
       ? order.status === 'COMPLETED' || order.status === 'CANCELLED'
       : order.status !== 'COMPLETED' && order.status !== 'CANCELLED'
   );
+  const visibleOrderIds = new Set(orders.map((order) => order.id));
+  const scheduleEntries = (scheduleQuery.data ?? []).filter((entry) =>
+    visibleOrderIds.has(entry.workOrderId)
+  );
   const properties = propertiesQuery.data?.data ?? [];
   const workers = workersQuery.data?.data ?? [];
   const agreementServiceCodes = new Set(
     (agreementServicesQuery.data ?? []).map((service) => service.serviceCode.toLocaleUpperCase())
   );
   const isServiceScoped = Boolean(currentServiceAgreementId);
-  const eligibleWorkers = isServiceScoped
-    ? workers.filter((worker) =>
-        worker.services?.some(
-          (service) =>
-            service.isActive && agreementServiceCodes.has(service.code.toLocaleUpperCase())
-        )
-      )
-    : [];
   const agreementsForProperty = (propertyId: string) =>
     (serviceAgreementsQuery.data ?? []).filter(({ properties: agreementProperties }) =>
       agreementProperties.some((agreementProperty) => agreementProperty.propertyId === propertyId)
     );
   const tasks = tasksQuery.data?.data ?? [];
+  const issues = issuesQuery.data ?? [];
   const assignments = assignmentsQuery.data ?? [];
+  const assignedWorkerIds = new Set(
+    assignments
+      .filter((assignment) => (taskId ? assignment.taskId === taskId : assignment.taskId === null))
+      .map((assignment) => assignment.workerId)
+  );
+  const eligibleWorkers = workers.filter((worker) => {
+    if (assignedWorkerIds.has(worker.id)) return false;
+    if (!isServiceScoped) return true;
+    if (!agreementServicesQuery.isSuccess) return false;
+    return Boolean(
+      worker.services?.some(
+        (service) => service.isActive && agreementServiceCodes.has(service.code.toLocaleUpperCase())
+      )
+    );
+  });
   const currentOrder = orderDetailsQuery.data ?? selectedOrder;
   const assets = assetsQuery.data ?? [];
   const selectedAssetIds =
@@ -444,7 +550,7 @@ export default function ManagerWorkOrdersPanel({
               type="button"
               onClick={() => onCreateOpenChange(true)}
             >
-              <Plus size={16} aria-hidden="true" />
+              <PlusIcon size={16} aria-hidden="true" />
               Créer un ordre
             </Button>
           )}
@@ -467,13 +573,13 @@ export default function ManagerWorkOrdersPanel({
         ) : (
           <div className="grid gap-[9px]">
             {orders.map((order) => (
-              <Card as="article" className="flex min-w-0 flex-wrap items-center gap-3 px-3 py-[11px]" key={order.id}>
-                <span className="h-[9px] w-[9px] shrink-0 rounded-full" aria-hidden="true" />
+              <Card as="article" className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-3.5" key={order.id}>
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT[order.status]}`} aria-hidden="true" />
                 <span className="grid min-w-0 flex-1 gap-1 max-[760px]:basis-[calc(100%-32px)]">
-                  <strong className="overflow-hidden text-xs text-ellipsis whitespace-nowrap">
+                  <strong className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap">
                     {order.title}
                   </strong>
-                  <small className="text-[10px] text-[#737373] dark:text-[#a3a3a3]">
+                  <small className="text-[11px] text-[#737373] dark:text-[#a3a3a3]">
                     {order.workOrderNumber} ·{' '}
                     {propertyById.get(order.propertyId)?.name ??
                       `Bien ${order.propertyId.slice(0, 8)}`}{' '}
@@ -481,7 +587,7 @@ export default function ManagerWorkOrdersPanel({
                   </small>
                 </span>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-[5px] text-[10px] font-bold ${STATUS_CLASS[order.status]} max-[760px]:ml-5`}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${STATUS_CLASS[order.status]} max-[760px]:ml-5`}
                 >
                   {STATUS_LABELS[order.status]}
                 </span>
@@ -491,6 +597,9 @@ export default function ManagerWorkOrdersPanel({
                     type="button"
                     onClick={() => {
                       setSelectedOrder(order);
+                      setWorkerIds([]);
+                      setTaskId('');
+                      setAssetPickerOpen(false);
                       setSchedule(
                         order.scheduledStartAt && order.scheduledEndAt
                           ? {
@@ -560,25 +669,34 @@ export default function ManagerWorkOrdersPanel({
 
         <div className="mt-[21px] grid gap-[9px] border-t border-[#e5e5e5] pt-[17px] dark:border-[#2e2e2e]">
           <div className="flex items-center gap-2 text-[#111111] dark:text-[#f4f4f4]">
-            <CalendarDays size={17} aria-hidden="true" />
+            <CalendarIcon size={17} aria-hidden="true" />
             <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
               Planning des 7 prochains jours
             </h3>
           </div>
-          {scheduleQuery.isPending ? (
+          {scheduleQuery.isPending || ordersQuery.isPending ? (
             <p className={mutedClass}>Chargement du planning…</p>
-          ) : !scheduleQuery.data?.length ? (
-            <p className={mutedClass}>Aucune intervention planifiée cette semaine.</p>
+          ) : scheduleEntries.length === 0 ? (
+            <p className={mutedClass}>
+              {viewMode === 'archived'
+                ? 'Aucune intervention archivée planifiée cette semaine.'
+                : 'Aucune intervention planifiée cette semaine.'}
+            </p>
           ) : (
-            scheduleQuery.data.slice(0, 5).map((entry) => (
+            scheduleEntries.slice(0, 5).map((entry) => (
               <div
                 className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-b border-[#e5e5e5] py-[9px] text-[11px] dark:border-[#2e2e2e]"
                 key={entry.id}
               >
                 <strong className="overflow-hidden text-ellipsis whitespace-nowrap">
-                  {entry.taskTitle ?? entry.workOrderTitle}
+                  {entry.workOrderTitle}
                 </strong>
                 <span className="text-[#737373] dark:text-[#a3a3a3]">{entry.workOrderNumber}</span>
+                {entry.taskTitle && (
+                  <small className="col-span-full text-[#737373] dark:text-[#a3a3a3]">
+                    {entry.taskTitle}
+                  </small>
+                )}
                 <time
                   className="col-span-full text-[#737373] dark:text-[#a3a3a3]"
                   dateTime={entry.startAt}
@@ -607,10 +725,10 @@ export default function ManagerWorkOrdersPanel({
             aria-modal="true"
             aria-labelledby="create-work-order-title"
           >
-            <header className="flex items-center justify-between gap-4 px-[22px] pt-5 pb-2.5 max-[760px]:px-[17px] max-[760px]:pt-[17px] max-[760px]:pb-[9px]">
-              <div>
+            <header className={dialogHeaderClass}>
+              <div className="grid gap-1">
                 <span className={eyebrowClass}>Nouvelle intervention</span>
-                <h2 id="create-work-order-title" className="m-0 text-[21px] tracking-[-0.035em]">
+                <h2 id="create-work-order-title" className="m-0 text-[22px] tracking-[-0.04em]">
                   Créer un ordre de travail
                 </h2>
               </div>
@@ -620,11 +738,11 @@ export default function ManagerWorkOrdersPanel({
                 aria-label="Fermer"
                 onClick={() => onCreateOpenChange(false)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <form
-              className="grid content-start gap-3.5 overflow-y-auto px-[22px] py-[18px] max-[760px]:gap-[11px] max-[760px]:px-[17px] max-[760px]:py-3.5"
+              className="grid content-start gap-4 overflow-y-auto bg-[#f6f6f4] px-5 py-5 dark:bg-[#121212] max-[760px]:px-4"
               onSubmit={submitCreate}
             >
               <FormField className={fieldClass} label="Bien immobilier">
@@ -677,8 +795,17 @@ export default function ManagerWorkOrdersPanel({
                   ))}
                 </Select>
                 <small>
-                  Le contrat détermine quels travailleurs spécialisés pourront être affectés.
+                  Le contrat est facultatif. Sans contrat, tous les travailleurs actifs peuvent être
+                  affectés. Avec un contrat, seuls les travailleurs de ses spécialités apparaissent.
                 </small>
+                {propertyId &&
+                  !serviceAgreementsQuery.isPending &&
+                  !serviceAgreementsQuery.error &&
+                  agreementsForProperty(propertyId).length === 0 && (
+                    <small>
+                      Aucun contrat actif n’est lié à ce bien. Vous pouvez continuer sans contrat.
+                    </small>
+                  )}
                 {serviceAgreementsQuery.error && (
                   <small className={errorClass}>
                     {getErrorMessage(serviceAgreementsQuery.error)}
@@ -711,7 +838,7 @@ export default function ManagerWorkOrdersPanel({
                   {getErrorMessage(createMutation.error)}
                 </p>
               )}
-              <footer className={`${footerClass} -mx-[22px] -mb-[18px]`}>
+              <footer className={`${footerClass} -mx-5 -mb-5 max-[760px]:-mx-4`}>
                 <Button
                   variant="secondary"
                   type="button"
@@ -747,15 +874,24 @@ export default function ManagerWorkOrdersPanel({
           />
           <Card
             as="section"
-            className={dialogClass}
+            className={manageDialogClass}
             role="dialog"
             aria-modal="true"
             aria-labelledby="manage-work-order-title"
           >
-            <header className="flex items-center justify-between gap-4 px-[22px] pt-5 pb-2.5 max-[760px]:px-[17px] max-[760px]:pt-[17px] max-[760px]:pb-[9px]">
-              <div>
-                <span className={eyebrowClass}>{currentOrder?.workOrderNumber}</span>
-                <h2 id="manage-work-order-title" className="m-0 text-[21px] tracking-[-0.035em]">
+            <header className={dialogHeaderClass}>
+              <div className="grid min-w-0 gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={eyebrowClass}>{currentOrder?.workOrderNumber}</span>
+                  {currentOrder && (
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${STATUS_CLASS[currentOrder.status]}`}
+                    >
+                      {STATUS_LABELS[currentOrder.status]}
+                    </span>
+                  )}
+                </div>
+                <h2 id="manage-work-order-title" className="m-0 truncate text-[22px] tracking-[-0.04em]">
                   {currentOrder?.title}
                 </h2>
               </div>
@@ -769,10 +905,10 @@ export default function ManagerWorkOrdersPanel({
                   setEditingTaskId('');
                 }}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
-            <div className="grid content-start gap-3.5 overflow-y-auto px-[22px] py-[18px] max-[760px]:gap-[11px] max-[760px]:px-[17px] max-[760px]:py-3.5">
+            <div className={dialogBodyClass}>
               {orderDetailsQuery.isPending ? (
                 <p className={mutedClass} role="status">
                   Chargement de l’ordre…
@@ -782,16 +918,20 @@ export default function ManagerWorkOrdersPanel({
                   {getErrorMessage(orderDetailsQuery.error)}
                 </p>
               ) : (
-                <div className={`manager-work-orders__section ${sectionClass}`}>
+                <div className={sectionClass}>
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+                    <h3 className="m-0 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[#171717] dark:text-[#f4f4f4]">
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4f4f2] dark:bg-[#2a2a2a]">
+                        <DocumentIcon size={16} aria-hidden="true" />
+                      </span>
                       Informations de l’ordre
                     </h3>
                     {currentOrder?.status === 'DRAFT' && (
                       <Button
-                        variant="secondary" size="sm"
+                        variant="secondary"
+                        size="sm"
                         type="button"
-                        onClick={() => setEditingOrder(true)}
+                        onClick={() => setEditingOrder((current) => !current)}
                       >
                         {editingOrder ? 'Annuler' : 'Modifier'}
                       </Button>
@@ -842,8 +982,18 @@ export default function ManagerWorkOrdersPanel({
                           )}
                         </Select>
                         <small>
-                          Le contrat associé filtre les travailleurs selon leurs services actifs.
+                          Le contrat est facultatif. Il filtre les travailleurs selon leurs services
+                          actifs.
                         </small>
+                        {currentOrder &&
+                          !serviceAgreementsQuery.isPending &&
+                          !serviceAgreementsQuery.error &&
+                          agreementsForProperty(currentOrder.propertyId).length === 0 && (
+                            <small>
+                              Aucun contrat actif n’est lié à ce bien. L’affectation reste possible
+                              sans contrat.
+                            </small>
+                          )}
                         {serviceAgreementsQuery.error && (
                           <small className={errorClass}>
                             {getErrorMessage(serviceAgreementsQuery.error)}
@@ -859,7 +1009,7 @@ export default function ManagerWorkOrdersPanel({
                       </Button>
                     </form>
                   ) : (
-                    <p className={mutedClass}>
+                    <p className="m-0 rounded-[12px] bg-[#f7f7f5] px-3 py-2.5 text-[13px] leading-6 text-[#3f3f3f] dark:bg-[#141414] dark:text-[#d4d4d4]">
                       {currentOrder?.description || 'Aucune description.'}
                     </p>
                   )}
@@ -871,15 +1021,20 @@ export default function ManagerWorkOrdersPanel({
                 </div>
               )}
 
-              <div className={`manager-work-orders__section ${sectionClass}`}>
-                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">Tâches</h3>
+              <div className={sectionClass}>
+                <h3 className="m-0 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[#171717] dark:text-[#f4f4f4]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4f4f2] dark:bg-[#2a2a2a]">
+                    <ListIcon size={16} aria-hidden="true" />
+                  </span>
+                  Tâches
+                </h3>
                 {tasksQuery.isPending ? (
                   <p className={mutedClass}>Chargement des tâches…</p>
                 ) : tasks.length ? (
-                  <ul className="m-0 grid list-none gap-[7px] p-0">
+                  <ul className="m-0 grid list-none gap-2 p-0">
                     {tasks.map((task) => (
                       <li
-                        className="flex flex-col justify-between gap-2.5 text-[11px]"
+                        className="grid gap-2.5 rounded-[12px] border border-[#ececec] bg-[#fafafa] p-3 text-[12px] dark:border-[#2e2e2e] dark:bg-[#141414]"
                         key={task.id}
                       >
                         {editingTaskId === task.id ? (
@@ -1047,7 +1202,7 @@ export default function ManagerWorkOrdersPanel({
                     ))}
                   </ul>
                 ) : (
-                  <p className={mutedClass}>Aucune tâche ajoutée.</p>
+                  <p className={emptyStateClass}>Aucune tâche ajoutée.</p>
                 )}
                 {tasksQuery.error && (
                   <p className={errorClass} role="alert">
@@ -1093,14 +1248,50 @@ export default function ManagerWorkOrdersPanel({
                 )}
               </div>
 
-              <div className={`manager-work-orders__section ${sectionClass}`}>
-                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+              <ManagerWorkOrderIssuesSection
+                issues={issues}
+                tasks={tasks}
+                loading={issuesQuery.isPending}
+                errorMessage={issuesQuery.error ? getErrorMessage(issuesQuery.error) : null}
+                canMutate={
+                  currentOrder?.status !== 'COMPLETED' && currentOrder?.status !== 'CANCELLED'
+                }
+                busy={
+                  createIssueMutation.isPending ||
+                  updateIssueMutation.isPending ||
+                  deleteIssueMutation.isPending
+                }
+                actionError={
+                  createIssueMutation.error || updateIssueMutation.error || deleteIssueMutation.error
+                    ? getErrorMessage(
+                        createIssueMutation.error ??
+                          updateIssueMutation.error ??
+                          deleteIssueMutation.error
+                      )
+                    : null
+                }
+                onCreate={async (input) => {
+                  await createIssueMutation.mutateAsync(input);
+                }}
+                onUpdate={async (issueId, input) => {
+                  await updateIssueMutation.mutateAsync({ issueId, input });
+                }}
+                onDelete={async (issueId) => {
+                  await deleteIssueMutation.mutateAsync(issueId);
+                }}
+              />
+
+              <div className={sectionClass}>
+                <h3 className="m-0 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[#171717] dark:text-[#f4f4f4]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4f4f2] dark:bg-[#2a2a2a]">
+                    <TeamIcon size={16} aria-hidden="true" />
+                  </span>
                   Équipe affectée
                 </h3>
                 {currentOrder?.status === 'DRAFT' && !currentServiceAgreementId && (
                   <p className={mutedClass} role="status">
-                    Associez un contrat de service à cet ordre pour limiter l’affectation aux
-                    travailleurs spécialisés. Modifiez l’ordre ci-dessus pour choisir le contrat.
+                    Aucun contrat n’est associé. Tous les travailleurs actifs peuvent être affectés.
+                    Plusieurs travailleurs peuvent être choisis.
                   </p>
                 )}
                 {currentServiceAgreementId && agreementServicesQuery.isPending && (
@@ -1116,21 +1307,21 @@ export default function ManagerWorkOrdersPanel({
                 {assignmentsQuery.isPending ? (
                   <p className={mutedClass}>Chargement des affectations…</p>
                 ) : assignments.length ? (
-                  <ul className="m-0 grid list-none gap-[7px] p-0">
+                  <ul className="m-0 grid list-none gap-2 p-0">
                     {assignments.map((assignment) => (
                       <li
-                        className="flex flex-col justify-between gap-2.5 text-[11px]"
+                        className="flex items-center justify-between gap-3 rounded-[12px] border border-[#ececec] bg-[#fafafa] px-3 py-2.5 text-[12px] dark:border-[#2e2e2e] dark:bg-[#141414]"
                         key={assignment.id}
                       >
-                        <span>{assignment.worker.email}</span>
-                        <small className="text-[#737373] dark:text-[#a3a3a3]">
+                        <span className="font-medium">{assignment.worker.email}</span>
+                        <small className="text-[11px] text-[#737373] dark:text-[#a3a3a3]">
                           {assignment.task?.title ?? 'Ordre complet'}
                         </small>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className={mutedClass}>Aucun travailleur affecté.</p>
+                  <p className={emptyStateClass}>Aucun travailleur affecté.</p>
                 )}
                 {assignmentsQuery.error && (
                   <p className={errorClass} role="alert">
@@ -1138,50 +1329,14 @@ export default function ManagerWorkOrdersPanel({
                   </p>
                 )}
                 {currentOrder?.status === 'DRAFT' && (
-                  <form className={inlineFormClass} onSubmit={submitAssignment}>
-                    <FormField className={fieldClass} label="Travailleur">
-                      <Select
-                        
-                        required
-                        value={workerId}
-                        onChange={(event) => setWorkerId(event.target.value)}
-                        disabled={workersQuery.isPending}
-                      >
-                        <option value="">
-                          {workersQuery.isPending
-                            ? 'Chargement des travailleurs…'
-                            : 'Sélectionner un travailleur'}
-                        </option>
-                        {eligibleWorkers.map((worker) => (
-                          <option key={worker.id} value={worker.id}>
-                            {worker.email} ·{' '}
-                            {worker.services
-                              ?.filter(
-                                (service) =>
-                                  service.isActive &&
-                                  agreementServiceCodes.has(service.code.toLocaleUpperCase())
-                              )
-                              .map((service) => service.name)
-                              .join(', ')}
-                          </option>
-                        ))}
-                      </Select>
-                      {workersQuery.error && (
-                        <small className={errorClass}>{getErrorMessage(workersQuery.error)}</small>
-                      )}
-                      {currentServiceAgreementId &&
-                        agreementServicesQuery.isSuccess &&
-                        eligibleWorkers.length === 0 && (
-                          <small className={errorClass}>
-                            Aucun travailleur actif ne possède les services de ce contrat.
-                          </small>
-                        )}
-                    </FormField>
+                  <form className="grid gap-2.5" onSubmit={submitAssignment}>
                     <FormField className={fieldClass} label="Tâche (facultative)">
                       <Select
-                        
                         value={taskId}
-                        onChange={(event) => setTaskId(event.target.value)}
+                        onChange={(event) => {
+                          setTaskId(event.target.value);
+                          setWorkerIds([]);
+                        }}
                       >
                         <option value="">Ordre complet</option>
                         {tasks.map((task) => (
@@ -1191,18 +1346,89 @@ export default function ManagerWorkOrdersPanel({
                         ))}
                       </Select>
                     </FormField>
+                    <fieldset className="m-0 grid gap-2 border-0 p-0">
+                      <legend className="mb-1 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4]">
+                        Travailleurs
+                      </legend>
+                      {workersQuery.isPending ? (
+                        <p className={mutedClass}>Chargement des travailleurs…</p>
+                      ) : eligibleWorkers.length ? (
+                        <div className="grid gap-2">
+                          {eligibleWorkers.map((worker) => {
+                            const serviceNames = (worker.services ?? [])
+                              .filter(
+                                (service) =>
+                                  service.isActive &&
+                                  (!isServiceScoped ||
+                                    agreementServiceCodes.has(service.code.toLocaleUpperCase()))
+                              )
+                              .map((service) => service.name)
+                              .join(', ');
+                            const selected = workerIds.includes(worker.id);
+                            return (
+                              <label
+                                className={`${choiceRowClass} ${
+                                  selected
+                                    ? 'border-[#111111] bg-[#f7f7f5] dark:border-[#f4f4f4] dark:bg-[#242424]'
+                                    : 'border-[#ececec] bg-[#fafafa] hover:border-[#d4d4d4] dark:border-[#2e2e2e] dark:bg-[#141414]'
+                                }`}
+                                key={worker.id}
+                              >
+                                <Input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={(event) =>
+                                    setWorkerIds((current) =>
+                                      event.target.checked
+                                        ? [...current, worker.id]
+                                        : current.filter((id) => id !== worker.id)
+                                    )
+                                  }
+                                />
+                                <span className="grid min-w-0 gap-0.5">
+                                  <span className="truncate">{worker.email}</span>
+                                  {serviceNames && (
+                                    <small className="text-[11px] font-normal text-[#737373] dark:text-[#a3a3a3]">
+                                      {serviceNames}
+                                    </small>
+                                  )}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className={emptyStateClass}>Aucun travailleur disponible pour cette cible.</p>
+                      )}
+                      {workersQuery.error && (
+                        <small className={errorClass}>{getErrorMessage(workersQuery.error)}</small>
+                      )}
+                      {isServiceScoped &&
+                        agreementServicesQuery.isSuccess &&
+                        eligibleWorkers.length === 0 && (
+                          <small className={errorClass}>
+                            Aucun travailleur actif ne possède les services de ce contrat.
+                          </small>
+                        )}
+                    </fieldset>
                     <Button
-                      variant="primary" size="sm" className="max-[760px]:w-full"
+                      variant="primary"
+                      size="sm"
+                      className="max-[760px]:w-full"
                       type="submit"
                       disabled={
                         assignmentMutation.isPending ||
-                        !currentServiceAgreementId ||
-                        agreementServicesQuery.isPending ||
-                        agreementServicesQuery.isError ||
-                        eligibleWorkers.length === 0
+                        workerIds.length === 0 ||
+                        workersQuery.isPending ||
+                        (isServiceScoped &&
+                          (agreementServicesQuery.isPending || agreementServicesQuery.isError))
                       }
                     >
-                      {assignmentMutation.isPending ? 'Affectation…' : 'Affecter'}
+                      {assignmentMutation.isPending
+                        ? 'Affectation…'
+                        : workerIds.length > 1
+                          ? `Affecter ${workerIds.length} travailleurs`
+                          : 'Affecter'}
                     </Button>
                   </form>
                 )}
@@ -1213,8 +1439,11 @@ export default function ManagerWorkOrdersPanel({
                 )}
               </div>
 
-              <div className={`manager-work-orders__section ${sectionClass}`}>
-                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+              <div className={sectionClass}>
+                <h3 className="m-0 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[#171717] dark:text-[#f4f4f4]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4f4f2] dark:bg-[#2a2a2a]">
+                    <EquipmentIcon size={16} aria-hidden="true" />
+                  </span>
                   Équipements associés
                 </h3>
                 {assetsQuery.isPending ? (
@@ -1242,7 +1471,7 @@ export default function ManagerWorkOrdersPanel({
                     ))}
                   </ul>
                 ) : (
-                  <p className={mutedClass}>Aucun équipement associé.</p>
+                  <p className={emptyStateClass}>Aucun équipement associé.</p>
                 )}
                 {currentOrder?.status === 'DRAFT' && (
                   <form className="grid gap-2.5" onSubmit={submitAssetReplacement}>
@@ -1270,11 +1499,18 @@ export default function ManagerWorkOrdersPanel({
                     ) : availableAssets.length === 0 ? (
                       <p className={mutedClass}>Aucun équipement actif disponible pour ce bien.</p>
                     ) : (
-                      <details className="group grid gap-[9px]">
-                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-[9px] border border-[#e5e5e5] bg-white px-3 text-[11px] font-bold text-[#171717] after:text-lg after:text-[#111111] after:content-['+'] group-open:after:content-['−'] dark:border-[#2e2e2e] dark:bg-[#1a1a1a] dark:text-[#f4f4f4] dark:after:text-[#f4f4f4] [&::-webkit-details-marker]:hidden">
+                      <div className="grid gap-2.5">
+                        <Button
+                          variant="secondary"
+                          type="button"
+                          className="w-full justify-between"
+                          aria-expanded={assetPickerOpen}
+                          onClick={() => setAssetPickerOpen((open) => !open)}
+                        >
                           Choisir les équipements ({selectedAssetIds.length})
-                        </summary>
-                        <Card as="div" className="grid gap-[9px] p-2.5">
+                        </Button>
+                        {assetPickerOpen && (
+                        <Card as="div" className="grid gap-[9px] p-3">
                           <FormField className={fieldClass} label="Rechercher par nom ou référence">
                             <Input
                               
@@ -1295,11 +1531,14 @@ export default function ManagerWorkOrdersPanel({
                             ) : (
                               filteredAvailableAssets.map((asset) => (
                                 <label
-                                  className="flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-lg px-[9px] py-[7px] hover:bg-[#f4f4f4] dark:hover:bg-[#2a2a2a]"
+                                  className={`${choiceRowClass} ${
+                                    selectedAssetIds.includes(asset.id)
+                                      ? 'border-[#111111] bg-[#f7f7f5] dark:border-[#f4f4f4] dark:bg-[#242424]'
+                                      : 'border-transparent hover:bg-[#f4f4f4] dark:hover:bg-[#2a2a2a]'
+                                  }`}
                                   key={asset.id}
                                 >
                                   <Input
-                                    className="m-0 h-4 w-4 shrink-0 accent-[#111111] dark:accent-[#f4f4f4]"
                                     type="checkbox"
                                     checked={selectedAssetIds.includes(asset.id)}
                                     onChange={(event) => {
@@ -1329,7 +1568,8 @@ export default function ManagerWorkOrdersPanel({
                             )}
                           </div>
                         </Card>
-                      </details>
+                        )}
+                      </div>
                     )}
                     <Button
                       variant="primary" size="sm" className="max-[760px]:w-full"
@@ -1353,8 +1593,11 @@ export default function ManagerWorkOrdersPanel({
                 )}
               </div>
 
-              <div className={`manager-work-orders__section ${sectionClass}`}>
-                <h3 className="m-0 text-[13px] text-[#171717] dark:text-[#f4f4f4]">
+              <div className={sectionClass}>
+                <h3 className="m-0 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[#171717] dark:text-[#f4f4f4]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f4f4f2] dark:bg-[#2a2a2a]">
+                    <TimeIcon size={16} aria-hidden="true" />
+                  </span>
                   Planification
                 </h3>
                 <p className={mutedClass}>
@@ -1363,7 +1606,10 @@ export default function ManagerWorkOrdersPanel({
                     : 'Aucun horaire défini.'}
                 </p>
                 {currentOrder?.status === 'DRAFT' && (
-                  <form className={inlineFormClass} onSubmit={submitSchedule}>
+                  <form
+                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2.5 max-[760px]:grid-cols-1"
+                    onSubmit={submitSchedule}
+                  >
                     <FormField className={fieldClass} label="Début">
                       <Input
                         
@@ -1388,7 +1634,7 @@ export default function ManagerWorkOrdersPanel({
                       />
                     </FormField>
                     {new Date(schedule.endAt) <= new Date(schedule.startAt) && (
-                      <small className={errorClass}>
+                      <small className={`${errorClass} col-span-full`}>
                         La date de fin doit être postérieure à la date de début.
                       </small>
                     )}
@@ -1411,34 +1657,35 @@ export default function ManagerWorkOrdersPanel({
                 )}
               </div>
 
-              {currentOrder?.status === 'DRAFT' && (
-                <div className="grid justify-items-start gap-2">
-                  <p className={mutedClass}>
-                    Pour ouvrir l’ordre, ajoutez au moins un horaire et un travailleur affecté.
-                  </p>
-                  <Button
-                    variant="primary" size="sm" className="max-[760px]:w-full"
-                    type="button"
-                    disabled={
-                      transitionMutation.isPending ||
-                      !currentOrder.scheduledStartAt ||
-                      !currentOrder.scheduledEndAt ||
-                      assignments.length === 0
-                    }
-                    onClick={() =>
-                      transitionMutation.mutate({ order: currentOrder, action: 'open' })
-                    }
-                  >
-                    {transitionMutation.isPending ? 'Ouverture…' : 'Ouvrir l’ordre'}
-                  </Button>
-                  {transitionMutation.error && (
-                    <p className={errorClass} role="alert">
-                      {getErrorMessage(transitionMutation.error)}
-                    </p>
-                  )}
-                </div>
-              )}
             </div>
+            {currentOrder?.status === 'DRAFT' && (
+              <footer className="grid gap-2 border-t border-[#ececec] bg-white px-5 py-4 dark:border-[#2e2e2e] dark:bg-[#1a1a1a] max-[760px]:px-4">
+                <p className={mutedClass}>
+                  Pour ouvrir l’ordre, ajoutez au moins un horaire et un travailleur affecté.
+                </p>
+                <Button
+                  variant="primary"
+                  className="w-full"
+                  type="button"
+                  disabled={
+                    transitionMutation.isPending ||
+                    !currentOrder.scheduledStartAt ||
+                    !currentOrder.scheduledEndAt ||
+                    assignments.length === 0
+                  }
+                  onClick={() =>
+                    transitionMutation.mutate({ order: currentOrder, action: 'open' })
+                  }
+                >
+                  {transitionMutation.isPending ? 'Ouverture…' : 'Ouvrir l’ordre'}
+                </Button>
+                {transitionMutation.error && (
+                  <p className={errorClass} role="alert">
+                    {getErrorMessage(transitionMutation.error)}
+                  </p>
+                )}
+              </footer>
+            )}
           </Card>
         </div>
       )}

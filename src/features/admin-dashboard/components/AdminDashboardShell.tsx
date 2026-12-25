@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Home, LogOut, Plus, Settings, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { LogoutIcon, PlusIcon, SettingsIcon, SecurityIcon, TeamIcon, HomeIcon } from '@/components/ui/icons';
+import type { UiIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
@@ -33,11 +34,11 @@ export default function AdminDashboardShell({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const navigationItems: Array<{ id: AdminSection; label: string; icon: LucideIcon }> = [
-    { id: 'overview', label: t('identity.dashboard.title'), icon: Home },
-    { id: 'users', label: t('identity.dashboard.admin.access.users'), icon: Users },
-    { id: 'access', label: t('identity.dashboard.admin.access.matrixTitle'), icon: ShieldCheck },
-    { id: 'settings', label: t('identity.dashboard.admin.settings'), icon: Settings },
+  const navigationItems: Array<{ id: AdminSection; label: string; icon: UiIcon }> = [
+    { id: 'overview', label: t('identity.dashboard.title'), icon: HomeIcon },
+    { id: 'users', label: t('identity.dashboard.admin.access.users'), icon: TeamIcon },
+    { id: 'access', label: t('identity.dashboard.admin.access.matrixTitle'), icon: SecurityIcon },
+    { id: 'settings', label: t('identity.dashboard.admin.settings'), icon: SettingsIcon },
   ];
   const sectionTitle =
     navigationItems.find((item) => item.id === activeSection)?.label ??
@@ -96,11 +97,11 @@ export default function AdminDashboardShell({
             </span>
           </div>
           <Button
-            variant="nav" className="text-[#a63e38]"
+            variant="nav" className="text-[#dc2626]"
             type="button"
             onClick={onLogout}
           >
-            <LogOut aria-hidden="true" size={17} />
+            <LogoutIcon aria-hidden="true" size={17} />
             {t('common.logout')}
           </Button>
         </div>
@@ -135,7 +136,7 @@ export default function AdminDashboardShell({
             aria-current={activeSection === 'overview' ? 'page' : undefined}
             onClick={() => onSectionChange('overview')}
           >
-            <Home aria-hidden="true" size={17} />
+            <HomeIcon aria-hidden="true" size={17} />
             <span className="max-w-full overflow-hidden text-[8px] leading-[1.2] text-ellipsis whitespace-nowrap">
               {t('identity.dashboard.admin.home')}
             </span>
@@ -148,7 +149,7 @@ export default function AdminDashboardShell({
             aria-current={activeSection === 'users' ? 'page' : undefined}
             onClick={() => onSectionChange('users')}
           >
-            <Users aria-hidden="true" size={17} />
+            <TeamIcon aria-hidden="true" size={17} />
             <span className="max-w-full overflow-hidden text-[8px] leading-[1.2] text-ellipsis whitespace-nowrap">
               {t('identity.dashboard.admin.access.users')}
             </span>
@@ -161,7 +162,7 @@ export default function AdminDashboardShell({
             aria-label={t('identity.dashboard.admin.openCreateUser')}
             onClick={onCreateUser}
           >
-            <Plus aria-hidden="true" size={21} />
+            <PlusIcon aria-hidden="true" size={21} />
           </Button>
           <Button
             variant="ghost"
@@ -171,7 +172,7 @@ export default function AdminDashboardShell({
             aria-current={activeSection === 'access' ? 'page' : undefined}
             onClick={() => onAccessTabChange('roles')}
           >
-            <ShieldCheck aria-hidden="true" size={17} />
+            <SecurityIcon aria-hidden="true" size={17} />
             <span className="max-w-full overflow-hidden text-[8px] leading-[1.2] text-ellipsis whitespace-nowrap">
               {t('identity.dashboard.admin.access.roles')}
             </span>
@@ -184,7 +185,7 @@ export default function AdminDashboardShell({
             aria-current={activeSection === 'settings' ? 'page' : undefined}
             onClick={() => onSectionChange('settings')}
           >
-            <Settings aria-hidden="true" size={17} />
+            <SettingsIcon aria-hidden="true" size={17} />
             <span className="max-w-full overflow-hidden text-[8px] leading-[1.2] text-ellipsis whitespace-nowrap">
               {t('identity.dashboard.admin.settings')}
             </span>

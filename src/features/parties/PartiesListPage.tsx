@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Eye, Pencil, Plus, RotateCcw, Trash2, UserRound, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   partiesApi,
   type CreatePartyInput,
@@ -10,6 +8,8 @@ import {
   type PartyType,
   type UpdatePartyInput,
 } from '@/services/parties.api';
+import { EyeIcon, EditIcon, PlusIcon, RetryIcon, TrashIcon, UserIcon, CloseIcon, ArchiveIcon } from '@/components/ui/icons';
+import { toast } from 'sonner';
 import { ApiError } from '@/lib/http';
 import PartyDetailsDialog from './components/PartyDetailsDialog';
 import FormField from '@/components/ui/FormField';
@@ -156,7 +156,7 @@ export default function PartiesListPage() {
           variant="primary"
           onClick={() => setEditingParty('create')}
         >
-          <Plus size={16} aria-hidden="true" />
+          <PlusIcon size={16} aria-hidden="true" />
           Ajouter une partie
         </Button>
       </div>
@@ -217,7 +217,7 @@ export default function PartiesListPage() {
           {parties.map((party) => (
             <Card as="article" key={party.id} className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] gap-3 p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
-                <UserRound size={18} aria-hidden="true" />
+                <UserIcon size={18} aria-hidden="true" />
               </span>
               <Button
                 type="button"
@@ -239,7 +239,7 @@ export default function PartiesListPage() {
                   variant="secondary" size="sm"
                   onClick={() => setSelectedParty(party)}
                 >
-                  <Eye size={14} aria-hidden="true" />
+                  <EyeIcon size={14} aria-hidden="true" />
                   Détails
                 </Button>
                 <Button
@@ -247,7 +247,7 @@ export default function PartiesListPage() {
                   variant="secondary" size="sm"
                   onClick={() => setEditingParty(party)}
                 >
-                  <Pencil size={14} aria-hidden="true" />
+                  <EditIcon size={14} aria-hidden="true" />
                   Modifier
                 </Button>
                 {party.status !== 'ACTIVE' && (
@@ -256,7 +256,7 @@ export default function PartiesListPage() {
                     variant="secondary" size="sm"
                     onClick={() => statusMutation.mutate({ party, action: 'activate' })}
                   >
-                    <RotateCcw size={14} aria-hidden="true" />
+                    <RetryIcon size={14} aria-hidden="true" />
                     Réactiver
                   </Button>
                 )}
@@ -274,7 +274,7 @@ export default function PartiesListPage() {
                       variant="secondary" size="sm"
                       onClick={() => statusMutation.mutate({ party, action: 'archive' })}
                     >
-                      <Archive size={14} aria-hidden="true" />
+                      <ArchiveIcon size={14} aria-hidden="true" />
                       Archiver
                     </Button>
                   </>
@@ -288,7 +288,7 @@ export default function PartiesListPage() {
                     }
                   }}
                 >
-                  <Trash2 size={14} aria-hidden="true" />
+                  <TrashIcon size={14} aria-hidden="true" />
                   Supprimer
                 </Button>
               </div>
@@ -334,7 +334,7 @@ export default function PartiesListPage() {
                 variant="icon"
                 onClick={() => setEditingParty(null)}
               >
-                <X size={17} aria-hidden="true" />
+                <CloseIcon size={17} aria-hidden="true" />
               </Button>
             </header>
             <form className="grid gap-3" onSubmit={submitParty}>

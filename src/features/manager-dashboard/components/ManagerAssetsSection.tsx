@@ -1,18 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Archive,
-  Boxes,
-  Check,
-  Eye,
-  MapPin,
-  Pencil,
-  Plus,
-  Search,
-  Settings2,
-  X,
-} from 'lucide-react';
-import {
   assetsApi,
   type Asset,
   type AssetStatus,
@@ -22,6 +10,7 @@ import {
   type UpdateAssetInput,
   type UpdateAssetTypeInput,
 } from '@/services/assets.api';
+import { EquipmentIcon, CheckIcon, EyeIcon, AddressIcon, EditIcon, PlusIcon, SearchIcon, SettingsIcon, CloseIcon, ArchiveIcon } from '@/components/ui/icons';
 import { propertiesApi } from '@/services/properties.api';
 import { ApiError } from '@/lib/http';
 import { useAuthStore } from '@/app/store';
@@ -56,14 +45,14 @@ const ASSET_STATUS_LABELS: Record<AssetStatus, string> = {
 
 const ASSET_STATUS_CLASS: Record<AssetStatus, string> = {
   IN_SERVICE: 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]',
-  UNDER_MAINTENANCE: 'bg-[#fff3df] text-[#9b6200]',
-  OUT_OF_SERVICE: 'bg-[#fcebea] text-[#b42318]',
-  RETIRED: 'bg-[#fcebea] text-[#b42318]',
+  UNDER_MAINTENANCE: 'bg-[#fbf2df] text-[#84692f]',
+  OUT_OF_SERVICE: 'bg-[#fde8e8] text-[#dc2626]',
+  RETIRED: 'bg-[#fde8e8] text-[#dc2626]',
 };
 
 const emptyStateClass =
   'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
-const errorClass = 'm-0 text-[11px] text-[#b42318]';
+const errorClass = 'm-0 text-[11px] text-[#dc2626]';
 const fieldClass = 'grid flex-1 gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4]';
 const actionRowClass =
   'flex min-w-0 flex-wrap items-center gap-1.5 max-[760px]:w-full';
@@ -442,7 +431,7 @@ export default function ManagerAssetsSection() {
           <span className={eyebrowClass}>Inventaire du tenant</span>
           <h2 className="m-0 text-lg tracking-[-0.04em]">Équipements</h2>
         </div>
-        <Boxes size={20} aria-hidden="true" />
+        <EquipmentIcon size={20} aria-hidden="true" />
       </div>
 
       <div
@@ -489,7 +478,7 @@ export default function ManagerAssetsSection() {
                 />
               </FormField>
               <Button variant="secondary" size="sm" type="submit" aria-label="Rechercher">
-                <Search size={16} aria-hidden="true" />
+                <SearchIcon size={16} aria-hidden="true" />
               </Button>
             </form>
             <label className="inline-flex min-h-[38px] items-center gap-[7px] text-[11px] text-[#737373] dark:text-[#a3a3a3]">
@@ -506,7 +495,7 @@ export default function ManagerAssetsSection() {
               Afficher les éléments archivés
             </label>
             <Button variant="primary" className="max-[760px]:w-full" type="button" onClick={openCreateAsset}>
-              <Plus size={16} aria-hidden="true" />
+              <PlusIcon size={16} aria-hidden="true" />
               Ajouter un équipement
             </Button>
           </div>
@@ -576,7 +565,7 @@ export default function ManagerAssetsSection() {
                       onClick={() => assetDetailsMutation.mutate(asset)}
                       disabled={assetDetailsMutation.isPending}
                     >
-                      <Eye size={14} aria-hidden="true" />
+                      <EyeIcon size={14} aria-hidden="true" />
                       Voir
                     </Button>
                     {!asset.archivedAt && (
@@ -586,7 +575,7 @@ export default function ManagerAssetsSection() {
                           type="button"
                           onClick={() => openEditAsset(asset)}
                         >
-                          <Pencil size={14} aria-hidden="true" />
+                          <EditIcon size={14} aria-hidden="true" />
                           Modifier
                         </Button>
                         <Button
@@ -597,7 +586,7 @@ export default function ManagerAssetsSection() {
                             setMoveLocationId(asset.locationId ?? '');
                           }}
                         >
-                          <MapPin size={14} aria-hidden="true" />
+                          <AddressIcon size={14} aria-hidden="true" />
                           Déplacer
                         </Button>
                         <Select
@@ -656,7 +645,7 @@ export default function ManagerAssetsSection() {
                           disabled={archiveAssetMutation.isPending}
                           onClick={() => archiveAsset(asset)}
                         >
-                          <Archive size={14} aria-hidden="true" />
+                          <ArchiveIcon size={14} aria-hidden="true" />
                           Archiver
                         </Button>
                       </>
@@ -710,7 +699,7 @@ export default function ManagerAssetsSection() {
               Afficher les éléments archivés
             </label>
             <Button variant="primary" className="max-[760px]:w-full" type="button" onClick={openCreateType}>
-              <Plus size={16} aria-hidden="true" />
+              <PlusIcon size={16} aria-hidden="true" />
               Créer un type
             </Button>
           </div>
@@ -771,7 +760,7 @@ export default function ManagerAssetsSection() {
                       onClick={() => typeDetailsMutation.mutate(type)}
                       disabled={typeDetailsMutation.isPending}
                     >
-                      <Eye size={14} aria-hidden="true" />
+                      <EyeIcon size={14} aria-hidden="true" />
                       Voir
                     </Button>
                     {!type.archivedAt && type.tenantId === tenantId && (
@@ -781,7 +770,7 @@ export default function ManagerAssetsSection() {
                           type="button"
                           onClick={() => openEditType(type)}
                         >
-                          <Pencil size={14} aria-hidden="true" />
+                          <EditIcon size={14} aria-hidden="true" />
                           Modifier
                         </Button>
                         <Button
@@ -803,7 +792,7 @@ export default function ManagerAssetsSection() {
                           disabled={archiveTypeMutation.isPending}
                           onClick={() => archiveType(type)}
                         >
-                          <Archive size={14} aria-hidden="true" />
+                          <ArchiveIcon size={14} aria-hidden="true" />
                           Archiver
                         </Button>
                       </>
@@ -871,7 +860,7 @@ export default function ManagerAssetsSection() {
                 aria-label="Fermer"
                 onClick={() => setEditingAsset(undefined)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <form className={formClass} onSubmit={submitAsset}>
@@ -1065,7 +1054,7 @@ export default function ManagerAssetsSection() {
                 aria-label="Fermer"
                 onClick={() => setEditingType(undefined)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <form className={formClass} onSubmit={submitType}>
@@ -1219,7 +1208,7 @@ export default function ManagerAssetsSection() {
                         )
                       }
                     >
-                      <X size={15} aria-hidden="true" />
+                      <CloseIcon size={15} aria-hidden="true" />
                     </Button>
                   </div>
                 ))}
@@ -1233,7 +1222,7 @@ export default function ManagerAssetsSection() {
                     ])
                   }
                 >
-                  <Plus size={14} aria-hidden="true" />
+                  <PlusIcon size={14} aria-hidden="true" />
                   Ajouter une propriété
                 </Button>
               </fieldset>
@@ -1301,7 +1290,7 @@ export default function ManagerAssetsSection() {
                 aria-label="Fermer"
                 onClick={() => setMovingAsset(null)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <form
@@ -1389,7 +1378,7 @@ export default function ManagerAssetsSection() {
                 aria-label="Fermer"
                 onClick={() => setSelectedAsset(null)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <dl className="m-0 grid gap-3 overflow-y-auto px-[22px] py-5">
@@ -1452,7 +1441,7 @@ export default function ManagerAssetsSection() {
                 aria-label="Fermer"
                 onClick={() => setSelectedType(null)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <div className="grid content-start gap-4 overflow-y-auto p-5 max-[760px]:p-3.5">
@@ -1479,8 +1468,8 @@ export default function ManagerAssetsSection() {
 
               <Card as="section" className="grid gap-3.5 p-[17px] max-[760px]:p-[13px]" aria-labelledby="type-config-title">
                 <header className="flex items-center gap-[11px]">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]">
-                    <Settings2 size={17} aria-hidden="true" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-[#111111] dark:bg-[#2a2a2a] dark:text-[#f4f4f4]">
+                    <SettingsIcon size={17} aria-hidden="true" />
                   </span>
                   <div>
                     <h3
@@ -1498,11 +1487,11 @@ export default function ManagerAssetsSection() {
                   <div className="grid gap-2">
                     {Object.entries(selectedType.configuration).map(([key, value]) => (
                       <Card as="div" className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 bg-[#fafafa] p-2.5 max-[760px]:grid-cols-[30px_minmax(0,1fr)]" key={key}>
-                        <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]">
+                        <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f0f0f0] text-[#111111] dark:bg-[#2a2a2a] dark:text-[#f4f4f4]">
                           {typeof value === 'boolean' ? (
-                            <Check size={15} aria-hidden="true" />
+                            <CheckIcon size={15} aria-hidden="true" />
                           ) : (
-                            <Settings2 size={15} aria-hidden="true" />
+                            <SettingsIcon size={15} aria-hidden="true" />
                           )}
                         </span>
                         <div className="grid min-w-0 gap-[3px]">

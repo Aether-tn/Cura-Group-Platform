@@ -126,7 +126,7 @@ describe('PropertiesListPage', () => {
     expect(screen.getByDisplayValue('10.1815')).toBeInTheDocument();
 
     const locations = within(screen.getByRole('heading', { name: 'Localisations' }).closest('section')!);
-    fireEvent.click(locations.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(locations.getByRole('button', { name: 'Ajouter une localisation' }));
     fireEvent.change(locations.getByLabelText('Nom'), { target: { value: 'Jardin' } });
     fireEvent.click(locations.getByRole('button', { name: 'Enregistrer' }));
 

@@ -1,41 +1,19 @@
-import {
-  BriefcaseBusiness,
-  Building2,
-  CreditCard,
-  FileSignature,
-  History,
-  Home,
-  LogOut,
-  Moon,
-  Receipt,
-  Settings,
-  Sun,
-  Users,
-  Wrench,
-  ClipboardList,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { BriefcaseIcon, PropertyIcon, DocumentIcon, HistoryIcon, HomeIcon, LogoutIcon, MoonIcon, SettingsIcon, SunIcon, CloseIcon, CalendarIcon, AlertIcon } from '@/components/ui/icons';
+import type { UiIcon } from '@/components/ui/icons';
 import { Link, useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
 import { cn } from '@/utils/cn';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { workerPaths } from '../workerPaths';
 
-const menuItems: Array<{ label: string; href?: string; Icon: LucideIcon }> = [
-  { label: 'Tableau de bord', href: '#worker-dashboard', Icon: Home },
-  { label: 'Utilisateurs', Icon: Users },
-  { label: 'Biens', href: '/properties', Icon: Building2 },
-  { label: 'Services', href: '/services', Icon: BriefcaseBusiness },
-  { label: 'Devis', Icon: FileSignature },
-  { label: 'Contrats', Icon: FileSignature },
-  { label: 'Interventions', href: '#worker-tasks', Icon: ClipboardList },
-  { label: 'Équipements', Icon: Wrench },
-  { label: 'Maintenance', Icon: History },
-  { label: 'Factures', Icon: Receipt },
-  { label: 'Paiements', Icon: CreditCard },
-  { label: 'Documents', Icon: ClipboardList },
-  { label: 'Historique', href: '#worker-planning', Icon: History },
-  { label: 'Paramètres', href: '/profile', Icon: Settings },
+const menuItems: Array<{ label: string; href: string; Icon: UiIcon }> = [
+  { label: 'Tableau de bord', href: workerPaths.home, Icon: HomeIcon },
+  { label: 'Interventions', href: workerPaths.interventions, Icon: DocumentIcon },
+  { label: 'Planning', href: workerPaths.planning, Icon: CalendarIcon },
+  { label: 'Biens', href: workerPaths.properties, Icon: PropertyIcon },
+  { label: 'Service', href: workerPaths.service, Icon: BriefcaseIcon },
+  { label: 'Historique', href: workerPaths.history, Icon: HistoryIcon },
+  { label: 'Problèmes', href: workerPaths.issues, Icon: AlertIcon },
+  { label: 'Compte', href: workerPaths.account, Icon: SettingsIcon },
 ];
 
 export default function WorkerDashboardMenu({
@@ -87,7 +65,7 @@ export default function WorkerDashboardMenu({
       >
         <div className="flex min-h-[78px] items-center justify-between gap-[11px] border-b border-[var(--worker-line)] px-5 py-3.5">
           <Link
-            to="/"
+            to={workerPaths.home}
             aria-label="CURA Groupe, accueil"
             className="flex min-w-0 items-center gap-[11px] text-inherit no-underline"
           >
@@ -105,7 +83,7 @@ export default function WorkerDashboardMenu({
             onClick={onClose}
             variant="icon" className="hidden max-[899px]:grid"
           >
-            <X size={19} aria-hidden="true" />
+            <CloseIcon size={19} aria-hidden="true" />
           </Button>
         </div>
         <nav
@@ -113,48 +91,16 @@ export default function WorkerDashboardMenu({
           aria-label="Navigation principale"
         >
           {menuItems.map(({ label, href, Icon }) => {
-            const isActive = href?.startsWith('#')
-              ? location.hash === href ||
-                (href === '#worker-dashboard' &&
-                  location.pathname === '/dashboard' &&
-                  !location.hash)
-              : href !== undefined && location.pathname === href;
+            const isActive =
+              href === workerPaths.home
+                ? location.pathname === workerPaths.home
+                : location.pathname === href;
             const className = buttonVariants({
               variant: 'nav',
-              className: 'no-underline',
+              className: cn('no-underline', isActive && 'bg-muted text-foreground'),
             });
-            const content = (
-              <>
-                <Icon size={18} aria-hidden="true" className="shrink-0 text-current" />
-                <span>{label}</span>
-              </>
-            );
 
-            if (!href) {
-              return (
-                <Button
-                  key={label}
-                  variant="nav"
-                  className={isActive ? 'bg-muted text-foreground' : undefined}
-                  type="button"
-                  onClick={() => toast.info(`${label} n’est pas encore disponible.`)}
-                >
-                  {content}
-                </Button>
-              );
-            }
-
-            return href.startsWith('#') ? (
-              <a
-                key={label}
-                className={className}
-                href={href}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={onClose}
-              >
-                {content}
-              </a>
-            ) : (
+            return (
               <Link
                 key={label}
                 className={className}
@@ -162,7 +108,8 @@ export default function WorkerDashboardMenu({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={onClose}
               >
-                {content}
+                <Icon size={18} aria-hidden="true" className="shrink-0 text-current" />
+                <span>{label}</span>
               </Link>
             );
           })}
@@ -187,9 +134,9 @@ export default function WorkerDashboardMenu({
           <Button
             type="button"
             onClick={onLogout}
-            variant="nav" className="text-[#a63e38]"
+            variant="nav" className="text-[#dc2626]"
           >
-            <LogOut size={17} aria-hidden="true" />
+            <LogoutIcon size={17} aria-hidden="true" />
             <span>Déconnexion</span>
           </Button>
           <Button
@@ -200,9 +147,9 @@ export default function WorkerDashboardMenu({
             variant="nav"
           >
             {isDarkMode ? (
-              <Sun size={17} aria-hidden="true" />
+              <SunIcon size={17} aria-hidden="true" />
             ) : (
-              <Moon size={17} aria-hidden="true" />
+              <MoonIcon size={17} aria-hidden="true" />
             )}
             <span className="flex-1">Mode sombre</span>
             <span

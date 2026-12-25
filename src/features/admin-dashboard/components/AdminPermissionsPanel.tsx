@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, X } from 'lucide-react';
+import { CloseIcon, ArrowIcon } from '@/components/ui/icons';
 import { useTranslation } from 'react-i18next';
 import { identityAdminApi } from '@/services/identityAdmin.api';
 import { useAuthStore } from '@/app/store';
@@ -260,7 +260,7 @@ export default function AdminPermissionsPanel() {
                       <span className="mb-1 block text-xs font-medium text-muted-foreground">
                         {t('identity.dashboard.admin.access.resource')}
                       </span>
-                      <span className="block break-all font-mono text-xs font-semibold">
+                      <span className="block break-all text-xs font-semibold">
                         {permission.resource}
                       </span>
                     </span>
@@ -268,7 +268,7 @@ export default function AdminPermissionsPanel() {
                       <span className="mb-1 block text-xs font-medium text-muted-foreground">
                         {t('identity.dashboard.admin.access.action')}
                       </span>
-                      <span className="block break-all font-mono text-xs font-semibold text-primary">
+                      <span className="block break-all text-xs font-semibold text-primary">
                         {permission.action}
                       </span>
                     </span>
@@ -278,7 +278,7 @@ export default function AdminPermissionsPanel() {
                   </span>
                   <span className="flex w-full items-center justify-between border-t border-border pt-3 text-xs font-semibold text-primary">
                     {t('identity.dashboard.admin.access.details')}
-                    <ArrowRight aria-hidden="true" size={15} />
+                    <ArrowIcon aria-hidden="true" size={15} />
                   </span>
                 </Button>
               </li>
@@ -305,8 +305,8 @@ export default function AdminPermissionsPanel() {
               <tbody className="divide-y divide-border">
                 {permissions.map((permission) => (
                   <tr key={permission.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3 font-mono text-xs">{permission.resource}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{permission.action}</td>
+                    <td className="px-4 py-3 text-xs">{permission.resource}</td>
+                    <td className="px-4 py-3 text-xs">{permission.action}</td>
                     <td className="px-4 py-3">{permission.description}</td>
                     <td className="px-4 py-3">
                       <Button
@@ -370,7 +370,7 @@ export default function AdminPermissionsPanel() {
                   setSelectedPermissionId('');
                 }}
               >
-                <X aria-hidden="true" className="mr-1" size={16} />
+                <CloseIcon aria-hidden="true" className="mr-1" size={16} />
                 {t('identity.dashboard.admin.access.close')}
               </Button>
             </div>

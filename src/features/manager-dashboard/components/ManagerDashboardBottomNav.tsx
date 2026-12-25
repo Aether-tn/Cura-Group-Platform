@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boxes, ClipboardList, Home, Plus, UsersRound } from 'lucide-react';
+import { DocumentIcon, HomeIcon, PlusIcon, TeamIcon, EquipmentIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -38,6 +38,7 @@ export default function ManagerDashboardBottomNav({
     | 'archives'
     | 'assets'
     | 'properties'
+    | 'contracts'
     | 'parties'
     | 'users'
     | 'account';
@@ -58,7 +59,7 @@ export default function ManagerDashboardBottomNav({
         to="/manager/dashboard"
         onClick={onNavigate}
       >
-        <Home size={18} aria-hidden="true" />
+        <HomeIcon size={18} aria-hidden="true" />
         <span>Accueil</span>
       </Link>
       <Link
@@ -72,7 +73,7 @@ export default function ManagerDashboardBottomNav({
         to="/manager/dashboard/interventions"
         onClick={onNavigate}
       >
-        <ClipboardList size={18} aria-hidden="true" />
+        <DocumentIcon size={18} aria-hidden="true" />
         <span>Interv.</span>
       </Link>
       <Button
@@ -83,7 +84,7 @@ export default function ManagerDashboardBottomNav({
         aria-label="Créer un ordre de travail"
         onClick={onCreateOrder}
       >
-        <Plus size={21} aria-hidden="true" />
+        <PlusIcon size={21} aria-hidden="true" />
       </Button>
       <Link
         className={buttonVariants({
@@ -93,7 +94,7 @@ export default function ManagerDashboardBottomNav({
         to="/manager/dashboard/assets"
         onClick={onNavigate}
       >
-        <Boxes size={18} aria-hidden="true" />
+        <EquipmentIcon size={18} aria-hidden="true" />
         <span>Équip.</span>
       </Link>
       <Link
@@ -104,7 +105,7 @@ export default function ManagerDashboardBottomNav({
         to="/manager/dashboard/users"
         onClick={onNavigate}
       >
-        <UsersRound size={18} aria-hidden="true" />
+        <TeamIcon size={18} aria-hidden="true" />
         <span className="max-w-full truncate">Utilisateurs</span>
       </Link>
     </nav>

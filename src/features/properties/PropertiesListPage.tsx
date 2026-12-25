@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, MapPin, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   propertiesApi,
   type ActiveProperty,
   type CreatePropertyInput,
   type UpdatePropertyInput,
 } from '@/services/properties.api';
+import { AddressIcon, EditIcon, PlusIcon, RetryIcon, TrashIcon, CloseIcon, PropertyIcon } from '@/components/ui/icons';
+import { toast } from 'sonner';
 import { ApiError } from '@/lib/http';
 import PropertyLocationsSection from './components/PropertyLocationsSection';
 import FormField from '@/components/ui/FormField';
@@ -200,7 +200,7 @@ export default function PropertiesListPage() {
           variant="primary"
           onClick={() => setEditingProperty('create')}
         >
-          <Plus size={16} aria-hidden="true" />
+          <PlusIcon size={16} aria-hidden="true" />
           Ajouter un bien
         </Button>
       </div>
@@ -251,7 +251,7 @@ export default function PropertiesListPage() {
           {properties.map((property) => (
             <Card as="article" key={property.id} className="grid min-h-20 grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary sm:row-start-1">
-                <Building2 size={18} aria-hidden="true" />
+                <PropertyIcon size={18} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block truncate text-sm">{property.name}</strong>
@@ -273,7 +273,7 @@ export default function PropertiesListPage() {
                   variant="secondary" size="sm"
                   onClick={() => setEditingProperty(property)}
                 >
-                  <Pencil size={14} aria-hidden="true" />
+                  <EditIcon size={14} aria-hidden="true" />
                   Modifier
                 </Button>
                 <Button
@@ -281,7 +281,7 @@ export default function PropertiesListPage() {
                   variant="secondary" size="sm"
                   onClick={() => openPropertyLocations(property)}
                 >
-                  <Building2 size={14} aria-hidden="true" />
+                  <PropertyIcon size={14} aria-hidden="true" />
                   Localisations
                 </Button>
                 <Button
@@ -290,7 +290,7 @@ export default function PropertiesListPage() {
                   disabled={geocodePropertyMutation.isPending}
                   onClick={() => geocodePropertyMutation.mutate(property.id)}
                 >
-                  <MapPin size={14} aria-hidden="true" />
+                  <AddressIcon size={14} aria-hidden="true" />
                   Géocoder
                 </Button>
                 {property.archivedAt ? (
@@ -300,7 +300,7 @@ export default function PropertiesListPage() {
                     disabled={activateMutation.isPending}
                     onClick={() => activateMutation.mutate(property.id)}
                   >
-                    <RotateCcw size={14} aria-hidden="true" />
+                    <RetryIcon size={14} aria-hidden="true" />
                     Restaurer
                   </Button>
                 ) : (
@@ -314,7 +314,7 @@ export default function PropertiesListPage() {
                       }
                     }}
                   >
-                    <Trash2 size={14} aria-hidden="true" />
+                    <TrashIcon size={14} aria-hidden="true" />
                     Archiver
                   </Button>
                 )}
@@ -361,7 +361,7 @@ export default function PropertiesListPage() {
                 variant="icon"
                 onClick={() => setEditingProperty(null)}
               >
-                <X size={17} aria-hidden="true" />
+                <CloseIcon size={17} aria-hidden="true" />
               </Button>
             </header>
             <form
@@ -473,7 +473,7 @@ export default function PropertiesListPage() {
                     variant="secondary"
                     onClick={() => geocodePropertyMutation.mutate(editingProperty.id)}
                   >
-                    <MapPin size={15} aria-hidden="true" />
+                    <AddressIcon size={15} aria-hidden="true" />
                     Géocoder le bien
                   </Button>
                 )}

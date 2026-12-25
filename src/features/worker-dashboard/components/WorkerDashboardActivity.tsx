@@ -1,18 +1,18 @@
-import { ArrowRight, Camera, Check, ChevronRight, CircleAlert } from 'lucide-react';
+import { ArrowIcon, PhotoIcon, CheckIcon, NextIcon, AlertIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import type { WorkerDashboardData, WorkerServiceIcon } from '../workerDashboard.types';
+import type { WorkerDashboardView, WorkerServiceIcon } from '../workerDashboard.types';
 
 const statusClassByKey = {
-  done: 'bg-[#eaf6ed] text-[#26743a]',
-  progress: 'bg-[#eaf1ff] text-[#285db0]',
-  todo: 'bg-[#f1f3f1] text-[#717a75]',
+  done: 'bg-[#e4f3e8] text-[#1e8e3e]',
+  progress: 'bg-[#d4e5f9] text-[#2563eb]',
+  todo: 'bg-[#e3e2dc] text-[#5f6b66]',
 } as const;
 
 const markerClassByKey = {
-  done: 'border-[#2b9b58] bg-[#2b9b58] dark:bg-[var(--worker-accent)]',
+  done: 'border-[#1e8e3e] bg-[#1e8e3e] dark:bg-[var(--worker-accent)]',
   progress:
     'border-[var(--worker-accent)] bg-[var(--worker-accent)] shadow-[0_0_0_4px_var(--worker-tint)] dark:bg-[var(--worker-accent)]',
   todo: 'border-[#b5c0ba] bg-[var(--worker-surface)] dark:bg-[#1d2822]',
@@ -21,9 +21,19 @@ const markerClassByKey = {
 export default function WorkerDashboardActivity({
   dashboard,
   ServiceIcon,
+  showAll,
+  onShowAll,
+  onSelectIntervention,
+  onReportIssue,
+  onAddEvidence,
 }: {
-  dashboard: WorkerDashboardData;
+  dashboard: WorkerDashboardView;
   ServiceIcon: WorkerServiceIcon;
+  showAll: boolean;
+  onShowAll: () => void;
+  onSelectIntervention: (id: string) => void;
+  onReportIssue: () => void;
+  onAddEvidence: () => void;
 }) {
   return (
     <>
@@ -45,24 +55,25 @@ export default function WorkerDashboardActivity({
               Mes interventions
             </h2>
           </div>
-          <a
-            href="#worker-planning"
-            className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[var(--worker-accent-dark)] no-underline max-[540px]:text-[9px]"
+          <button
+            type="button"
+            onClick={onShowAll}
+            className="flex shrink-0 items-center gap-0.5 border-0 bg-transparent p-0 text-[11px] font-bold text-[var(--worker-accent-dark)] max-[540px]:text-[9px]"
           >
-            Voir tout <ChevronRight size={15} />
-          </a>
+            {showAll ? 'Aujourd’hui' : 'Voir tout'} <NextIcon size={15} />
+          </button>
         </div>
-        <ul className="m-0 grid list-none p-0">
-          {dashboard.tasks.map((task) => {
-            const statusClass =
-              task.status === 'Terminée'
-                ? 'done'
-                : task.status === 'En cours'
-                  ? 'progress'
-                  : 'todo';
-            return (
+        {dashboard.loading ? (
+          <p className="m-0 text-sm text-[var(--worker-muted)]">Chargement des interventions…</p>
+        ) : dashboard.planning.length === 0 ? (
+          <p className="m-0 text-sm text-[var(--worker-muted)]">
+            Aucune intervention assignée pour ce service.
+          </p>
+        ) : (
+          <ul className="m-0 grid list-none p-0">
+            {dashboard.planning.map((task) => (
               <li
-                key={task.title}
+                key={task.id}
                 className="relative flex min-h-16 items-center gap-[13px] border-b border-[#eff2f0] last:border-b-0 max-[540px]:min-h-[39px] max-[540px]:gap-[7px] dark:border-[#35423b]"
               >
                 <span className="w-[43px] shrink-0 text-[11px] font-[650] text-[#758179] max-[540px]:w-8 max-[540px]:text-[8px]">
@@ -71,27 +82,31 @@ export default function WorkerDashboardActivity({
                 <span
                   className={cn(
                     'relative h-[11px] w-[11px] shrink-0 rounded-full border-2',
-                    markerClassByKey[statusClass]
+                    markerClassByKey[task.statusKey]
                   )}
                   aria-hidden="true"
                 />
-                <span className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-left"
+                  onClick={() => onSelectIntervention(task.id)}
+                >
                   <strong className="block overflow-hidden text-xs font-[650] text-ellipsis whitespace-nowrap max-[540px]:text-[9px]">
                     {task.title}
                   </strong>
-                </span>
+                </button>
                 <span
                   className={cn(
                     'shrink-0 rounded-full px-[9px] py-1.5 text-[10px] font-[650] whitespace-nowrap max-[540px]:px-1.5 max-[540px]:py-1 max-[540px]:text-[8px] max-[360px]:!px-1.5 max-[360px]:!text-[8px]',
-                    statusClassByKey[statusClass]
+                    statusClassByKey[task.statusKey]
                   )}
                 >
                   {task.status}
                 </span>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        )}
       </Card>
 
       <Card
@@ -116,56 +131,40 @@ export default function WorkerDashboardActivity({
             Aujourd’hui
           </span>
         </div>
-        <ul className="m-0 grid list-none p-0">
-          <li className="flex min-h-[61px] items-center gap-[11px] border-b border-[#eff2f0] max-[540px]:min-h-[39px] max-[540px]:gap-[7px] dark:border-[#35423b]">
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[var(--worker-tint)] text-[var(--worker-accent-dark)] max-[540px]:h-[25px] max-[540px]:w-[25px] max-[540px]:rounded-[9px] max-[540px]:[&_svg]:h-[11px] max-[540px]:[&_svg]:w-[11px]">
-              <Camera size={13} aria-hidden="true" />
-            </span>
-            <span className="grid min-w-0 flex-1 gap-1">
-              <strong className="overflow-hidden text-xs font-[650] text-ellipsis whitespace-nowrap max-[540px]:text-[9px]">
-                Preuve ajoutée
-              </strong>
-              <small className="text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-                {dashboard.current}
-              </small>
-            </span>
-            <time className="shrink-0 text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-              13:02
-            </time>
-          </li>
-          <li className="flex min-h-[61px] items-center gap-[11px] border-b border-[#eff2f0] max-[540px]:min-h-[39px] max-[540px]:gap-[7px] dark:border-[#35423b]">
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[var(--worker-tint)] text-[var(--worker-accent-dark)] max-[540px]:h-[25px] max-[540px]:w-[25px] max-[540px]:rounded-[9px] max-[540px]:[&_svg]:h-[11px] max-[540px]:[&_svg]:w-[11px]">
-              <Check size={13} aria-hidden="true" />
-            </span>
-            <span className="grid min-w-0 flex-1 gap-1">
-              <strong className="overflow-hidden text-xs font-[650] text-ellipsis whitespace-nowrap max-[540px]:text-[9px]">
-                Tâche terminée
-              </strong>
-              <small className="text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-                {dashboard.tasks[0].title}
-              </small>
-            </span>
-            <time className="shrink-0 text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-              13:10
-            </time>
-          </li>
-          <li className="flex min-h-[61px] items-center gap-[11px] last:border-b-0 max-[540px]:min-h-[39px] max-[540px]:gap-[7px]">
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[var(--worker-tint)] text-[var(--worker-accent-dark)] max-[540px]:h-[25px] max-[540px]:w-[25px] max-[540px]:rounded-[9px] max-[540px]:[&_svg]:h-[11px] max-[540px]:[&_svg]:w-[11px]">
-              <ServiceIcon size={13} aria-hidden="true" />
-            </span>
-            <span className="grid min-w-0 flex-1 gap-1">
-              <strong className="overflow-hidden text-xs font-[650] text-ellipsis whitespace-nowrap max-[540px]:text-[9px]">
-                Intervention démarrée
-              </strong>
-              <small className="text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-                {dashboard.service}
-              </small>
-            </span>
-            <time className="shrink-0 text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
-              12:00
-            </time>
-          </li>
-        </ul>
+        {dashboard.activity.length === 0 ? (
+          <p className="m-0 text-sm text-[var(--worker-muted)]">Aucune activité récente.</p>
+        ) : (
+          <ul className="m-0 grid list-none p-0">
+            {dashboard.activity.map((item, index) => {
+              const Icon = item.kind === 'evidence' ? PhotoIcon : item.kind === 'task' ? CheckIcon : ServiceIcon;
+              return (
+                <li
+                  key={item.id}
+                  className={cn(
+                    'flex min-h-[61px] items-center gap-[11px] max-[540px]:min-h-[39px] max-[540px]:gap-[7px]',
+                    index < dashboard.activity.length - 1 &&
+                      'border-b border-[#eff2f0] dark:border-[#35423b]'
+                  )}
+                >
+                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[var(--worker-tint)] text-[var(--worker-accent-dark)] max-[540px]:h-[25px] max-[540px]:w-[25px] max-[540px]:rounded-[9px] max-[540px]:[&_svg]:h-[11px] max-[540px]:[&_svg]:w-[11px]">
+                    <Icon size={13} aria-hidden="true" />
+                  </span>
+                  <span className="grid min-w-0 flex-1 gap-1">
+                    <strong className="overflow-hidden text-xs font-[650] text-ellipsis whitespace-nowrap max-[540px]:text-[9px]">
+                      {item.title}
+                    </strong>
+                    <small className="text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
+                      {item.detail}
+                    </small>
+                  </span>
+                  <time className="shrink-0 text-[10px] text-[#8a958e] max-[540px]:text-[8px]">
+                    {item.time}
+                  </time>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Card>
 
       <Card
@@ -184,30 +183,26 @@ export default function WorkerDashboardActivity({
             Actions rapides
           </h2>
         </div>
-        <a
-          className={buttonVariants({
-            variant: 'primary',
-            size: 'sm',
-            className:
-              'no-underline max-[540px]:min-h-[31px] max-[540px]:gap-1 max-[540px]:px-2 max-[540px]:text-[8px]',
-          })}
-          href="#worker-help"
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          className="max-[540px]:min-h-[31px] max-[540px]:gap-1 max-[540px]:px-2 max-[540px]:text-[8px]"
+          onClick={onReportIssue}
         >
-          <CircleAlert size={14} aria-hidden="true" />
+          <AlertIcon size={14} aria-hidden="true" />
           Signaler un problème
-        </a>
-        <a
-          className={buttonVariants({
-            variant: 'secondary',
-            size: 'sm',
-            className:
-              'no-underline max-[540px]:min-h-[31px] max-[540px]:gap-1 max-[540px]:px-2 max-[540px]:text-[8px]',
-          })}
-          href="#worker-tasks"
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="max-[540px]:min-h-[31px] max-[540px]:gap-1 max-[540px]:px-2 max-[540px]:text-[8px]"
+          onClick={onAddEvidence}
         >
-          <Camera size={14} aria-hidden="true" />
+          <PhotoIcon size={14} aria-hidden="true" />
           Ajouter une preuve
-        </a>
+        </Button>
       </Card>
 
       <Card
@@ -217,8 +212,8 @@ export default function WorkerDashboardActivity({
         aria-labelledby="worker-help-title"
       >
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5">
-          <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px] bg-[#fff4e6] text-[#b87924]">
-            <CircleAlert size={17} aria-hidden="true" />
+          <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[11px] bg-[#fbf2df] text-[#84692f]">
+            <AlertIcon size={17} aria-hidden="true" />
           </span>
           <h2
             id="worker-help-title"
@@ -231,14 +226,14 @@ export default function WorkerDashboardActivity({
           </p>
         </div>
         <Link
-          to="/profile"
+          to="/worker/dashboard/account"
           className={buttonVariants({
             variant: 'secondary',
             size: 'sm',
             className: 'shrink-0 no-underline max-[540px]:gap-1 max-[540px]:px-2 max-[540px]:text-[8px]',
           })}
         >
-          Contacter <ArrowRight size={14} />
+          Contacter <ArrowIcon size={14} />
         </Link>
       </Card>
     </>

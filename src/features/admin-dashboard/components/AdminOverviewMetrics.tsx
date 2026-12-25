@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card';
-import { BriefcaseBusiness, CircleAlert, Users } from 'lucide-react';
+import { AlertIcon, TeamIcon, BriefcaseIcon } from '@/components/ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -13,7 +13,7 @@ function DashboardMetric({
   title: string;
   value: number | undefined;
   description: string;
-  icon: typeof Users;
+  icon: typeof TeamIcon;
   isLoading: boolean;
 }) {
   return (
@@ -63,21 +63,21 @@ export default function AdminOverviewMetrics({
         title={t('identity.dashboard.admin.totalUsers')}
         value={totalUsers}
         description={t('identity.dashboard.admin.totalUsersDescription')}
-        icon={Users}
+        icon={TeamIcon}
         isLoading={usersLoading}
       />
       <DashboardMetric
         title={t('identity.dashboard.admin.activeServices')}
         value={activeServices}
         description={t('identity.dashboard.admin.activeServicesDescription')}
-        icon={BriefcaseBusiness}
+        icon={BriefcaseIcon}
         isLoading={servicesLoading}
       />
       <DashboardMetric
         title={t('identity.dashboard.admin.inactiveServices')}
         value={inactiveServices}
         description={t('identity.dashboard.admin.inactiveServicesDescription')}
-        icon={CircleAlert}
+        icon={AlertIcon}
         isLoading={servicesLoading}
       />
     </div>

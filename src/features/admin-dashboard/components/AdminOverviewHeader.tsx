@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
@@ -52,7 +52,7 @@ export default function AdminOverviewHeader({
           to="/services"
         >
           {t('identity.dashboard.admin.viewServices')}
-          <ArrowRight aria-hidden="true" size={16} />
+          <ArrowIcon aria-hidden="true" size={16} />
         </Link>
       </header>
     </>

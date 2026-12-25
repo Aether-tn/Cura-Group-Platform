@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarDays, ClipboardList, Users } from 'lucide-react';
+import { CalendarIcon, DocumentIcon, TeamIcon, ArrowIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { workOrdersApi, type WorkOrderStatus } from '@/services/workOrders.api';
 
@@ -13,11 +13,11 @@ const STATUS_LABELS: Record<WorkOrderStatus, string> = {
 };
 
 const STATUS_CLASS: Record<WorkOrderStatus, string> = {
-  DRAFT: 'bg-[#fff3df] text-[#9b6200]',
-  OPEN: 'bg-[#eaf3ff] text-[#176bc3]',
+  DRAFT: 'bg-[#fbf2df] text-[#84692f]',
+  OPEN: 'bg-[#d4e5f9] text-[#1d64bc]',
   IN_PROGRESS: 'bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]',
-  COMPLETED: 'bg-[#f0f0f0] text-[#286744]',
-  CANCELLED: 'bg-[#f1f2f2] text-[#68737a]',
+  COMPLETED: 'bg-[#e4f3e8] text-[#1e8e3e]',
+  CANCELLED: 'bg-[#e3e2dc] text-[#5f6b66]',
 };
 
 function formatDate(value: string): string {
@@ -52,8 +52,8 @@ export default function ManagerOverviewSection() {
         aria-label="Résumé des interventions"
       >
         <Card as="article" className="flex items-center gap-3 p-[18px]">
-          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#f0f0f0] text-[#111111] dark:text-[#f4f4f4]">
-            <ClipboardList size={18} aria-hidden="true" />
+          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#f0f0f0] text-[#111111] dark:bg-[#2a2a2a] dark:text-[#f4f4f4]">
+            <DocumentIcon size={18} aria-hidden="true" />
           </span>
           <span className="grid gap-1">
             <strong className="text-[23px] leading-none">
@@ -66,7 +66,7 @@ export default function ManagerOverviewSection() {
         </Card>
         <Card as="article" className="flex items-center gap-3 p-[18px]">
           <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#fff3e7] text-[#d97725]">
-            <CalendarDays size={18} aria-hidden="true" />
+            <CalendarIcon size={18} aria-hidden="true" />
           </span>
           <span className="grid gap-1">
             <strong className="text-[23px] leading-none">
@@ -78,8 +78,8 @@ export default function ManagerOverviewSection() {
           </span>
         </Card>
         <Card as="article" className="flex items-center gap-3 p-[18px]">
-          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#eaf4ff] text-[#2183e8]">
-            <Users size={18} aria-hidden="true" />
+          <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#d4e5f9] text-[#1f70db]">
+            <TeamIcon size={18} aria-hidden="true" />
           </span>
           <span className="grid gap-1">
             <strong className="text-[23px] leading-none">
@@ -105,13 +105,13 @@ export default function ManagerOverviewSection() {
             to="/manager/dashboard/interventions"
           >
             Voir les interventions
-            <ArrowRight size={14} aria-hidden="true" />
+            <ArrowIcon size={14} aria-hidden="true" />
           </Link>
         </div>
 
         {hasError ? (
           <p
-            className="m-0 rounded-xl border border-dashed border-[#f2cbc7] px-3.5 py-[18px] text-center text-[13px] text-[#b42318]"
+            className="m-0 rounded-xl border border-dashed border-[#f5c2c2] px-3.5 py-[18px] text-center text-[13px] text-[#dc2626]"
             role="alert"
           >
             Impossible de charger les dernières interventions.

@@ -87,6 +87,49 @@ describe('authStore login', () => {
     expect(useAuthStore.getState().serviceCodes).toEqual(['GARDEN']);
   });
 
+  it('keeps the session in memory when browser storage cannot persist it', async () => {
+    const tokenPayload = btoa(
+      JSON.stringify({
+        workerTypeCode: 'GARDEN_WORKER',
+        serviceCodes: ['GARDEN'],
+      })
+    )
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+    const user: User = {
+      id: 'user-id',
+      tenantId: 'tenant-id',
+      email: 'jardinier@example.com',
+      isActive: true,
+      twoFactorEnabled: false,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    loginMock.mockResolvedValue({
+      accessToken: `header.${tokenPayload}.signature`,
+      refreshToken: 'refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: '15m',
+      user: { id: user.id, email: user.email, tenantId: user.tenantId },
+    });
+    getMeMock.mockResolvedValue(user);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('QuotaExceededError');
+    });
+
+    await useAuthStore.getState().login({ email: user.email, password: 'password' }, 'tenant-code');
+
+    try {
+      await useAuthStore.getState().login({ email: user.email, password: 'password' }, 'tenant-code');
+
+      expect(useAuthStore.getState().isAuthenticated).toBe(true);
+      expect(useAuthStore.getState().token).toContain(tokenPayload);
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
   it('revokes the refresh token and clears local auth state even if the API rejects logout', async () => {
     logoutMock.mockRejectedValue(new Error('Refresh token invalide.'));
     useAuthStore.setState({

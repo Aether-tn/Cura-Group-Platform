@@ -1,6 +1,6 @@
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import AdminDashboardPage from '@/features/admin-dashboard';
-import WorkerDashboard from '@/features/worker-dashboard';
+import { workerPaths } from '@/features/worker-dashboard';
 import ClientDashboard from '@/features/client-dashboard';
 import { getWorkerDashboardCode } from '@/utils/workerDashboard';
 import { useAuthStore } from '@/app/store';
@@ -41,5 +41,5 @@ export default function DashboardPage() {
     return <ClientDashboard />;
   }
 
-  return <WorkerDashboard dashboardCode={dashboardCode} />;
+  return <Navigate to={workerPaths.home} replace />;
 }

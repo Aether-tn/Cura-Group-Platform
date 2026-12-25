@@ -23,13 +23,13 @@ export default function ErrorPage({
   const navigate = useNavigate();
 
   return (
-    <main className="relative isolate flex min-h-svh overflow-hidden bg-[#14221a] text-[#f3f1e8]">
+    <main className="relative isolate flex min-h-svh overflow-hidden bg-[#0a2e1f] font-['Plus_Jakarta_Sans',sans-serif] text-[#f4f3ee]">
       <div
         className="absolute inset-0 -z-10 bg-[url('/jardinage-login.png')] bg-cover bg-[center_70%]"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(8,24,16,0.42),rgba(8,22,15,0.78))]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(10,46,31,0.42),rgba(10,46,31,0.78))]"
         aria-hidden="true"
       />
 
@@ -37,13 +37,13 @@ export default function ErrorPage({
         <CuraBrand />
 
         <section className="flex flex-1 flex-col items-center justify-center px-2 py-10 text-center">
-          <p className="font-['Cormorant_Garamond',Georgia,serif] text-[clamp(84px,18vw,168px)] leading-none font-normal tracking-[-0.04em] text-white">
+          <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(84px,18vw,168px)] leading-none font-semibold tracking-[-0.04em] text-white">
             {code}
           </p>
           <h1 className="mt-3 text-[clamp(22px,4vw,34px)] font-semibold tracking-[-0.03em] text-white">
             {title}
           </h1>
-          <p className="mt-3 max-w-[28rem] text-[13px] leading-6 font-light text-[rgba(243,241,232,0.78)]">
+          <p className="mt-3 max-w-[28rem] text-[13px] leading-6 font-light text-[rgba(244,243,238,0.78)]">
             {description}
           </p>
 

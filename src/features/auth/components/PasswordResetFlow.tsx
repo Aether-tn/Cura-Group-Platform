@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail } from 'lucide-react';
+import { ArrowIcon, LockIcon, MailIcon, BackIcon } from '@/components/ui/icons';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -71,7 +71,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
             type="button"
             onClick={onBackToLogin}
           >
-            <ArrowLeft size={16} aria-hidden="true" />
+            <BackIcon size={16} aria-hidden="true" />
             {t('identity.login.backToLogin')}
           </Button>
           <h1 id="cura-login-title">{t('identity.login.resetTitle')}</h1>
@@ -83,7 +83,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
           >
             <LoginField
               label={t('identity.login.email')}
-              icon={<Mail size={17} aria-hidden="true" />}
+              icon={<MailIcon size={17} aria-hidden="true" />}
               autoComplete="email"
               type="email"
               placeholder={t('identity.login.email')}
@@ -98,7 +98,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
             )}
             <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isRequestingReset}>
               {t('identity.login.continueToCode')}
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowIcon size={17} aria-hidden="true" />
             </Button>
           </form>
         </>
@@ -109,7 +109,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
             type="button"
             onClick={() => setStage('email')}
           >
-            <ArrowLeft size={16} aria-hidden="true" />
+            <BackIcon size={16} aria-hidden="true" />
             {t('identity.login.backToEmail')}
           </Button>
           <h1 id="cura-login-title">{t('identity.login.resetChangeTitle')}</h1>
@@ -129,7 +129,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
           >
             <LoginField
               label={t('identity.login.resetCode')}
-              icon={<Mail size={17} aria-hidden="true" />}
+              icon={<MailIcon size={17} aria-hidden="true" />}
               autoComplete="one-time-code"
               inputMode="numeric"
               type="text"
@@ -146,7 +146,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
 
             <LoginField
               label={t('identity.login.newPassword')}
-              icon={<LockKeyhole size={17} aria-hidden="true" />}
+              icon={<LockIcon size={17} aria-hidden="true" />}
               autoComplete="new-password"
               type="password"
               placeholder={t('identity.login.newPassword')}
@@ -162,7 +162,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
 
             <LoginField
               label={t('identity.login.confirmPassword')}
-              icon={<LockKeyhole size={17} aria-hidden="true" />}
+              icon={<LockIcon size={17} aria-hidden="true" />}
               autoComplete="new-password"
               type="password"
               placeholder={t('identity.login.confirmPassword')}
@@ -188,7 +188,7 @@ export default function PasswordResetFlow({ onBackToLogin }: { onBackToLogin: ()
             )}
             <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isChangingPassword}>
               {t('identity.login.changePassword')}
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowIcon size={17} aria-hidden="true" />
             </Button>
           </form>
         </>

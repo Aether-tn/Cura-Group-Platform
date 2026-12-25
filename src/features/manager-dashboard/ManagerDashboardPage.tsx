@@ -15,6 +15,7 @@ import ManagerDashboardWelcome from './components/ManagerDashboardWelcome';
 import ManagerAssetsSection from './components/ManagerAssetsSection';
 import ManagerOverviewSection from './components/ManagerOverviewSection';
 import ManagerWorkOrdersPanel from './components/ManagerWorkOrdersPanel';
+import ManagerContractsSection from './components/ManagerContractsSection';
 import ManagerUsersSection from './components/ManagerUsersSection';
 
 function getManagerName(email: string | undefined): string {
@@ -33,6 +34,7 @@ function getActiveSection(pathname: string): ManagerSection {
   if (pathname.endsWith('/archives')) return 'archives';
   if (pathname.endsWith('/assets')) return 'assets';
   if (pathname.endsWith('/properties')) return 'properties';
+  if (pathname.endsWith('/contracts')) return 'contracts';
   if (pathname.endsWith('/parties')) return 'parties';
   if (pathname.endsWith('/users')) return 'users';
   if (pathname.endsWith('/account')) return 'account';
@@ -118,6 +120,7 @@ export default function ManagerDashboardPage() {
           )}
           {activeSection === 'assets' && <ManagerAssetsSection />}
           {activeSection === 'properties' && <PropertiesListPage />}
+          {activeSection === 'contracts' && <ManagerContractsSection />}
           {activeSection === 'parties' && <PartiesListPage />}
           {activeSection === 'users' && <ManagerUsersSection />}
           {activeSection === 'account' && (

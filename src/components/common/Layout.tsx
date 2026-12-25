@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import {
-  Building2,
-  Home,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  User,
-  Users,
-  X,
-} from 'lucide-react';
+import { HomeIcon, LogoutIcon, MenuIcon, PanelCloseIcon, PanelOpenIcon, UserIcon, TeamIcon, CloseIcon, PropertyIcon } from '@/components/ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/app/store';
 import { getWorkerDashboardCode } from '@/utils/workerDashboard';
+import { workerPaths } from '@/features/worker-dashboard';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 const navItems = [
-  { labelKey: 'identity.dashboard.title', icon: Home, href: '/dashboard' },
-  { labelKey: 'parties.list.title', icon: Users, href: '/parties' },
-  { labelKey: 'properties.list.title', icon: Building2, href: '/properties' },
+  { labelKey: 'identity.dashboard.title', icon: HomeIcon, href: '/dashboard' },
+  { labelKey: 'parties.list.title', icon: TeamIcon, href: '/parties' },
+  { labelKey: 'properties.list.title', icon: PropertyIcon, href: '/properties' },
 ];
 
 const Layout = () => {
@@ -50,9 +41,10 @@ const Layout = () => {
     location.pathname.startsWith('/dashboard/settings');
   const isAdminDashboard =
     isAdminDashboardRoute && (user?.workerType?.code ?? workerTypeCode) === 'ADMINISTRATOR';
-  const isFieldWorkerDashboard =
-    location.pathname === '/dashboard' &&
-    Boolean(getWorkerDashboardCode(user?.workerType?.code ?? workerTypeCode, serviceCodes));
+  const isFieldWorker = Boolean(
+    getWorkerDashboardCode(user?.workerType?.code ?? workerTypeCode, serviceCodes)
+  );
+  const isFieldWorkerDashboard = location.pathname === '/dashboard' && isFieldWorker;
   const roleCode = user?.workerType?.code ?? workerTypeCode;
   const isManager = roleCode === 'PROPERTY_MANAGER';
   const isAdmin = roleCode === 'ADMINISTRATOR';
@@ -66,6 +58,21 @@ const Layout = () => {
       wasMobileNavOpen.current = false;
     }
   }, [isMobileNavOpen]);
+
+  if (isFieldWorker) {
+    if (location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/')) {
+      return <Navigate to={workerPaths.home} replace />;
+    }
+    if (location.pathname === '/profile') {
+      return <Navigate to={workerPaths.account} replace />;
+    }
+    if (location.pathname === '/properties' || location.pathname.startsWith('/properties/')) {
+      return <Navigate to={workerPaths.properties} replace />;
+    }
+    if (location.pathname === '/services' || location.pathname.startsWith('/services/')) {
+      return <Navigate to={workerPaths.service} replace />;
+    }
+  }
 
   if (isManager) {
     if (location.pathname === '/properties' || location.pathname.startsWith('/properties/')) {
@@ -166,7 +173,7 @@ const Layout = () => {
             aria-label={t('common.closeNavigation')}
             onClick={() => setIsMobileNavOpen(false)}
           >
-            <X aria-hidden="true" size={19} />
+            <CloseIcon aria-hidden="true" size={19} />
           </Button>
           <Button
             variant="icon" className="hidden md:grid"
@@ -178,9 +185,9 @@ const Layout = () => {
             onClick={() => setIsDesktopNavCollapsed((collapsed) => !collapsed)}
           >
             {isDesktopNavCollapsed ? (
-              <PanelLeftOpen aria-hidden="true" size={19} />
+              <PanelOpenIcon aria-hidden="true" size={19} />
             ) : (
-              <PanelLeftClose aria-hidden="true" size={19} />
+              <PanelCloseIcon aria-hidden="true" size={19} />
             )}
           </Button>
         </div>
@@ -214,7 +221,7 @@ const Layout = () => {
             to="/profile"
             onClick={() => setIsMobileNavOpen(false)}
           >
-            <User aria-hidden="true" size={18} />
+            <UserIcon aria-hidden="true" size={18} />
             <span
               className={`min-w-0 flex-1 truncate ${isDesktopNavCollapsed ? 'md:sr-only' : ''}`}
             >
@@ -230,7 +237,7 @@ const Layout = () => {
             type="button"
             onClick={() => void handleLogout()}
           >
-            <LogOut aria-hidden="true" size={18} />
+            <LogoutIcon aria-hidden="true" size={18} />
             <span className={isDesktopNavCollapsed ? 'md:sr-only' : ''}>{t('common.logout')}</span>
           </Button>
         </div>
@@ -248,7 +255,7 @@ const Layout = () => {
               aria-expanded={isMobileNavOpen}
               onClick={() => setIsMobileNavOpen(true)}
             >
-              <Menu aria-hidden="true" size={20} />
+              <MenuIcon aria-hidden="true" size={20} />
             </Button>
             <h1 className="truncate text-base font-semibold sm:text-lg">
               {t(currentNavItem?.labelKey ?? 'common.appName')}

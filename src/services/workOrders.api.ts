@@ -2,6 +2,11 @@ import { api } from '@/lib/http';
 
 export type WorkOrderStatus = 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
+export type WorkOrderTaskStatus = 'TODO' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export type WorkOrderIssueStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+export type WorkOrderIssueSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
 export interface WorkOrder {
   id: string;
   workOrderNumber: string;
@@ -12,7 +17,9 @@ export interface WorkOrder {
   status: WorkOrderStatus;
   scheduledStartAt: string | null;
   scheduledEndAt: string | null;
+  completedAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface WorkOrderTask {
@@ -20,9 +27,30 @@ export interface WorkOrderTask {
   title: string;
   description: string | null;
   position: number;
-  status: 'TODO' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  status: WorkOrderTaskStatus;
   scheduledStartAt: string | null;
   scheduledEndAt: string | null;
+  updatedAt?: string;
+}
+
+export interface WorkOrderEvidence {
+  id: string;
+  workOrderId: string;
+  taskId: string | null;
+  url: string;
+  createdAt: string;
+}
+
+export interface WorkOrderIssue {
+  id: string;
+  workOrderId: string;
+  taskId: string | null;
+  title: string;
+  description: string | null;
+  status: WorkOrderIssueStatus;
+  severity: WorkOrderIssueSeverity;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface WorkOrderAssignment {
@@ -101,7 +129,7 @@ export const workOrdersApi = {
   updateTask: (
     workOrderId: string,
     taskId: string,
-    input: { title?: string; description?: string | null }
+    input: { title?: string; description?: string | null; status?: WorkOrderTaskStatus }
   ) =>
     api.patch<WorkOrderTask>(
       `${basePath}/${encodeURIComponent(workOrderId)}/tasks/${encodeURIComponent(taskId)}`,
@@ -123,4 +151,38 @@ export const workOrdersApi = {
   start: (workOrderId: string) => api.post<WorkOrder>(`${basePath}/${workOrderId}/start`),
   complete: (workOrderId: string) => api.post<WorkOrder>(`${basePath}/${workOrderId}/complete`),
   cancel: (workOrderId: string) => api.post<WorkOrder>(`${basePath}/${workOrderId}/cancel`),
+  listEvidence: (workOrderId: string) =>
+    api.get<WorkOrderEvidence[]>(`${basePath}/${encodeURIComponent(workOrderId)}/evidence`),
+  createEvidence: (workOrderId: string, input: { url: string; taskId?: string }) =>
+    api.post<WorkOrderEvidence>(`${basePath}/${encodeURIComponent(workOrderId)}/evidence`, input),
+  listIssues: (workOrderId: string) =>
+    api.get<WorkOrderIssue[]>(`${basePath}/${encodeURIComponent(workOrderId)}/issues`),
+  createIssue: (
+    workOrderId: string,
+    input: {
+      title: string;
+      description?: string;
+      taskId?: string | null;
+      severity?: WorkOrderIssueSeverity;
+    }
+  ) => api.post<WorkOrderIssue>(`${basePath}/${encodeURIComponent(workOrderId)}/issues`, input),
+  updateIssue: (
+    workOrderId: string,
+    issueId: string,
+    input: {
+      title?: string;
+      description?: string | null;
+      taskId?: string | null;
+      status?: WorkOrderIssueStatus;
+      severity?: WorkOrderIssueSeverity;
+    }
+  ) =>
+    api.patch<WorkOrderIssue>(
+      `${basePath}/${encodeURIComponent(workOrderId)}/issues/${encodeURIComponent(issueId)}`,
+      input
+    ),
+  deleteIssue: (workOrderId: string, issueId: string) =>
+    api.delete<null>(
+      `${basePath}/${encodeURIComponent(workOrderId)}/issues/${encodeURIComponent(issueId)}`
+    ),
 };

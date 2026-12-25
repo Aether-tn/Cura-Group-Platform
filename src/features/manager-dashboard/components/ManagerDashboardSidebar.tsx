@@ -1,16 +1,5 @@
-import {
-  Archive,
-  Boxes,
-  Building2,
-  ClipboardList,
-  Home,
-  LogOut,
-  Moon,
-  Sun,
-  UsersRound,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArchiveIcon, EquipmentIcon, PropertyIcon, DocumentIcon, HomeIcon, LogoutIcon, MoonIcon, SunIcon, TeamIcon, CloseIcon, PaymentIcon } from '@/components/ui/icons';
+import type { UiIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/utils/cn';
@@ -22,23 +11,25 @@ export type ManagerSection =
   | 'archives'
   | 'assets'
   | 'properties'
+  | 'contracts'
   | 'parties'
   | 'users'
   | 'account';
 
-const menuItems: Array<{ id: ManagerSection; label: string; href: string; Icon: LucideIcon }> = [
-  { id: 'overview', label: 'Tableau de bord', href: '/manager/dashboard', Icon: Home },
+const menuItems: Array<{ id: ManagerSection; label: string; href: string; Icon: UiIcon }> = [
+  { id: 'overview', label: 'Tableau de bord', href: '/manager/dashboard', Icon: HomeIcon },
   {
     id: 'interventions',
     label: 'Interventions',
     href: '/manager/dashboard/interventions',
-    Icon: ClipboardList,
+    Icon: DocumentIcon,
   },
-  { id: 'assets', label: 'Équipements', href: '/manager/dashboard/assets', Icon: Boxes },
-  { id: 'archives', label: 'Archives', href: '/manager/dashboard/archives', Icon: Archive },
-  { id: 'properties', label: 'Biens', href: '/manager/dashboard/properties', Icon: Building2 },
-  { id: 'parties', label: 'Parties', href: '/manager/dashboard/parties', Icon: UsersRound },
-  { id: 'users', label: 'Utilisateurs', href: '/manager/dashboard/users', Icon: UsersRound },
+  { id: 'assets', label: 'Équipements', href: '/manager/dashboard/assets', Icon: EquipmentIcon },
+  { id: 'archives', label: 'Archives', href: '/manager/dashboard/archives', Icon: ArchiveIcon },
+  { id: 'properties', label: 'Biens', href: '/manager/dashboard/properties', Icon: PropertyIcon },
+  { id: 'contracts', label: 'Contrats', href: '/manager/dashboard/contracts', Icon: PaymentIcon },
+  { id: 'parties', label: 'Parties', href: '/manager/dashboard/parties', Icon: TeamIcon },
+  { id: 'users', label: 'Utilisateurs', href: '/manager/dashboard/users', Icon: TeamIcon },
 ];
 
 export default function ManagerDashboardSidebar({
@@ -102,7 +93,7 @@ export default function ManagerDashboardSidebar({
             onClick={onClose}
             variant="icon" className="hidden max-[899px]:grid"
           >
-            <X size={19} aria-hidden="true" />
+            <CloseIcon size={19} aria-hidden="true" />
           </Button>
         </div>
         <nav
@@ -142,9 +133,9 @@ export default function ManagerDashboardSidebar({
           <Button
             type="button"
             onClick={onLogout}
-            variant="nav" className="text-[#a63e38]"
+            variant="nav" className="text-[#dc2626]"
           >
-            <LogOut size={17} aria-hidden="true" />
+            <LogoutIcon size={17} aria-hidden="true" />
             <span>Déconnexion</span>
           </Button>
           <Button
@@ -155,9 +146,9 @@ export default function ManagerDashboardSidebar({
             variant="nav"
           >
             {isDarkMode ? (
-              <Sun size={17} aria-hidden="true" />
+              <SunIcon size={17} aria-hidden="true" />
             ) : (
-              <Moon size={17} aria-hidden="true" />
+              <MoonIcon size={17} aria-hidden="true" />
             )}
             <span className="flex-1">Mode sombre</span>
             <span

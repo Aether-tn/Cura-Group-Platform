@@ -4,6 +4,7 @@ import LoginPage from '@/pages/Login';
 import DashboardPage from '@/pages/Dashboard';
 import ProfilePage from '@/pages/Profile';
 import ManagerDashboardPage from '@/pages/ManagerDashboard';
+import WorkerDashboardPage from '@/pages/WorkerDashboard';
 
 /** Public routes — rendered outside the authenticated Layout. */
 export const identityPublicRoutes: RouteObject[] = [
@@ -35,5 +36,14 @@ export const identityStandaloneProtectedRoutes: RouteObject[] = [
   { path: '/manager/dashboard/account', element: <ManagerDashboardPage /> },
   { path: '/manager/dashboard/archives', element: <ManagerDashboardPage /> },
   { path: '/manager/dashboard/properties', element: <ManagerDashboardPage /> },
+  { path: '/manager/dashboard/contracts', element: <ManagerDashboardPage /> },
   { path: '/manager/dashboard/parties', element: <ManagerDashboardPage /> },
+  { path: '/worker/dashboard', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/interventions', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/planning', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/properties', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/service', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/history', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/issues', element: <WorkerDashboardPage /> },
+  { path: '/worker/dashboard/account', element: <WorkerDashboardPage /> },
 ];

@@ -1,7 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Building2, Plus, RotateCcw, Trash2, UserPlus, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   partiesApi,
   type Party,
@@ -9,13 +7,15 @@ import {
   type PartyContactChannel,
   type PartyUser,
 } from '@/services/parties.api';
-import { propertiesApi, type ActiveProperty } from '@/services/properties.api';
 import {
   propertyPartiesApi,
   propertyPartyRolesApi,
   type PropertyParty,
   type PropertyPartyRole,
 } from '@/services/propertyParties.api';
+import { PropertyIcon, PlusIcon, RetryIcon, TrashIcon, UserPlusIcon, CloseIcon, ArchiveIcon } from '@/components/ui/icons';
+import { toast } from 'sonner';
+import { propertiesApi, type ActiveProperty } from '@/services/properties.api';
 import { ApiError } from '@/lib/http';
 import FormField from '@/components/ui/FormField';
 import { cn } from '@/utils/cn';
@@ -342,7 +342,7 @@ export default function PartyDetailsDialog({
             variant="icon"
             onClick={onClose}
           >
-            <X size={17} aria-hidden="true" />
+            <CloseIcon size={17} aria-hidden="true" />
           </Button>
         </header>
 
@@ -383,7 +383,7 @@ export default function PartyDetailsDialog({
                   return (
                     <Card as="article" key={relation.id} className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[40px_minmax(0,1fr)_auto]">
                       <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e6f2ee] text-[#12614f]">
-                        <Building2 size={18} aria-hidden="true" />
+                        <PropertyIcon size={18} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
                         <strong className="block truncate text-sm text-[#0a2e1f] dark:text-foreground">
@@ -402,7 +402,7 @@ export default function PartyDetailsDialog({
                           }
                         }}
                       >
-                        <Archive size={12} aria-hidden="true" />
+                        <ArchiveIcon size={12} aria-hidden="true" />
                         Retirer
                       </Button>
                     </Card>
@@ -563,7 +563,7 @@ export default function PartyDetailsDialog({
                   variant="primary" size="sm"
                   onClick={() => setEditingContact('create')}
                 >
-                  <Plus size={14} aria-hidden="true" />
+                  <PlusIcon size={14} aria-hidden="true" />
                   Ajouter
                 </Button>
               </div>
@@ -602,7 +602,7 @@ export default function PartyDetailsDialog({
                         variant="danger" size="sm"
                         onClick={() => deactivateContactMutation.mutate(contact.id)}
                       >
-                        <Trash2 size={12} aria-hidden="true" />
+                        <TrashIcon size={12} aria-hidden="true" />
                         Désactiver
                       </Button>
                     ) : (
@@ -611,7 +611,7 @@ export default function PartyDetailsDialog({
                         variant="secondary" size="sm"
                         onClick={() => activateContactMutation.mutate(contact.id)}
                       >
-                        <RotateCcw size={12} aria-hidden="true" />
+                        <RetryIcon size={12} aria-hidden="true" />
                         Réactiver
                       </Button>
                     )}
@@ -685,7 +685,7 @@ export default function PartyDetailsDialog({
                   variant="primary" size="sm" className="w-full sm:w-auto"
                   onClick={() => setShowUserForm((visible) => !visible)}
                 >
-                  <UserPlus size={14} aria-hidden="true" />
+                  <UserPlusIcon size={14} aria-hidden="true" />
                   Ajouter un compte
                 </Button>
               )}

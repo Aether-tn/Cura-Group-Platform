@@ -1,12 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Eye, Minus, Pencil, Save, ShieldCheck, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import {
   identityAdminApi,
   type AdminPermission,
   type AdminRole,
 } from '@/services/identityAdmin.api';
+import { EyeIcon, MinusIcon, EditIcon, SaveIcon, SecurityIcon, CloseIcon, CheckIcon } from '@/components/ui/icons';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store';
 import { AdminError } from './AdminIdentityConsole.shared';
 import FormField from '@/components/ui/FormField';
@@ -342,7 +342,7 @@ export default function AdminRolesPanel({
               className="admin-role-matrix__icon grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-[#f0f0f0] text-[#111111] max-md:h-8 max-md:w-8 dark:bg-[#2a2a2a] dark:text-[#f4f4f4]"
               aria-hidden="true"
             >
-              <ShieldCheck size={18} />
+              <SecurityIcon size={18} />
             </span>
             <div className="min-w-0">
               <h3
@@ -373,7 +373,7 @@ export default function AdminRolesPanel({
                 onClick={() => setIsMatrixEditing(true)}
                 disabled={matrixIsLoading || matrixRoles.length === 0}
               >
-                <Pencil aria-hidden="true" size={14} />
+                <EditIcon aria-hidden="true" size={14} />
                 {t('identity.dashboard.admin.access.matrixEdit')}
               </Button>
             </div>
@@ -385,7 +385,7 @@ export default function AdminRolesPanel({
                 onClick={cancelMatrixEditing}
                 disabled={saveMatrixMutation.isPending}
               >
-                <X aria-hidden="true" size={14} />
+                <CloseIcon aria-hidden="true" size={14} />
                 {t('identity.dashboard.admin.access.cancel')}
               </Button>
               <Button
@@ -398,7 +398,7 @@ export default function AdminRolesPanel({
                 }
                 onClick={() => saveMatrixMutation.mutate(Object.values(matrixDraft))}
               >
-                <Save aria-hidden="true" size={14} />
+                <SaveIcon aria-hidden="true" size={14} />
                 {saveMatrixMutation.isPending
                   ? t('identity.dashboard.admin.access.saving')
                   : t('identity.dashboard.admin.access.matrixSave')}
@@ -412,15 +412,15 @@ export default function AdminRolesPanel({
           aria-label={t('identity.dashboard.admin.access.matrixLegend')}
         >
           <span className="admin-role-matrix__legend-full inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#e2f4e9] px-2 py-[3px] text-[10px] font-semibold text-[#16814b] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-emerald-500/15 dark:text-emerald-300">
-            <Check aria-hidden="true" size={12} />
+            <CheckIcon aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixFullLegend')}
           </span>
           <span className="admin-role-matrix__legend-read inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#fff1d2] px-2 py-[3px] text-[10px] font-semibold text-[#a56a00] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-amber-500/15 dark:text-amber-300">
-            <Eye aria-hidden="true" size={12} />
+            <EyeIcon aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixReadLegend')}
           </span>
           <span className="admin-role-matrix__legend-none inline-flex min-h-[23px] items-center gap-1 rounded-full bg-[#f0f0f0] px-2 py-[3px] text-[10px] font-semibold text-[#737373] max-md:min-h-[22px] max-md:px-[7px] max-md:text-[9px] dark:bg-[#2a2a2a] dark:text-[#a3a3a3]">
-            <Minus aria-hidden="true" size={12} />
+            <MinusIcon aria-hidden="true" size={12} />
             {t('identity.dashboard.admin.access.matrixNoneLegend')}
           </span>
         </div>
@@ -486,7 +486,7 @@ export default function AdminRolesPanel({
               disabled={!roleForAction}
               onClick={() => setSelectedRoleId(roleActionId)}
             >
-              <Pencil aria-hidden="true" size={14} />
+              <EditIcon aria-hidden="true" size={14} />
               {t('identity.dashboard.admin.access.editRole')}
             </Button>
             <Button
@@ -600,11 +600,11 @@ export default function AdminRolesPanel({
                             onClick={() => togglePermission(role.id, permission.id)}
                           >
                             {accessLevel === 'full' ? (
-                              <Check aria-hidden="true" size={14} />
+                              <CheckIcon aria-hidden="true" size={14} />
                             ) : accessLevel === 'read' ? (
-                              <Eye aria-hidden="true" size={13} />
+                              <EyeIcon aria-hidden="true" size={13} />
                             ) : (
-                              <Minus aria-hidden="true" size={13} />
+                              <MinusIcon aria-hidden="true" size={13} />
                             )}
                           </Button>
                         </td>

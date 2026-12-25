@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Pencil, UsersRound, X } from 'lucide-react';
+import { EditIcon, TeamIcon, CloseIcon, EyeIcon } from '@/components/ui/icons';
 import { identityAdminApi } from '@/services/identityAdmin.api';
 import { usersApi } from '@/services/users.api';
 import type { User } from '@/types/auth';
@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/card';
 const fieldClass = 'grid gap-1.5 text-[11px] font-bold text-[#171717] dark:text-[#f4f4f4]';
 const emptyStateClass =
   'm-0 rounded-xl border border-dashed border-[#e5e5e5] px-3.5 py-[18px] text-center text-[13px] text-[#737373] dark:border-[#2e2e2e] dark:text-[#a3a3a3]';
-const errorClass = 'text-[#b42318]';
+const errorClass = 'text-[#dc2626]';
 
 function getInitials(email: string): string {
   return email
@@ -84,7 +84,7 @@ export default function ManagerUsersSection() {
           </span>
           <h2 className="m-0 text-lg tracking-[-0.04em]">Utilisateurs</h2>
         </div>
-        <UsersRound size={19} aria-hidden="true" />
+        <TeamIcon size={19} aria-hidden="true" />
       </div>
 
       {usersQuery.isPending ? (
@@ -93,7 +93,7 @@ export default function ManagerUsersSection() {
         </p>
       ) : usersQuery.isError ? (
         <p
-          className="m-0 rounded-xl border border-dashed border-[#f2cbc7] px-3.5 py-[18px] text-center text-[13px] text-[#b42318]"
+          className="m-0 rounded-xl border border-dashed border-[#f5c2c2] px-3.5 py-[18px] text-center text-[13px] text-[#dc2626]"
           role="alert"
         >
           Impossible de charger les utilisateurs.
@@ -133,7 +133,7 @@ export default function ManagerUsersSection() {
                   type="button"
                   onClick={() => setSelectedUserId(user.id)}
                 >
-                  <Eye size={15} aria-hidden="true" />
+                  <EyeIcon size={15} aria-hidden="true" />
                   Voir
                 </Button>
                 <Button
@@ -141,7 +141,7 @@ export default function ManagerUsersSection() {
                   type="button"
                   onClick={() => setEditingUser(user)}
                 >
-                  <Pencil size={15} aria-hidden="true" />
+                  <EditIcon size={15} aria-hidden="true" />
                   Modifier
                 </Button>
                 <Button
@@ -189,7 +189,7 @@ export default function ManagerUsersSection() {
                 aria-label="Fermer"
                 onClick={() => setSelectedUserId('')}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             {selectedUserQuery.isPending ? (
@@ -265,7 +265,7 @@ export default function ManagerUsersSection() {
                 aria-label="Fermer"
                 onClick={() => setEditingUser(null)}
               >
-                <X size={18} aria-hidden="true" />
+                <CloseIcon size={18} aria-hidden="true" />
               </Button>
             </header>
             <form className="grid gap-3.5" onSubmit={submitEdit}>

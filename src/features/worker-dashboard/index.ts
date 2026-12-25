@@ -1,1 +1,2 @@
-export { default } from './components/WorkerDashboard';
+export { default } from './WorkerDashboardPage';
+export { workerPaths } from './workerPaths';

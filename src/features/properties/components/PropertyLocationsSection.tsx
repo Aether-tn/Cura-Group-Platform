@@ -1,13 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MapPin, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   propertiesApi,
   type CreatePropertyLocationInput,
   type PropertyLocation,
   type UpdatePropertyLocationInput,
 } from '@/services/properties.api';
+import { PlusIcon, RetryIcon, TrashIcon, CloseIcon, AddressIcon } from '@/components/ui/icons';
+import { toast } from 'sonner';
 import { ApiError } from '@/lib/http';
 import FormField from '@/components/ui/FormField';
 import { Button } from '@/components/ui/button';
@@ -174,8 +174,8 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
             variant="primary" size="sm"
             onClick={() => setEditingLocation('create')}
           >
-            <Plus size={14} aria-hidden="true" />
-            Ajouter
+            <PlusIcon size={14} aria-hidden="true" />
+            Ajouter une localisation
           </Button>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
         <div className="grid gap-2">
           {orderedLocations.map((location) => (
             <Card as="article" key={location.id} className="flex flex-wrap items-center gap-2 p-3" style={{ marginLeft: `${location.depth * 20}px` }}>
-              <MapPin size={15} className="text-primary" aria-hidden="true" />
+              <AddressIcon size={15} className="text-primary" aria-hidden="true" />
               <span className="min-w-40 flex-1">
                 <strong className="block text-sm">{location.name}</strong>
                 <small className="text-muted-foreground">
@@ -227,7 +227,7 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                     disabled={activateMutation.isPending}
                     onClick={() => activateMutation.mutate(location.id)}
                   >
-                    <RotateCcw size={12} aria-hidden="true" />
+                    <RetryIcon size={12} aria-hidden="true" />
                     Restaurer
                   </Button>
                   <Button
@@ -240,7 +240,7 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
                       }
                     }}
                   >
-                    <Trash2 size={12} aria-hidden="true" />
+                    <TrashIcon size={12} aria-hidden="true" />
                     Supprimer
                   </Button>
                 </>
@@ -283,7 +283,7 @@ export default function PropertyLocationsSection({ propertyId }: { propertyId: s
               variant="icon"
               onClick={() => setEditingLocation(null)}
             >
-              <X size={15} aria-hidden="true" />
+              <CloseIcon size={15} aria-hidden="true" />
             </Button>
           </div>
           <FormField className="grid gap-1 text-sm" label="Nom">

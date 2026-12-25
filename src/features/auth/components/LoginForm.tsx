@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, ArrowIcon } from '@/components/ui/icons';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -51,7 +51,7 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
         <LoginField
           caption
           label={t('identity.login.email')}
-          icon={<Mail size={17} aria-hidden="true" />}
+          icon={<MailIcon size={17} aria-hidden="true" />}
           autoComplete="username"
           type="email"
           placeholder={t('identity.login.email')}
@@ -68,7 +68,7 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
         <LoginField
           caption
           label={t('identity.login.password')}
-          icon={<LockKeyhole size={17} aria-hidden="true" />}
+          icon={<LockIcon size={17} aria-hidden="true" />}
           autoComplete="current-password"
           type={showPassword ? 'text' : 'password'}
           placeholder={t('identity.login.password')}
@@ -84,7 +84,7 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
               aria-pressed={showPassword}
               onClick={() => setShowPassword((visible) => !visible)}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
             </Button>
           }
           {...register('password')}
@@ -96,9 +96,9 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
         )}
 
         <div className="mt-[-7px] hidden items-center justify-between gap-3 text-[10px] min-[900px]:flex">
-          <label className="inline-flex cursor-pointer items-center gap-[7px] text-[#697b77]">
+          <label className="inline-flex cursor-pointer items-center gap-[7px] text-[#5f6b66]">
             <Input
-              className="m-0 h-[13px] w-[13px] accent-[#08775f]"
+              className="m-0 h-[13px] w-[13px] accent-[#12614f]"
               type="checkbox"
               {...register('rememberMe')}
             />
@@ -121,11 +121,11 @@ export default function LoginForm({ serverError, onForgotPassword, onSubmit }: L
 
         <Button variant="primary" size="lg" className="w-full" type="submit" disabled={isSubmitting}>
           {isSubmitting ? t('identity.login.submitting') : t('identity.login.submit')}
-          {!isSubmitting && <ArrowRight size={17} aria-hidden="true" />}
+          {!isSubmitting && <ArrowIcon size={17} aria-hidden="true" />}
         </Button>
       </form>
 
-      <p className="mt-2.5 mb-3.5 text-center text-[12px] text-[#778a85] min-[900px]:hidden">
+      <p className="mt-2.5 mb-3.5 text-center text-[12px] text-[#5f6b66] min-[900px]:hidden">
         <Button
           variant="link"
           type="button"

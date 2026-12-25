@@ -1,8 +1,9 @@
-import { CalendarDays, Camera, ClipboardList, Home, UserRound } from 'lucide-react';
+import { CalendarIcon, PhotoIcon, DocumentIcon, HomeIcon, UserIcon } from '@/components/ui/icons';
 import type { RefObject } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { workerPaths } from '../workerPaths';
 
 const itemClass =
   'flex min-h-[46px] flex-col items-center justify-center gap-1 text-[9px] no-underline';
@@ -16,34 +17,38 @@ export default function WorkerDashboardBottomNav({
   workflowOpen: boolean;
   onOpenWorkflow: (step: number) => void;
 }) {
+  const { pathname } = useLocation();
+
   return (
     <nav
       className="worker-dashboard__bottom-nav fixed right-0 bottom-[max(12px,env(safe-area-inset-bottom))] left-0 z-20 mx-auto hidden w-[min(calc(100%-24px),600px)] grid-cols-5 items-center rounded-3xl border border-[#e8eae7] bg-[color-mix(in_srgb,var(--worker-surface)_96%,transparent)] px-3.5 py-[9px] shadow-[0_-7px_26px_rgb(29_44_36_/_8%)] backdrop-blur-[14px] max-[899px]:grid dark:border-[#35423b] dark:bg-[rgb(29_40_34_/_96%)]"
       aria-label="Navigation principale"
     >
-      <a
+      <Link
         className={buttonVariants({
           variant: 'ghost',
-          className: cn(itemClass, 'bg-muted font-bold text-foreground'),
+          className: cn(itemClass, pathname === workerPaths.home && 'bg-muted font-bold text-foreground'),
         })}
-        href="#worker-dashboard"
+        to={workerPaths.home}
       >
-        <Home size={17} aria-hidden="true" />
+        <HomeIcon size={17} aria-hidden="true" />
         <span>Accueil</span>
-      </a>
-      <Button
-        variant="ghost"
-        className={cn(
-          itemClass,
-          'worker-dashboard__bottom-nav-interventions'
-        )}
-        type="button"
+      </Link>
+      <Link
+        className={buttonVariants({
+          variant: 'ghost',
+          className: cn(
+            itemClass,
+            'worker-dashboard__bottom-nav-interventions',
+            pathname === workerPaths.interventions && 'bg-muted font-bold text-foreground'
+          ),
+        })}
+        to={workerPaths.interventions}
         aria-label="Ouvrir les interventions"
-        onClick={() => onOpenWorkflow(0)}
       >
-        <ClipboardList size={17} aria-hidden="true" />
+        <DocumentIcon size={17} aria-hidden="true" />
         <span>Interv.</span>
-      </Button>
+      </Link>
       <Button
         ref={triggerRef}
         variant="primary"
@@ -55,20 +60,26 @@ export default function WorkerDashboardBottomNav({
         aria-controls="worker-flow-dialog"
         onClick={() => onOpenWorkflow(2)}
       >
-        <Camera size={19} aria-hidden="true" />
+        <PhotoIcon size={19} aria-hidden="true" />
       </Button>
-      <a
-        className={buttonVariants({ variant: 'ghost', className: itemClass })}
-        href="#worker-planning"
-      >
-        <CalendarDays size={17} aria-hidden="true" />
-        <span>Planning</span>
-      </a>
       <Link
-        className={buttonVariants({ variant: 'ghost', className: itemClass })}
-        to="/profile"
+        className={buttonVariants({
+          variant: 'ghost',
+          className: cn(itemClass, pathname === workerPaths.planning && 'bg-muted font-bold text-foreground'),
+        })}
+        to={workerPaths.planning}
       >
-        <UserRound size={17} aria-hidden="true" />
+        <CalendarIcon size={17} aria-hidden="true" />
+        <span>Planning</span>
+      </Link>
+      <Link
+        className={buttonVariants({
+          variant: 'ghost',
+          className: cn(itemClass, pathname === workerPaths.account && 'bg-muted font-bold text-foreground'),
+        })}
+        to={workerPaths.account}
+      >
+        <UserIcon size={17} aria-hidden="true" />
         <span>Compte</span>
       </Link>
     </nav>

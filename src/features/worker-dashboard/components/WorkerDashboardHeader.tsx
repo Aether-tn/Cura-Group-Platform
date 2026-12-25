@@ -1,14 +1,16 @@
-import { Bell, Menu, X } from 'lucide-react';
+import { NotificationIcon, MenuIcon, CloseIcon } from '@/components/ui/icons';
 import { Link } from 'react-router-dom';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Button } from '@/components/ui/button';
 
 export default function WorkerDashboardHeader({
+  title,
   service,
   workerId,
   isMenuOpen,
   onMenuToggle,
 }: {
+  title: string;
   service: string;
   workerId: string;
   isMenuOpen: boolean;
@@ -25,10 +27,10 @@ export default function WorkerDashboardHeader({
           aria-controls="worker-menu"
           onClick={onMenuToggle}
         >
-          {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {isMenuOpen ? <CloseIcon size={20} aria-hidden="true" /> : <MenuIcon size={20} aria-hidden="true" />}
         </Button>
         <Link
-          to="/"
+          to="/worker/dashboard"
           aria-label="CURA Groupe, accueil"
           className="hidden items-center text-inherit no-underline max-[899px]:flex"
         >
@@ -41,7 +43,7 @@ export default function WorkerDashboardHeader({
             </small>
           </span>
         </Link>
-        <h1 className="m-0 block text-[17px] font-bold max-[899px]:hidden">Tableau de bord</h1>
+        <h1 className="m-0 block text-[17px] font-bold max-[899px]:hidden">{title}</h1>
       </div>
       <div className="flex shrink-0 items-center gap-3 max-[540px]:gap-2">
         <span className="rounded-full border border-[var(--worker-line)] bg-[var(--worker-surface)] px-2.5 py-[7px] text-[11px] font-bold text-[#65726b] max-[540px]:px-2 max-[540px]:py-1.5 max-[540px]:text-[10px] dark:bg-[#1d2822] dark:text-[var(--worker-ink)]">
@@ -53,8 +55,8 @@ export default function WorkerDashboardHeader({
           variant="icon" className="relative max-[540px]:h-9 max-[540px]:w-9"
           aria-label="Notifications"
         >
-          <Bell size={17} aria-hidden="true" />
-          <span className="absolute top-2 right-2 h-[7px] w-[7px] rounded-full border-[1.5px] border-white bg-[#ef8a38]" />
+          <NotificationIcon size={17} aria-hidden="true" />
+          <span className="absolute top-2 right-2 h-[7px] w-[7px] rounded-full border-[1.5px] border-white bg-[#e0a030]" />
         </Button>
       </div>
     </header>
