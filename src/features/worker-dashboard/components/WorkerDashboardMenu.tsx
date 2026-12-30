@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { workerPaths } from '../workerPaths';
+import { publicAsset } from '@/lib/publicAsset';
 
 const menuItems: Array<{ label: string; href: string; Icon: UiIcon }> = [
   { label: 'Tableau de bord', href: workerPaths.home, Icon: HomeIcon },
@@ -69,7 +70,7 @@ export default function WorkerDashboardMenu({
             aria-label="CURA Groupe, accueil"
             className="flex min-w-0 items-center gap-[11px] text-inherit no-underline"
           >
-            <img src="/cura-mark.png" alt="" className="h-9 w-9 object-contain" />
+            <img src={publicAsset('cura-mark.png')} alt="" className="h-9 w-9 object-contain" />
             <span className="grid min-w-0 gap-[3px]">
               <strong className="text-[13px] tracking-[0.18em]">CURA</strong>
               <small className="text-[9px] tracking-[0.16em] text-[var(--worker-muted)] uppercase">

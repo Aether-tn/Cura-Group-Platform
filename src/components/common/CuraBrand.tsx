@@ -1,3 +1,5 @@
+import { publicAsset } from '@/lib/publicAsset';
+
 export default function CuraBrand({
   markClassName = 'h-[46px] w-[46px] max-[640px]:h-[42px] max-[640px]:w-[42px]',
   wordmarkClassName = 'grid gap-px leading-none',
@@ -12,7 +14,7 @@ export default function CuraBrand({
   return (
     <div className="flex items-center gap-2.5 text-[#f4f3ee]" aria-label="CURA Groupe">
       <span className={`block shrink-0 ${markClassName}`} aria-hidden="true">
-        <img className="block h-full w-full object-contain" src="/cura-mark.png" alt="" />
+        <img className="block h-full w-full object-contain" src={publicAsset('cura-mark.png')} alt="" />
       </span>
       <span className={wordmarkClassName}>
         <strong className={titleClassName}>CURA</strong>

@@ -9,6 +9,7 @@ import { workerPaths } from '@/features/worker-dashboard';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { publicAsset } from '@/lib/publicAsset';
 
 const navItems = [
   { labelKey: 'identity.dashboard.title', icon: HomeIcon, href: '/dashboard' },
@@ -158,7 +159,7 @@ const Layout = () => {
             to="/dashboard"
             onClick={() => setIsMobileNavOpen(false)}
           >
-            <img className="h-10 w-10 object-contain" src="/cura-mark.png" alt="" />
+            <img className="h-10 w-10 object-contain" src={publicAsset('cura-mark.png')} alt="" />
             <span className={`grid leading-tight ${isDesktopNavCollapsed ? 'md:hidden' : ''}`}>
               <span className="text-sm font-semibold tracking-[0.18em]">CURA</span>
               <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground">

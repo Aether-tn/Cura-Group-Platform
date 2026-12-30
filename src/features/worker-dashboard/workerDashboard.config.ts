@@ -1,4 +1,5 @@
 import type { WorkerDashboardCode } from '@/utils/workerDashboard';
+import { publicAsset } from '@/lib/publicAsset';
 
 export interface WorkerDashboardTheme {
   className: 'garden' | 'pool' | 'cleaning';
@@ -14,21 +15,21 @@ export const workerDashboardThemes: Record<WorkerDashboardCode, WorkerDashboardT
     service: 'Jardinage',
     serviceFamily: 'GARDEN',
     fallbackTitle: 'Entretien des espaces verts',
-    image: '/jardinage-login.png',
+    image: publicAsset('jardinage-login.png'),
   },
   POOL_WORKER: {
     className: 'pool',
     service: 'Piscine',
     serviceFamily: 'POOL',
     fallbackTitle: 'Entretien piscine',
-    image: '/piscine-login.jpg',
+    image: publicAsset('piscine-login.jpg'),
   },
   CLEANING_WORKER: {
     className: 'cleaning',
     service: 'Nettoyage',
     serviceFamily: 'CLEANING',
     fallbackTitle: 'Nettoyage de la résidence',
-    image: '/nettoyage-login.png',
+    image: publicAsset('nettoyage-login.png'),
   },
 };
 

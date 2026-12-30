@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import type { AdminAccessTab, AdminSection } from '../adminDashboard.types';
 import { adminWorkspaceClass } from './adminIdentityStyles';
 import { Button } from '@/components/ui/button';
+import { publicAsset } from '@/lib/publicAsset';
 
 const bottomNavItemClass =
   'flex min-h-[42px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[#737373] aria-[current=page]:text-[#111111] dark:text-[#a3a3a3] dark:aria-[current=page]:text-[#f4f4f4]';
@@ -52,7 +53,7 @@ export default function AdminDashboardShell({
           to="/dashboard"
           onClick={() => onSectionChange('overview')}
         >
-          <img className="h-9 w-9 object-contain" src="/cura-mark.png" alt="" />
+          <img className="h-9 w-9 object-contain" src={publicAsset('cura-mark.png')} alt="" />
           <span className="grid min-w-0 gap-[3px]">
             <strong className="text-[13px] tracking-[0.18em]">CURA</strong>
             <small className="text-[9px] tracking-[0.16em] text-[#737373] dark:text-[#a3a3a3]">

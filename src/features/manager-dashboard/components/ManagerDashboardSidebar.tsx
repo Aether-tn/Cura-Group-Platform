@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/utils/cn';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { publicAsset } from '@/lib/publicAsset';
 
 export type ManagerSection =
   | 'overview'
@@ -79,7 +80,7 @@ export default function ManagerDashboardSidebar({
             className="flex min-w-0 items-center gap-[11px] text-inherit no-underline"
             onClick={onClose}
           >
-            <img src="/cura-mark.png" alt="" className="h-9 w-9 object-contain" />
+            <img src={publicAsset('cura-mark.png')} alt="" className="h-9 w-9 object-contain" />
             <span className="grid min-w-0 gap-[3px]">
               <strong className="text-[13px] tracking-[0.18em]">CURA</strong>
               <small className="text-[9px] tracking-[0.16em] text-[#737373] uppercase dark:text-[#a3a3a3]">
