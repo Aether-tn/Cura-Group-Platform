@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/Cura-Group-Platform/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Cura Groupe prend soin de votre jardin et de votre piscine. Profitez pleinement de votre extérieur, en toute sérénité."
+    />
+    <meta name="theme-color" content="#0a2e1f" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('cura-theme');
+          var preference = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'light';
+          var dark =
+            preference === 'dark' ||
+            (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (error) {}
+      })();
+    </script>
+    <link rel="preload" href="/Cura-Group-Platform/static/PlusJakartaSans-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <title>Cura Groupe — L’entretien extérieur, en toute sérénité</title>
+    <script type="module" crossorigin src="/Cura-Group-Platform/assets/index-B-2CokxE.js"></script>
+    <link rel="stylesheet" crossorigin href="/Cura-Group-Platform/assets/index-DZpXL179.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
